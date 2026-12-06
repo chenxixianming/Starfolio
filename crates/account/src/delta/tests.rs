@@ -9,7 +9,7 @@ use super::*;
 /// nested objects, id objects and plain arrays.
 fn export() -> Value {
     json!({
-        "format": "GOOD", "version": 3, "source": "Moongazer", "leyline": 1,
+        "format": "GOOD", "version": 3, "source": "Starfolio", "leyline": 1,
         "timestamp": 1_000,
         "characters": [
             {"key": "FakeHero", "level": 80, "ascension": 5, "constellation": 0,
@@ -45,7 +45,7 @@ fn export() -> Value {
 /// another order.
 fn played() -> Value {
     json!({
-        "format": "GOOD", "version": 3, "source": "Moongazer", "leyline": 1,
+        "format": "GOOD", "version": 3, "source": "Starfolio", "leyline": 1,
         "timestamp": 2_000,
         "characters": [
             {"key": "FakeFriend", "level": 1, "ascension": 0, "constellation": 0,

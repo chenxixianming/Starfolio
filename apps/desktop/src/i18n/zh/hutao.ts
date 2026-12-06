@@ -106,7 +106,7 @@ export const hutao = {
   goals: (n: string) => `${n} 个规划目标`,
   unavailable: (kind: string) => `${kind}的部分或全部数据表不可读取。`,
   skipped: (n: string) => `跳过 ${n} 条无法读取或不支持的记录`,
-  unknownItems: (n: string) => `${n} 条祈愿记录的物品暂未收录，更新望月后即可识别`,
+  unknownItems: (n: string) => `${n} 条祈愿记录的物品暂未收录，更新星笺后即可识别`,
   resultLine: (added: string, known: string, skipped: string) =>
     `新增 ${added} · 重复 ${known} · 跳过 ${skipped}`,
   viewWishes: "查看祈愿",

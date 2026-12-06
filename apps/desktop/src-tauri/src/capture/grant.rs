@@ -32,7 +32,7 @@ pub const AUTHORIZE_ARG: &str = "--authorize";
 /// Removes the task and the copy, then exits: `--unauthorize <identifier>`.
 pub const REVOKE_ARG: &str = "--unauthorize";
 
-const EXE: &str = "moongazer.exe";
+const EXE: &str = "starfolio.exe";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// After the prompt: deleting a task and a folder.
 const REVOKE_WAIT: Duration = Duration::from_secs(30);
@@ -92,11 +92,11 @@ impl Grant {
         &self.identifier
     }
 
-    /// Program Files\Moongazer, the app's folder in it, and this user's in
+    /// Program Files\Starfolio, the app's folder in it, and this user's in
     /// that: one copy per app and user, so users on different versions do not
     /// replace or remove each other's.
     fn folders(&self) -> io::Result<[PathBuf; 3]> {
-        let root = sys::program_files()?.join("Moongazer");
+        let root = sys::program_files()?.join("Starfolio");
         let app = root.join(&self.identifier);
         let user = app.join(&self.sid);
         Ok([root, app, user])
@@ -113,7 +113,7 @@ impl Grant {
     }
 
     fn task_name(&self) -> String {
-        format!(r"\Moongazer\{} {}", self.identifier, self.sid)
+        format!(r"\Starfolio\{} {}", self.identifier, self.sid)
     }
 
     pub fn state(&self) -> Result<State> {
@@ -230,7 +230,7 @@ pub fn revoke(identifier: &str) -> Result<()> {
     if dir.exists() {
         fs::remove_dir_all(&dir).context("removing the copy")?;
     }
-    // The app's and Moongazer's folders go too once no other user's copy is left in them.
+    // The app's and Starfolio's folders go too once no other user's copy is left in them.
     for parent in dir.ancestors().skip(1).take(2) {
         let _ = fs::remove_dir(parent);
     }
@@ -259,7 +259,7 @@ fn task_xml(grant: &Grant, exe: &Path) -> String {
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Starts Moongazer's sync helper without asking for administrator permission each time.</Description>
+    <Description>Starts Starfolio's sync helper without asking for administrator permission each time.</Description>
   </RegistrationInfo>
   <Principals>
     <Principal id="User">
@@ -296,11 +296,13 @@ mod tests {
 
     #[test]
     fn identifiers_are_dotted_parts_of_lowercase_letters_digits_and_dashes() {
-        assert!(valid_identifier("io.github.capybara-sea.moongazer"));
-        assert!(valid_identifier("io.github.capybara-sea.moongazer.v02test"));
+        assert!(valid_identifier("io.github.chenxixianming.starfolio"));
+        assert!(valid_identifier(
+            "io.github.chenxixianming.starfolio.v02test"
+        ));
         for identifier in [
             "",
-            "Io.Moongazer",
+            "Io.Starfolio",
             "a b",
             r"a\b",
             "a/b",
@@ -308,8 +310,8 @@ mod tests {
             &"a".repeat(101),
             ".",
             "..",
-            "io..moongazer",
-            "io.moongazer.",
+            "io..starfolio",
+            "io.starfolio.",
             ".io",
             "io.-x",
         ] {
@@ -325,11 +327,11 @@ mod tests {
         };
         let xml = task_xml(
             &grant,
-            Path::new(r"C:\Program Files\Moongazer\a&b\moongazer.exe"),
+            Path::new(r"C:\Program Files\Starfolio\a&b\starfolio.exe"),
         );
         assert!(
             xml.contains(
-                r#"<Command>"C:\Program Files\Moongazer\a&amp;b\moongazer.exe"</Command>"#
+                r#"<Command>"C:\Program Files\Starfolio\a&amp;b\starfolio.exe"</Command>"#
             )
         );
         assert!(xml.contains("<Arguments>--capture-task io.example.test</Arguments>"));
@@ -338,7 +340,7 @@ mod tests {
         assert!(!xml.contains("<Triggers>"));
         assert_eq!(
             grant.task_name(),
-            r"\Moongazer\io.example.test S-1-5-21-1-2-3-1001"
+            r"\Starfolio\io.example.test S-1-5-21-1-2-3-1001"
         );
     }
 

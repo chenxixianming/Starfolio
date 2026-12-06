@@ -20,7 +20,7 @@ export const collection: Text["collection"] = {
   anecdotesLine: (earned: string, total: number, days: string) =>
     `Anecdote Stamps ${earned} / ${n(total)} · ${days}`,
   newer: (count: number) =>
-    `${counted(count, "entry", "entries")} from a newer game version. Update Moongazer to show ${count === 1 ? "it" : "them"}.`,
+    `${counted(count, "entry", "entries")} from a newer game version. Update Starfolio to show ${count === 1 ? "it" : "them"}.`,
   furnishingLine: (primogems: number) => `${n(primogems)} Primogems left to claim from companions`,
   spincrystalLine: (placed: string, bag: number) => `Owned: ${placed} · In inventory: ${n(bag)}`,
   cookingLine: (mastered: number, specials: string) =>

@@ -7,7 +7,7 @@ import { onHiddenToTray, onOpenPage, showNotification } from "@/lib/backend"
 import { readStored, writeStored } from "@/lib/storage"
 import { openTarget } from "./target"
 
-const TOLD_KEY = "moongazer:messages:toldInTray"
+const TOLD_KEY = "starfolio:messages:toldInTray"
 
 /**
  * Opens what a clicked notification is about, and the first time the window

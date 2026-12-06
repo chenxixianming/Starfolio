@@ -117,7 +117,7 @@ describe("parseAccount on a Leyline export", () => {
     expect(tasks?.abyss).toEqual({ start: 6_000_000, end: 7_000_000, stars: 27, maxStars: 36 })
   })
 
-  it("reads which twin the Traveler is, which only Moongazer's sync writes", () => {
+  it("reads which twin the Traveler is, which only Starfolio's sync writes", () => {
     expect(leyline({ mg_traveler: 10000007 }).traveler).toBe(10000007)
     expect(leyline({}).traveler).toBeUndefined()
     expect(leyline({ mg_traveler: "10000007" }).traveler).toBeUndefined()

@@ -63,7 +63,7 @@ struct TempDir(PathBuf);
 
 impl TempDir {
     fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("moongazer-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("starfolio-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         Self(dir)
@@ -79,7 +79,7 @@ impl Drop for TempDir {
 #[test]
 fn a_new_database_gets_the_latest_schema_once() {
     let dir = TempDir::new("schema");
-    let path = dir.0.join("data").join("moongazer.db");
+    let path = dir.0.join("data").join("starfolio.db");
     drop(Db::open(&path).unwrap());
     let db = Db::open(&path).unwrap();
     let version: usize = db
@@ -97,7 +97,7 @@ fn a_new_database_gets_the_latest_schema_once() {
 #[test]
 fn a_database_from_a_newer_app_is_refused() {
     let dir = TempDir::new("newer");
-    let path = dir.0.join("moongazer.db");
+    let path = dir.0.join("starfolio.db");
     let conn = Connection::open(&path).unwrap();
     conn.pragma_update(None, "user_version", MIGRATIONS.len() + 1)
         .unwrap();
@@ -151,7 +151,7 @@ fn insert_v1(conn: &Connection, taken_at: i64, raw: Option<&[u8]>) {
 #[test]
 fn an_empty_v1_database_upgrades() {
     let dir = TempDir::new("v1-empty");
-    let path = dir.0.join("moongazer.db");
+    let path = dir.0.join("starfolio.db");
     drop(v1_database(&path));
     let mut db = Db::open(&path).unwrap();
     let version: usize = db
@@ -166,7 +166,7 @@ fn an_empty_v1_database_upgrades() {
 #[test]
 fn a_v1_database_gets_the_new_counts_from_the_exports_it_kept() {
     let dir = TempDir::new("v1-rows");
-    let path = dir.0.join("moongazer.db");
+    let path = dir.0.join("starfolio.db");
     let conn = v1_database(&path);
     insert_v1(&conn, 1000, None);
     insert_v1(&conn, 2000, Some(export_text(2000, 1, 1).as_bytes()));
@@ -393,7 +393,7 @@ fn v2_database(path: &Path) {
 #[test]
 fn a_v2_database_upgrades_with_its_rows_kept_and_none_to_review() {
     let dir = TempDir::new("v2-rows");
-    let path = dir.0.join("moongazer.db");
+    let path = dir.0.join("starfolio.db");
     v2_database(&path);
     let mut db = Db::open(&path).unwrap();
     let list = db.list().unwrap();
@@ -442,7 +442,7 @@ fn old_database(path: &Path, version: usize) -> Connection {
 fn a_v3_database_upgrades_empty_or_with_rows_outside_any_session() {
     for rows in [false, true] {
         let dir = TempDir::new(&format!("v3-{rows}"));
-        let path = dir.0.join("moongazer.db");
+        let path = dir.0.join("starfolio.db");
         let conn = old_database(&path, 3);
         if rows {
             insert_v1(&conn, 1000, Some(export_text(1000, 1, 1).as_bytes()));
@@ -469,7 +469,7 @@ fn a_v3_database_upgrades_empty_or_with_rows_outside_any_session() {
 #[test]
 fn a_v6_database_keeps_its_rows_and_exports_and_never_reuses_a_deleted_id() {
     let dir = TempDir::new("v6");
-    let path = dir.0.join("moongazer.db");
+    let path = dir.0.join("starfolio.db");
     let mut db = Db {
         conn: old_database(&path, 6),
     };
@@ -813,7 +813,7 @@ fn test_wish(id: u64) -> Wish {
 fn a_v4_database_upgrades_empty_or_with_rows_and_has_no_wishes() {
     for rows in [false, true] {
         let dir = TempDir::new(&format!("v4-{rows}"));
-        let path = dir.0.join("moongazer.db");
+        let path = dir.0.join("starfolio.db");
         let conn = old_database(&path, 4);
         if rows {
             insert_v1(&conn, 1000, Some(export_text(1000, 1, 1).as_bytes()));
@@ -842,7 +842,7 @@ fn causes(db: &Db) -> Vec<Option<Vec<u8>>> {
 #[test]
 fn a_v5_database_upgrades_with_its_batches_and_no_causes() {
     let dir = TempDir::new("v5");
-    let path = dir.0.join("moongazer.db");
+    let path = dir.0.join("starfolio.db");
     let conn = old_database(&path, 5);
     conn.execute(
         "INSERT INTO batches (session, at, characters, weapons, artifacts, materials,

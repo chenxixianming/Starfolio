@@ -88,7 +88,7 @@ describe("reviewMessage", () => {
       id: 7,
       takenAt: NOW - 60_000,
       importedAt: NOW,
-      source: "Moongazer",
+      source: "Starfolio",
       uid: null,
       summary: {
         characters: 1,

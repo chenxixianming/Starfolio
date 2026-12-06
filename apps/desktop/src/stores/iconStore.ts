@@ -6,7 +6,7 @@ import { allIcons } from "@/domain/iconList"
 import { type IconPrefetch, prefetchIcons, stopIconPrefetch, toBackendError } from "@/lib/backend"
 import { readStored, writeStored } from "@/lib/storage"
 
-const PREFETCH_KEY = "moongazer:icons:prefetch"
+const PREFETCH_KEY = "starfolio:icons:prefetch"
 
 type IconState = {
   /** Downloads every icon not cached yet at each start; on unless turned off. */

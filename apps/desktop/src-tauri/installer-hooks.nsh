@@ -16,14 +16,14 @@
 ; PRODUCTNAME. This file is included before the languages load, which these
 ; two still take; 2052 is LANG_SIMPCHINESE, not yet defined here.
 SetFont /LANG=2052 "Microsoft YaHei UI" 9
-LangString ^Name 2052 "望月"
+LangString ^Name 2052 "星笺"
 
-!macro MOONGAZER_CHECK_SYNC
-  !define MoongazerId ${__LINE__}
+!macro STARFOLIO_CHECK_SYNC
+  !define StarfolioId ${__LINE__}
   StrCpy $R8 0
-  moongazer_sync_${MoongazerId}:
+  starfolio_sync_${StarfolioId}:
     ; SYNCHRONIZE. Denied access means it exists all the same.
-    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "Local\io.github.capybara-sea.moongazer.capture") p .R9 ?e'
+    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "Local\io.github.chenxixianming.starfolio.capture") p .R9 ?e'
     Pop $R7
     ${If} $R9 P<> 0
       System::Call 'kernel32::CloseHandle(p R9)'
@@ -33,21 +33,21 @@ LangString ^Name 2052 "望月"
       ${If} $R8 < 10
         IntOp $R8 $R8 + 1
         Sleep 500
-        Goto moongazer_sync_${MoongazerId}
+        Goto starfolio_sync_${StarfolioId}
       ${EndIf}
       ; 2052: Simplified Chinese, the installer's other language is English.
       ${If} $LANGUAGE = 2052
-        MessageBox MB_OK|MB_ICONSTOP "望月的同步助手还在运行，不能继续。$\n$\n请先在望月里停止自动同步，或者右键托盘图标选“退出望月”，然后再运行一次。" /SD IDOK
+        MessageBox MB_OK|MB_ICONSTOP "星笺的同步助手还在运行，不能继续。$\n$\n请先在星笺里停止自动同步，或者右键托盘图标选“退出星笺”，然后再运行一次。" /SD IDOK
       ${Else}
-        MessageBox MB_OK|MB_ICONSTOP "Moongazer's sync helper is still running, so setup cannot go on.$\n$\nStop auto sync in Moongazer first, or right-click its tray icon and choose 退出望月 (Quit Moongazer), then run this again." /SD IDOK
+        MessageBox MB_OK|MB_ICONSTOP "Starfolio's sync helper is still running, so setup cannot go on.$\n$\nStop auto sync in Starfolio first, or right-click its tray icon and choose 退出星笺 (Quit Starfolio), then run this again." /SD IDOK
       ${EndIf}
       Abort
     ${EndIf}
-  !undef MoongazerId
+  !undef StarfolioId
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
-  !insertmacro MOONGAZER_CHECK_SYNC
+  !insertmacro STARFOLIO_CHECK_SYNC
 !macroend
 
 ; A sync helper allowed to start without the elevation prompt left a copy of
@@ -55,9 +55,9 @@ LangString ^Name 2052 "望月"
 ; an elevated process can remove them, so a real uninstall (not an update)
 ; asks once; a no leaves them, and the app's settings can still remove them.
 !macro NSIS_HOOK_PREUNINSTALL
-  !insertmacro MOONGAZER_CHECK_SYNC
+  !insertmacro STARFOLIO_CHECK_SYNC
   ${If} $UpdateMode <> 1
-  ${AndIf} ${FileExists} "$PROGRAMFILES64\Moongazer\${BUNDLEID}\*.*"
+  ${AndIf} ${FileExists} "$PROGRAMFILES64\Starfolio\${BUNDLEID}\*.*"
     ExecShellWait "runas" "$INSTDIR\${MAINBINARYNAME}.exe" "--unauthorize ${BUNDLEID}" SW_HIDE
   ${EndIf}
 !macroend

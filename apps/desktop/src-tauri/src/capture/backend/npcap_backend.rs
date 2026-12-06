@@ -343,7 +343,7 @@ impl NpcapBackend {
         }
         let rescan_stop = stop.clone();
         std::thread::Builder::new()
-            .name("moongazer-npcap-rescan".to_string())
+            .name("starfolio-npcap-rescan".to_string())
             .spawn(move || {
                 while !rescan_stop.load(Ordering::Relaxed) {
                     std::thread::sleep(RESCAN_INTERVAL);
@@ -404,7 +404,7 @@ fn open_new(
             .insert(name.clone());
         let (tx, stop, shared) = (tx.clone(), stop.clone(), live.clone());
         let spawned = std::thread::Builder::new()
-            .name("moongazer-npcap".to_string())
+            .name("starfolio-npcap".to_string())
             .spawn(move || {
                 read_loop(handle, &tx, &stop);
                 shared

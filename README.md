@@ -2,15 +2,15 @@
 
 **简体中文** · [English](README.en.md)
 
-<a href="https://github.com/Capybara-sea/moongazer/releases/latest">
+<a href="https://github.com/chenxixianming/Starfolio/releases/latest">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/banner-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/banner-light.webp">
-  <img src="assets/screenshots/zh/banner-light.webp" alt="望月（Moongazer）：星海广阔无垠，我们并不孤单。同步你的原神账号，每一次变化都有记录。">
+  <img src="assets/screenshots/zh/banner-light.webp" alt="星笺（Starfolio）：星海广阔无垠，我们并不孤单。同步你的原神账号，每一次变化都有记录。">
 </picture>
 </a>
 
-<a href="https://github.com/Capybara-sea/moongazer/releases/latest">
+<a href="https://github.com/chenxixianming/Starfolio/releases/latest">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/download-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/download-light.webp">
@@ -19,8 +19,6 @@
 </a>
 
 Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开发中
-
-国内用户也可从[国内镜像（CNB）](https://cnb.cool/capybara_sea/moongazer/-/releases/latest)下载，安装包和便携版与 GitHub 发布页相同
 
 </div>
 
@@ -72,7 +70,7 @@ Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开
 - **收集**：成就、游逸旅闻、摆设套装、旋曜玉帛与料理。
 - **祈愿**：按卡池查看祈愿记录、保底和往期卡池，导入导出 UIGF 文件，估算现有资源能抽到什么。
 - **规划**：为角色和武器设定培养目标，计算所缺材料及需先合成的材料。
-- **提醒**：在总览的卡片上按账号设置原粹树脂达到多少、委托刷新前多久、深境螺旋结束前多久等何时提醒；望月在后台运行时也会发送 Windows 通知。
+- **提醒**：在总览的卡片上按账号设置原粹树脂达到多少、委托刷新前多久、深境螺旋结束前多久等何时提醒；星笺在后台运行时也会发送 Windows 通知。
 - **多账号**：登录游戏时自动切换。
 - 计划中：圣遗物优化。
 
@@ -81,79 +79,79 @@ Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开
 ## 使用前须知
 
 - 需要 64 位 Windows 10 或 11，且原神电脑版须在同一台电脑上运行。手机、云原神和主机平台无法同步。自动同步目前仅在国服电脑版上测试过。
-- 无需登录米游社或其他账号。账号数据仅保存在本机，望月仅在检查更新、下载游戏图标，以及开启“自动读取祈愿记录”后读取祈愿记录时联网。
+- 无需登录米游社或其他账号。账号数据仅保存在本机，星笺仅在检查更新、下载游戏图标，以及开启“自动读取祈愿记录”后读取祈愿记录时联网。
 - 自动同步记录每次变化时，会一并保存引起该变化的游戏消息，便于排查问题，30 天后自动删除。
-- 自动同步需要管理员权限。第一次开启时 Windows 会请求确认，确认后望月将自身复制一份到 Program Files，并添加一个以最高权限运行同步助手的计划任务，之后开启不再询问（更新望月后需再确认一次）。授权后，以当前账户运行的其他程序也能不经确认启动同步助手；可在设置中关闭“开启时不再确认管理员权限”，关闭时将删除该计划任务和副本。自动同步仅读取原神的网络数据，不向游戏发送任何数据，也不修改游戏文件。望月为非官方工具，使用风险由用户自行承担。
+- 自动同步需要管理员权限。第一次开启时 Windows 会请求确认，确认后星笺将自身复制一份到 Program Files，并添加一个以最高权限运行同步助手的计划任务，之后开启不再询问（更新星笺后需再确认一次）。授权后，以当前账户运行的其他程序也能不经确认启动同步助手；可在设置中关闭“开启时不再确认管理员权限”，关闭时将删除该计划任务和副本。自动同步仅读取原神的网络数据，不向游戏发送任何数据，也不修改游戏文件。星笺为非官方工具，使用风险由用户自行承担。
 
 ## 下载与安装
 
-1. 打开[下载页](https://github.com/Capybara-sea/moongazer/releases/latest)（无需注册 GitHub 账号）。国内下载缓慢时，可改用[国内镜像（CNB）](https://cnb.cool/capybara_sea/moongazer/-/releases/latest)，安装包和便携版相同，页面上 Assets 一栏名为“附件”。请勿点击仓库首页绿色的 **Code** 按钮，该按钮下载的是源代码，无法直接运行。
+1. 打开[下载页](https://github.com/chenxixianming/Starfolio/releases/latest)（无需注册 GitHub 账号）。请勿点击仓库首页绿色的 **Code** 按钮，该按钮下载的是源代码，无法直接运行。
 2. 在下载页向下滚动至 **Assets**，下载以下两个版本之一。两个版本功能相同，不确定时请选择安装版。
 
    | 对比项   | 安装版（推荐）                            | 便携版                                   |
    | -------- | ----------------------------------------- | ---------------------------------------- |
    | 下载文件 | 文件名以 `setup.exe` 结尾                 | 文件名以 `portable.zip` 结尾             |
-   | 使用方式 | 运行安装程序，无需管理员权限              | 解压后运行其中的 `Moongazer.exe`         |
+   | 使用方式 | 运行安装程序，无需管理员权限              | 解压后运行其中的 `Starfolio.exe`         |
    | 数据位置 | 当前用户的 AppData 文件夹，可在设置中更改 | 程序所在文件夹中的 `app-data`            |
    | 更新方式 | 自动更新                                  | 自动更新（所在文件夹需可写入）           |
    | 卸载方式 | 在 Windows 设置的“应用”中卸载             | 删除整个文件夹，数据一并删除             |
    | 适用场景 | 大多数用户                                | 不希望安装，或需放在其他磁盘、U 盘中使用 |
 
-   Assets 中的其他文件（`.sig`、`latest.json`、`SHA256SUMS.txt`、`THIRD_PARTY_NOTICES.txt`、Source code）均无需下载。如下载页无法打开或下载缓慢，请稍后重试或改用国内镜像。
-3. 下载和运行时可能出现以下提示，原因均为望月没有数字签名：
+   Assets 中的其他文件（`.sig`、`latest.json`、`SHA256SUMS.txt`、`THIRD_PARTY_NOTICES.txt`、Source code）均无需下载。如下载页无法打开或下载缓慢，请稍后重试。
+3. 下载和运行时可能出现以下提示，原因均为星笺没有数字签名：
    - 浏览器提示此文件不常被下载：在下载列表中选择“保留”（Edge 会再次询问，请点击“显示更多”→“仍然保留”）。
-   - 运行 setup.exe 或解压后的 `Moongazer.exe` 时，Windows 显示蓝色的“Windows 已保护你的电脑”：确认文件来自上述下载页后，点击“更多信息”→“仍要运行”。
+   - 运行 setup.exe 或解压后的 `Starfolio.exe` 时，Windows 显示蓝色的“Windows 已保护你的电脑”：确认文件来自上述下载页后，点击“更多信息”→“仍要运行”。
 
-   开启了“智能应用控制”的 Windows 11 会直接阻止运行，且不提供“仍要运行”选项，此时无法使用望月。可在开始菜单中搜索“智能应用控制”查看是否已开启。
-4. 安装版：运行 setup.exe，选择简体中文，按“下一步”完成安装。安装后开始菜单中的名称为 **Moongazer**。\
-   便携版：右键单击 zip 文件，选择“全部解压缩”，然后运行解压出的 `Moongazer` 文件夹中的 `Moongazer.exe`。请勿删除同一文件夹中的 `portable` 文件（它使数据保存在程序所在文件夹中），也不要将其放在 `C:\Program Files` 等需要管理员权限才能写入的文件夹中。
+   开启了“智能应用控制”的 Windows 11 会直接阻止运行，且不提供“仍要运行”选项，此时无法使用星笺。可在开始菜单中搜索“智能应用控制”查看是否已开启。
+4. 安装版：运行 setup.exe，选择简体中文，按“下一步”完成安装。安装后开始菜单中的名称为 **Starfolio**。\
+   便携版：右键单击 zip 文件，选择“全部解压缩”，然后运行解压出的 `Starfolio` 文件夹中的 `Starfolio.exe`。请勿删除同一文件夹中的 `portable` 文件（它使数据保存在程序所在文件夹中），也不要将其放在 `C:\Program Files` 等需要管理员权限才能写入的文件夹中。
 
 ## 首次使用
 
-望月按 Windows 的显示语言显示简体中文或英文，可在“设置 › 界面 › 语言”中切换。
+星笺按 Windows 的显示语言显示简体中文或英文，可在“设置 › 界面 › 语言”中切换。
 
-1. 打开望月，在首页点击“开始同步”。
-2. Windows 将询问“你要允许来自未知发布者的此应用对你的设备进行更改吗？”，请点击“是”。读取网络数据需要管理员权限，仅由望月单独启动的“同步助手”使用。该窗口显示为黄色，同样是因为没有数字签名。确认一次后，之后开启同步不再询问；更新望月后会再询问一次。
-3. 启动原神并进入提瓦特，望月将自动读取账号数据，并实时记录游戏中的变化。\
+1. 打开星笺，在首页点击“开始同步”。
+2. Windows 将询问“你要允许来自未知发布者的此应用对你的设备进行更改吗？”，请点击“是”。读取网络数据需要管理员权限，仅由星笺单独启动的“同步助手”使用。该窗口显示为黄色，同样是因为没有数字签名。确认一次后，之后开启同步不再询问；更新星笺后会再询问一次。
+3. 启动原神并进入提瓦特，星笺将自动读取账号数据，并实时记录游戏中的变化。\
    如开启同步时已在游戏中，请返回标题界面重新进入。
-4. 之后每次游戏前，请打开望月并开启同步：点击左下角的“自动同步未开启”，再点击“开启自动同步”。首次开启同步后，望月会询问是否在打开望月时自动开启；选择“自动开启”后无需每次手动开启，之后也可在设置中更改。
+4. 之后每次游戏前，请打开星笺并开启同步：点击左下角的“自动同步未开启”，再点击“开启自动同步”。首次开启同步后，星笺会询问是否在打开星笺时自动开启；选择“自动开启”后无需每次手动开启，之后也可在设置中更改。
 
-关闭窗口默认不会退出望月，程序将保留在任务栏右下角的托盘中（如未显示，请点击该处的 ^ 箭头），提醒和同步均需望月保持运行。如需退出，请右键单击托盘图标，选择“退出望月”；如希望关闭窗口即退出，可在“设置 › 界面 › 关闭窗口时”中选择“退出望月”。望月不会开机自动启动。
+关闭窗口默认不会退出星笺，程序将保留在任务栏右下角的托盘中（如未显示，请点击该处的 ^ 箭头），提醒和同步均需星笺保持运行。如需退出，请右键单击托盘图标，选择“退出星笺”；如希望关闭窗口即退出，可在“设置 › 界面 › 关闭窗口时”中选择“退出星笺”。星笺不会开机自动启动。
 
 如不使用自动同步，也可在“总览”中点击“导入文件”，选择 [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) 导出的 Leyline 文件（.json）。未使用过 Teyvat.me Capture 的用户可忽略此项。
 
 ## 更新
 
-望月会自动检查新版本并在后台下载，出现“重启更新”时点击即可完成更新。也可在“关于”页点击“检查更新”。更新线路默认为自动：同时检测 GitHub 和国内镜像，跳过不可用的一条，两条均有新版本时从下载较快的一条下载；也可在“关于”页的“更新”中固定线路，并用“检查连接”比较两条线路的速度。游戏版本更新后，如望月提示需要更新，请先更新望月。
+星笺会自动检查新版本并在后台下载，出现“重启更新”时点击即可完成更新。也可在“关于”页点击“检查更新”。游戏版本更新后，如星笺提示需要更新，请先更新星笺。
 
-自动更新失败时，可手动更新：安装版运行新版 setup.exe，出现“已安装”页面时选择“请勿卸载”；便携版需先退出望月，再用新 zip 中的 `Moongazer.exe` 替换旧文件，保留 `app-data` 文件夹。两种方式均不会丢失数据。
+自动更新失败时，可手动更新：安装版运行新版 setup.exe，出现“已安装”页面时选择“请勿卸载”；便携版需先退出星笺，再用新 zip 中的 `Starfolio.exe` 替换旧文件，保留 `app-data` 文件夹。两种方式均不会丢失数据。
 
 ## 卸载
 
-- 安装版：先右键单击托盘图标并选择“退出望月”，再在 Windows 设置的“应用”中找到 **Moongazer** 并卸载。卸载时可选择“删除应用程序数据”，该选项默认不勾选，不勾选时账号数据将保留。如已授权自动同步，卸载时 Windows 会再请求一次确认，用于删除计划任务和 Program Files 中的副本。
-- 便携版：如已授权自动同步，先在设置中关闭“开启时不再确认管理员权限”（删除计划任务和 Program Files 中的副本）；然后退出望月，删除整个文件夹即可，数据将一并删除。
+- 安装版：先右键单击托盘图标并选择“退出星笺”，再在 Windows 设置的“应用”中找到 **Starfolio** 并卸载。卸载时可选择“删除应用程序数据”，该选项默认不勾选，不勾选时账号数据将保留。如已授权自动同步，卸载时 Windows 会再请求一次确认，用于删除计划任务和 Program Files 中的副本。
+- 便携版：如已授权自动同步，先在设置中关闭“开启时不再确认管理员权限”（删除计划任务和 Program Files 中的副本）；然后退出星笺，删除整个文件夹即可，数据将一并删除。
 
 ## 常见问题
 
-望月的“关于”页也有常见问题，可在应用内查看。
+星笺的“关于”页也有常见问题，可在应用内查看。
 
 <details>
 <summary>开启加速器后，自动同步一直显示“等待进入提瓦特”？</summary>
 
-自动同步读取的是游戏与服务器之间的网络数据。部分加速器会改变游戏数据的网络路径，望月因此无法读取。可依次尝试：
+自动同步读取的是游戏与服务器之间的网络数据。部分加速器会改变游戏数据的网络路径，星笺因此无法读取。可依次尝试：
 
 1. 在加速器中切换加速模式（如“路由模式”“进程模式”“网卡模式”），然后完全退出游戏，重新启动并登录。
 2. 在“设置 → 自动同步 → 读取方式”中选择 Npcap，按提示安装 Npcap，然后返回标题界面重新进入。
 3. 暂时关闭加速器登录一次，读取到账号后再开启加速器。此后游戏中的变化，需在下次关闭加速器登录时才会同步。
 
-如仍无法读取，请在“关于”页点击“打开日志文件夹”，将最新的日志文件发送给开发者（可在下方交流群中发送），并说明所用的加速器和加速模式。
+如仍无法读取，请在“关于”页点击“打开日志文件夹”，将最新的日志文件附在 Issue 中反馈，并说明所用的加速器和加速模式。
 
 </details>
 
 <details>
 <summary>数据存储在哪里？如何备份或迁移到新电脑？</summary>
 
-在望月的“设置 → 数据”中点击“打开文件夹”。退出望月后复制整个文件夹即可完成备份。迁移到新电脑时，先在新电脑上安装望月，以同样方式打开数据文件夹，退出望月后用备份替换该文件夹。安装版也可在此处更改数据位置。
+在星笺的“设置 → 数据”中点击“打开文件夹”。退出星笺后复制整个文件夹即可完成备份。迁移到新电脑时，先在新电脑上安装星笺，以同样方式打开数据文件夹，退出星笺后用备份替换该文件夹。安装版也可在此处更改数据位置。
 
 </details>
 
@@ -167,7 +165,7 @@ Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开
 <details>
 <summary>杀毒软件提示或拦截？</summary>
 
-望月没有数字签名，且同步助手需以管理员权限读取网络数据，部分杀毒软件可能因此发出提示。是否放行请自行判断，也可先按下一条的方法校验文件。
+星笺没有数字签名，且同步助手需以管理员权限读取网络数据，部分杀毒软件可能因此发出提示。是否放行请自行判断，也可先按下一条的方法校验文件。
 
 </details>
 
@@ -177,16 +175,16 @@ Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开
 在文件所在文件夹的空白处按住 Shift 并右键单击，选择“在终端中打开”（或“在此处打开 PowerShell 窗口”），然后运行：
 
 ```powershell
-Get-FileHash .\Moongazer*
+Get-FileHash .\Starfolio*
 ```
 
-将显示的 Hash 与 GitHub 下载页上该文件旁以 sha256: 开头的值（可点击旁边的按钮复制）进行对照，两者一致（不区分大小写）即为发布时的原始文件（从国内镜像下载的文件也与 GitHub 下载页上的值对照）。如已安装并登录 [GitHub CLI](https://cli.github.com)，还可运行 `gh attestation verify 文件名 --repo Capybara-sea/moongazer`，确认文件由本仓库的 GitHub Actions 构建。
+将显示的 Hash 与 GitHub 下载页上该文件旁以 sha256: 开头的值（可点击旁边的按钮复制）进行对照，两者一致（不区分大小写）即为发布时的原始文件。如已安装并登录 [GitHub CLI](https://cli.github.com)，还可运行 `gh attestation verify 文件名 --repo chenxixianming/Starfolio`，确认文件由本仓库的 GitHub Actions 构建。
 
 </details>
 
 ## 交流与反馈
 
-如遇问题或有建议，欢迎加入 QQ 群 90376195（[点击加入](https://qm.qq.com/q/knbjLmXja0)）。也可使用 GitHub 账号在 [Issues](https://github.com/Capybara-sea/moongazer/issues) 中反馈。
+如遇问题或有建议，欢迎使用 GitHub 账号在 [Issues](https://github.com/chenxixianming/Starfolio/issues) 中反馈。
 
 ## 从源码构建（面向开发者）
 
@@ -196,11 +194,12 @@ Get-FileHash .\Moongazer*
 pnpm install --frozen-lockfile   # 同时装好 Git 钩子
 cargo xtask gen-data             # 生成前端要用的游戏数据和界面字体（不在 git 里）
 cargo xtask check                # CI 跑的全部检查
-pnpm --filter @moongazer/desktop tauri dev
+pnpm --filter @starfolio/desktop tauri dev
 ```
 
 ## 致谢
 
+- [Moongazer](https://github.com/Capybara-sea/moongazer)：本项目 fork 自该项目，原有核心功能与代码遵循其 MIT 许可证。
 - [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture)：Leyline 格式，以及自动同步背后的解码。
 - [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData)：游戏数据。
 - [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata)：游戏数据。
@@ -212,10 +211,10 @@ pnpm --filter @moongazer/desktop tauri dev
 
 ## 许可证
 
-代码以 [MIT](LICENSE) 许可证发布。logo 和应用图标不在 MIT 范围内，保留所有权利。这包括 `assets/logo/`、由它生成的 `apps/desktop/src-tauri/icons/`、程序里显示的 logo，以及 README 图片里的 logo。fork 如果要发布程序，得换成自己的 logo 和图标。
+代码以 [MIT](LICENSE) 许可证发布（派生自 [Capybara-sea/moongazer](https://github.com/Capybara-sea/moongazer)）。Starfolio 的 logo 和应用图标不在 MIT 范围内，保留所有权利。这包括 `assets/logo/`、由它生成的 `apps/desktop/src-tauri/icons/`、程序里显示的 logo，以及 README 横幅图片里的 logo（均已替换为 Starfolio 自有设计）。
 
 本仓库改编了一些第三方代码，发布的程序里带有界面字体（SIL Open Font License 1.1 许可，不在 MIT 范围内）、游戏密钥和游戏数据，它们的来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。程序里带的第三方组件，完整清单在程序的“关于”页里。游戏密钥和游戏数据不在 MIT 范围内。
 
 ## 声明
 
-望月是非官方的爱好者工具，与米哈游、COGNOSPHERE PTE. LTD.（HoYoverse）均无关联，也没有得到它们的认可或赞助。《原神》以及游戏里的名称、图片和数据，商标和著作权归米哈游和 COGNOSPHERE PTE. LTD. 所有。本仓库不含游戏图片（README 截图里的游戏图标除外）、字体或游戏数据表；发布的程序里有取自游戏数据的文字和数值。
+星笺是非官方的爱好者工具，与米哈游、COGNOSPHERE PTE. LTD.（HoYoverse）均无关联，也没有得到它们的认可或赞助。《原神》以及游戏里的名称、图片和数据，商标和著作权归米哈游和 COGNOSPHERE PTE. LTD. 所有。本仓库不含游戏图片（README 截图里的游戏图标除外）、字体或游戏数据表；发布的程序里有取自游戏数据的文字和数值。

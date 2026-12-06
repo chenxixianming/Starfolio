@@ -124,9 +124,9 @@ export type Account = {
   materials: Map<string, number>
   /** By character key. */
   characterInfo: Map<string, CharacterInfo>
-  /** Which twin the Traveler is, by character id; only Moongazer's own sync writes it. */
+  /** Which twin the Traveler is, by character id; only Starfolio's own sync writes it. */
   traveler?: number
-  /** The bag's furnishings, count by id; only Moongazer's own sync writes them. */
+  /** The bag's furnishings, count by id; only Starfolio's own sync writes them. */
   furnishings?: Map<number, number>
 }
 

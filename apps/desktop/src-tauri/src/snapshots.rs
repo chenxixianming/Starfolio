@@ -15,7 +15,7 @@ use serde::Serialize;
 use storage::{Check, Db, Outcome, Session, Snapshot};
 use tauri::State;
 
-pub const DB_FILE: &str = "moongazer.db";
+pub const DB_FILE: &str = "starfolio.db";
 
 /// The database, or why it could not be opened. The app starts either way,
 /// so the reason can be shown on the page.
@@ -494,15 +494,6 @@ pub fn open_data_dir(storage: State<'_, Storage>) -> Result<(), SnapshotError> {
 #[tauri::command]
 pub fn open_homepage() -> Result<(), SnapshotError> {
     tauri_plugin_opener::open_url(env!("CARGO_PKG_REPOSITORY"), None::<&str>)
-        .map_err(|err| SnapshotError::OpenLink(err.to_string()))
-}
-
-/// The QQ group's invite link; fixed here like the homepage.
-const GROUP_CHAT: &str = "https://qm.qq.com/q/knbjLmXja0";
-
-#[tauri::command]
-pub fn open_group_chat() -> Result<(), SnapshotError> {
-    tauri_plugin_opener::open_url(GROUP_CHAT, None::<&str>)
         .map_err(|err| SnapshotError::OpenLink(err.to_string()))
 }
 

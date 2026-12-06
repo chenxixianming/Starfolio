@@ -308,7 +308,7 @@ impl Reader {
         let key_tx = self.hub.key_sender();
         let link = self.link.clone();
         let spawned = std::thread::Builder::new()
-            .name("moongazer-wishes".to_owned())
+            .name("starfolio-wishes".to_owned())
             .spawn(move || {
                 let started = *login.borrow();
                 let stopped = || !from_link && *login.borrow() != started;

@@ -408,11 +408,6 @@ export async function openHomepage() {
   await call("open_homepage")
 }
 
-/** The QQ group's invite page; its address is fixed on the Rust side. */
-export async function openGroupChat() {
-  await call("open_group_chat")
-}
-
 /** A video search for `keyword`, Bilibili's or in English YouTube's; fixed on the Rust side. */
 export async function openVideoSearch(keyword: string) {
   await call("open_video_search", { keyword })

@@ -10,7 +10,7 @@
 //!
 //! ```text
 //! cargo xtask pack
-//! MOONGAZER_REGRESSION=<dir> cargo test --locked -p moongazer -- --ignored --nocapture replay
+//! STARFOLIO_REGRESSION=<dir> cargo test --locked -p starfolio -- --ignored --nocapture replay
 //! ```
 //!
 //! `<dir>`, an absolute path, holds one folder per recording (or is one):
@@ -38,11 +38,11 @@ use super::service::LOGIN_BURST_FRAMES;
 use super::worker::Burst;
 use crate::logging;
 
-/// The recordings under `$MOONGAZER_REGRESSION`: the folder itself when it
+/// The recordings under `$STARFOLIO_REGRESSION`: the folder itself when it
 /// holds a `login.pcapng`, else each folder in it that does, by name.
 fn recordings() -> Vec<PathBuf> {
     let dir = PathBuf::from(
-        std::env::var_os("MOONGAZER_REGRESSION").expect("MOONGAZER_REGRESSION names the folder"),
+        std::env::var_os("STARFOLIO_REGRESSION").expect("STARFOLIO_REGRESSION names the folder"),
     );
     if dir.join("login.pcapng").is_file() {
         return vec![dir];
@@ -53,7 +53,7 @@ fn recordings() -> Vec<PathBuf> {
         .filter(|path| path.join("login.pcapng").is_file())
         .collect();
     found.sort();
-    assert!(!found.is_empty(), "no recording in $MOONGAZER_REGRESSION");
+    assert!(!found.is_empty(), "no recording in $STARFOLIO_REGRESSION");
     found
 }
 
@@ -64,7 +64,7 @@ fn name_of(dir: &Path) -> String {
 }
 
 #[test]
-#[ignore = "needs a recorded login in $MOONGAZER_REGRESSION"]
+#[ignore = "needs a recorded login in $STARFOLIO_REGRESSION"]
 fn a_recorded_login_decodes_to_the_export_capture_makes_of_it() {
     let failed: Vec<String> = recordings()
         .iter()
@@ -80,7 +80,7 @@ fn a_recorded_login_decodes_to_the_export_capture_makes_of_it() {
 /// A real login clears the "no key" threshold however the burst windows fall,
 /// and the frames before it (the title screen) do not.
 #[test]
-#[ignore = "needs a recorded login in $MOONGAZER_REGRESSION"]
+#[ignore = "needs a recorded login in $STARFOLIO_REGRESSION"]
 fn a_recorded_login_is_a_burst_and_the_title_screen_is_not() {
     for dir in recordings() {
         let pack = Pack::built_in().unwrap();
@@ -178,7 +178,7 @@ fn matches_the_reference(dir: &Path) -> bool {
         }
     }
     println!("artifact rolls the reference lacks: {rolled}");
-    // Which twin the Traveler is, which only Moongazer writes.
+    // Which twin the Traveler is, which only Starfolio writes.
     let twin = &ours[TRAVELER_KEY];
     println!(
         "Traveler's twin read: {}",
@@ -264,7 +264,7 @@ fn kept_from_an_earlier_list(path: &str, reference: &Value) -> bool {
 }
 
 /// An event only we hold: a one-event update made upstream drop the rest of
-/// the login's list, and Moongazer merges it in instead (see events.rs).
+/// the login's list, and Starfolio merges it in instead (see events.rs).
 fn kept_from_the_login_list(path: &str, reference: &Value) -> bool {
     path.strip_prefix(".gi_events.")
         .and_then(|rest| rest.split(['.', '[']).next())
@@ -295,7 +295,7 @@ const CHAIN_POINTS: u64 = 12;
 /// rebuild every later export exactly, through the same JSON they are
 /// stored as.
 #[test]
-#[ignore = "needs a recorded login in $MOONGAZER_REGRESSION"]
+#[ignore = "needs a recorded login in $STARFOLIO_REGRESSION"]
 fn a_chain_of_batches_rebuilds_every_export_along_the_recording() {
     for dir in recordings() {
         println!("== {}", name_of(&dir));

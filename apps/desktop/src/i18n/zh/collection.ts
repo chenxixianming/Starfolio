@@ -13,7 +13,7 @@ export const collection = {
   achievementsLeft: (primogems: number) => `尚可获得原石 ${n(primogems)}`,
   anecdotesLine: (earned: string, total: number, days: string) =>
     `逸闻印签 ${earned} / ${n(total)} · ${days}`,
-  newer: (count: number) => `${n(count)} 条来自新版本，更新望月后显示`,
+  newer: (count: number) => `${n(count)} 条来自新版本，更新星笺后显示`,
   furnishingLine: (primogems: number) => `伙伴原石尚可领取 ${n(primogems)}`,
   spincrystalLine: (placed: string, bag: number) => `已拥有 ${placed} · 在背包 ${n(bag)}`,
   cookingLine: (mastered: number, specials: string) =>
@@ -32,7 +32,7 @@ export const furnishingPage = {
   allLearned: "已学会全部套装图纸",
   search: "搜索套装、角色或摆设",
   noBag:
-    "此快照未读取到背包中的摆设数量，暂不显示是否齐全和缺少的摆设。使用望月的自动同步登录游戏后即可读取。",
+    "此快照未读取到背包中的摆设数量，暂不显示是否齐全和缺少的摆设。使用星笺的自动同步登录游戏后即可读取。",
   placedNote: "已摆放在洞天中的摆设无法读取，会计为缺少。",
   stats: "统计",
   learned: "已学会套装",

@@ -14,8 +14,8 @@ try {
   const theme = saved === "light" || saved === "dark" ? saved : dark ? "dark" : "light"
   root.classList.add(theme)
   root.setAttribute("data-theme", theme)
-  if (localStorage.getItem("moongazer:ui:glass") === "off") root.setAttribute("data-glass", "off")
-  if (localStorage.getItem("moongazer:ui:motion") === "off") {
+  if (localStorage.getItem("starfolio:ui:glass") === "off") root.setAttribute("data-glass", "off")
+  if (localStorage.getItem("starfolio:ui:motion") === "off") {
     root.setAttribute("data-reduce-motion", "true")
   }
 } catch {

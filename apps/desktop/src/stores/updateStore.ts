@@ -62,14 +62,14 @@ type UpdateState = {
 /** The connection test; kept here so one still running shows again when the page reopens. */
 type SourceTest = { running: boolean; probes: SourceProbe[] | null; error: string | null }
 
-const ROUTE_KEY = "moongazer:update:route"
+const ROUTE_KEY = "starfolio:update:route"
 
 function readRoute(): UpdateRoute {
   const stored = readStored(ROUTE_KEY)
   return isOneOf(UPDATE_ROUTES, stored) ? stored : "auto"
 }
 
-const AUTO_CHECK_KEY = "moongazer:update:autoCheck"
+const AUTO_CHECK_KEY = "starfolio:update:autoCheck"
 /** The first check waits until startup has settled. */
 const FIRST_CHECK_MS = 5_000
 const CHECK_EVERY_MS = 60 * 60 * 1000

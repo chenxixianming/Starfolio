@@ -30,11 +30,13 @@ const MORE =
   "h-7 cursor-pointer rounded-[8px] px-2 text-(--accent-text) text-[13px] hover:bg-default/60"
 
 /** The source auto sync writes into its exports (src-tauri/src/capture/decoder.rs). */
-const SYNC_SOURCE = "Moongazer"
+const SYNC_SOURCE = "Starfolio"
 
 /** Where a snapshot came from. */
 export function sourceLabel(snapshot: Snapshot) {
-  return snapshot.source === SYNC_SOURCE ? t.autoSync : t.imported
+  return snapshot.source === SYNC_SOURCE || snapshot.source === "Moongazer"
+    ? t.autoSync
+    : t.imported
 }
 
 /**

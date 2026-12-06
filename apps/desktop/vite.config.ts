@@ -24,12 +24,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   customLogger: logger,
   // A leading "/" resolves from this app's root, so "@logo" reaches the repository's assets/logo
-  // ("@community" its assets/community, "@repo" its root for the changelog).
+  // ("@repo" its root for the changelog).
   resolve: {
     alias: {
       "@": "/src",
       "@logo": "/../../assets/logo",
-      "@community": "/../../assets/community",
       "@repo": "/../..",
     },
   },

@@ -288,7 +288,7 @@ impl AutoSync {
             batches.clone(),
         );
         std::thread::Builder::new()
-            .name("moongazer-sync".to_owned())
+            .name("starfolio-sync".to_owned())
             .spawn(move || supervisor.run())
             .expect("a thread can be started");
         Self {

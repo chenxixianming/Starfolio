@@ -26,7 +26,7 @@ pub fn init(dir: &Path) -> Result<WorkerGuard> {
     std::fs::create_dir_all(dir).context("creating the log directory")?;
     let appender = Builder::new()
         .rotation(Rotation::DAILY)
-        .filename_prefix("moongazer")
+        .filename_prefix("starfolio")
         .filename_suffix("log")
         .max_log_files(KEEP_FILES)
         .build(dir)

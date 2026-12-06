@@ -26,7 +26,7 @@ pub fn run(root: &Path, source: &str) -> Result<()> {
     let source = fs::canonicalize(source).with_context(|| format!("finding {source}"))?;
     util::run(
         util::node_tool("pnpm", root)
-            .args(["--filter", "@moongazer/desktop", "tauri", "icon"])
+            .args(["--filter", "@starfolio/desktop", "tauri", "icon"])
             .arg(&source),
     )?;
     let dir = root.join(ICON_DIR);

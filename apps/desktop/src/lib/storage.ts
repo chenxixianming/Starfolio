@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 /**
- * localStorage for small UI preferences, keyed `moongazer:<module>:<key>`.
+ * localStorage for small UI preferences, keyed `starfolio:<module>:<key>`.
  * Storage can be unavailable; reads then give null and writes last only
  * until the app closes.
  */
@@ -20,7 +20,7 @@ export function readStored(key: string) {
 export function anyStored() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      if (localStorage.key(i)?.startsWith("moongazer:")) return true
+      if (localStorage.key(i)?.startsWith("starfolio:")) return true
     }
     return false
   } catch {

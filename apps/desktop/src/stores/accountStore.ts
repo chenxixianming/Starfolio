@@ -68,7 +68,7 @@ type AccountState = {
 }
 
 /** Holds a token only, never a UID or a nickname. */
-const ACCOUNT_KEY = "moongazer:accounts:selected"
+const ACCOUNT_KEY = "starfolio:accounts:selected"
 
 /** The list the accounts were last grouped from. */
 let grouped: readonly Snapshot[] | null = null
@@ -362,7 +362,7 @@ export function usePreviousAccount(): Account | null | undefined {
  * The account `uid` as a page that picks one shows it: the current account
  * when it is that one (both null too), otherwise that account's newest
  * snapshot whose export is kept, read the first time it is needed. No
- * snapshot when Moongazer has none of it.
+ * snapshot when Starfolio has none of it.
  */
 export function useAccountOf(uid: number | null) {
   const current = useCurrentAccount()

@@ -14,7 +14,7 @@
 // version that is linked. Its scene point files are not taken from there: which scenes exist
 // depends on the game version, so they are worked out from this data set as the crate does.
 //
-// Beside them it writes, for Moongazer's own decoder (`capture/commissions.rs`) and not read by
+// Beside them it writes, for Starfolio's own decoder (`capture/commissions.rs`) and not read by
 // upstream's crate, `<out>/commission-cities.json`, the city of every daily commission by id, and
 // `<out>/commission-rewards.json`, Katheryne's reward for the day's commissions by Adventure Rank
 // (`[lowest, highest, reward id]`); and, for naming the items of wish records that come without

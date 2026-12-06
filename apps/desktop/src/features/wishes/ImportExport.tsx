@@ -29,7 +29,7 @@ type Asking = { text: string; accounts: FileAccount[] }
 /**
  * Imports a UIGF file into the shown account. A file of just this account is
  * imported at once; otherwise the user picks which of its accounts, among the
- * ones Moongazer knows, to import (no account is made for a UID it does not).
+ * ones Starfolio knows, to import (no account is made for a UID it does not).
  */
 export function ImportButton({
   uid,

@@ -1,80 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#333d6d"/>
-      <stop offset="0.55" stop-color="#242e56"/>
-      <stop offset="1" stop-color="#19213d"/>
+      <stop offset="0" stop-color="#fdfaf3"/>
+      <stop offset="0.58" stop-color="#f5f0f7"/>
+      <stop offset="1" stop-color="#eae3f2"/>
     </linearGradient>
-    <radialGradient id="bgLift" cx="582" cy="500" r="560" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#434e82" stop-opacity="0.8"/>
-      <stop offset="1" stop-color="#434e82" stop-opacity="0"/>
+    <radialGradient id="halo" cx="512" cy="500" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="0.6" stop-color="#dcd5ec" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#dcd5ec" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="halo" cx="582" cy="500" r="296" gradientUnits="userSpaceOnUse">
-      <stop offset="0.77" stop-color="#96b2dd" stop-opacity="0.6"/>
-      <stop offset="0.87" stop-color="#8aa9d9" stop-opacity="0.16"/>
-      <stop offset="1" stop-color="#8aa9d9" stop-opacity="0"/>
+    <radialGradient id="sparkGlow">
+      <stop offset="0" stop-color="#8b82ba" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#8b82ba" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="moonFill" cx="0.4" cy="0.36" r="0.68">
-      <stop offset="0" stop-color="#f9fbfd"/>
-      <stop offset="0.4" stop-color="#eef3f9"/>
-      <stop offset="0.78" stop-color="#d1dcef"/>
-      <stop offset="1" stop-color="#abbde2"/>
-    </radialGradient>
-    <linearGradient id="back1" x1="843.7" y1="383.5" x2="160.3" y2="687.7" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8aa9d9" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#8aa9d9" stop-opacity="0.146"/>
-      <stop offset="0.75" stop-color="#c0cfe9" stop-opacity="0.248"/>
-      <stop offset="1" stop-color="#e4eaf5" stop-opacity="0.36"/>
+    <filter id="starDrop" x="-25%" y="-25%" width="160%" height="160%">
+      <feDropShadow dx="12" dy="18" stdDeviation="20" flood-color="#221e46" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="fTop" x1="352.2" y1="336.5" x2="721.5" y2="117.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#cfc3d2"/>
+      <stop offset="0.38" stop-color="#baacc4"/>
+      <stop offset="0.78" stop-color="#8b7ea8"/>
+      <stop offset="1" stop-color="#474172"/>
     </linearGradient>
-    <linearGradient id="back2" x1="859.2" y1="480.6" x2="224.8" y2="525" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8aa9d9" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#8aa9d9" stop-opacity="0.211"/>
-      <stop offset="0.75" stop-color="#c0cfe9" stop-opacity="0.358"/>
-      <stop offset="1" stop-color="#e4eaf5" stop-opacity="0.52"/>
+    <linearGradient id="fRight" x1="473.1" y1="468.3" x2="721.5" y2="117.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e204b"/>
+      <stop offset="0.55" stop-color="#323160"/>
+      <stop offset="1" stop-color="#4e477b"/>
     </linearGradient>
-    <clipPath id="moonClip"><circle cx="582" cy="500" r="228"/></clipPath>
-    <filter id="backSoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
-    <filter id="maria" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
-    <radialGradient id="starGlow">
-      <stop offset="0" stop-color="#d6e0f1" stop-opacity="0.55"/>
-      <stop offset="0.4" stop-color="#8aa9d9" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#8aa9d9" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="soft3" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
-    <filter id="soft6" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="fBot" x1="473.1" y1="468.3" x2="733.4" y2="578.4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0d0e28"/>
+      <stop offset="0.6" stop-color="#191940"/>
+      <stop offset="1" stop-color="#2c2a5a"/>
+    </linearGradient>
+    <linearGradient id="fLeft" x1="352.2" y1="336.5" x2="290.6" y2="906.7" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#302f5a"/>
+      <stop offset="0.45" stop-color="#23234b"/>
+      <stop offset="1" stop-color="#151432"/>
+    </linearGradient>
+    <linearGradient id="ridgeHi" x1="352.2" y1="336.5" x2="473.1" y2="468.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f2ebf5" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#d4c7df" stop-opacity="0.35"/>
+    </linearGradient>
   </defs>
 
   <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-  <rect width="1024" height="1024" rx="224" fill="url(#bgLift)"/>
-  <rect x="9" y="9" width="1006" height="1006" rx="215" fill="none" stroke="#a3acdc" stroke-opacity="0.26" stroke-width="18"/>
+  <circle class="sf-halo" cx="512" cy="500" r="420" fill="url(#halo)"/>
+  <rect x="9" y="9" width="1006" height="1006" rx="215" fill="none" stroke="#625c92" stroke-opacity="0.16" stroke-width="18"/>
 
-  <circle cx="214" cy="196" r="12" fill="#e1e8f4" opacity="0.8"/>
-  <circle cx="872" cy="182" r="9" fill="#e1e8f4" opacity="0.65"/>
-  <g class="mg-star">
-    <g transform="translate(842 836) scale(1.2)">
-        <circle r="48" fill="url(#starGlow)"/>
-        <path d="M0 -100 Q2 -18 9 0 Q2 18 0 100 Q-2 18 -9 0 Q-2 -18 0 -100Z M-100 0 Q-18 -2 0 -9 Q18 -2 100 0 Q18 2 0 9 Q-18 2 -100 0Z" fill="#abbde2" opacity="0.6" filter="url(#soft6)"/>
-        <path d="M0 -100 Q1 -14 5 0 Q1 14 0 100 Q-1 14 -5 0 Q-1 -14 0 -100Z M-100 0 Q-14 -1 0 -5 Q14 -1 100 0 Q14 1 0 5 Q-14 1 -100 0Z" fill="#f6f8fc" opacity="0.95" filter="url(#soft3)"/>
-        <path d="M0 -40 Q0.8 -8 3 0 Q0.8 8 0 40 Q-0.8 8 -3 0 Q-0.8 -8 0 -40Z M-40 0 Q-8 -0.8 0 -3 Q8 -0.8 40 0 Q8 0.8 0 3 Q-8 0.8 -40 0Z" fill="#e1e8f4" opacity="0.65" transform="rotate(45)" filter="url(#soft3)"/>
-        <circle r="14" fill="#ffffff" opacity="0.75" filter="url(#soft6)"/>
-        <circle r="6" fill="#ffffff" filter="url(#soft3)"/>
+  <g class="sf-spark">
+    <g transform="translate(808 796) scale(0.55)">
+      <circle r="48" fill="url(#sparkGlow)"/>
+      <path d="M0 -84 Q3 -14 10 0 Q3 14 0 84 Q-3 14 -10 0 Q-3 -14 0 -84Z M-84 0 Q-14 -3 0 -10 Q14 -3 84 0 Q14 3 0 10 Q-14 3 -84 0Z" fill="#524c82" opacity="0.85"/>
     </g>
   </g>
 
-  <circle class="mg-halo" cx="582" cy="500" r="348" fill="url(#halo)"/>
-
-  <g class="mg-discs" filter="url(#backSoft)">
-    <circle cx="502" cy="535.6" r="374" fill="url(#back1)"/>
-    <circle cx="542" cy="502.8" r="318" fill="url(#back2)"/>
-  </g>
-
-  <g class="mg-moon">
-    <circle cx="582" cy="500" r="228" fill="url(#moonFill)"/>
-    <g clip-path="url(#moonClip)">
-      <ellipse cx="524" cy="460" rx="66" ry="46" transform="rotate(-18 524 460)" fill="#a7b7d6" opacity="0.36" filter="url(#maria)"/>
-      <ellipse cx="638" cy="544" rx="86" ry="54" transform="rotate(24 638 544)" fill="#a1b0d2" opacity="0.32" filter="url(#maria)"/>
-      <ellipse cx="552" cy="610" rx="42" ry="28" fill="#afbddb" opacity="0.3" filter="url(#maria)"/>
-    </g>
-    <circle cx="582" cy="500" r="225" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.85"/>
+  <g class="sf-star" filter="url(#starDrop)" stroke-linejoin="round">
+    <path d="M 352.2 336.5 C 506.9 342.1 623.8 222.7 721.5 117.3 L 473.1 468.3 Z" fill="url(#fTop)"/>
+    <path d="M 721.5 117.3 C 661.8 265.8 641.5 440.6 733.4 578.4 L 473.1 468.3 Z" fill="url(#fRight)"/>
+    <path d="M 733.4 578.4 C 530.9 584.8 400.2 751.4 290.6 906.7 L 473.1 468.3 Z" fill="url(#fBot)"/>
+    <path d="M 290.6 906.7 C 340.5 724.7 443.6 525.4 352.2 336.5 L 473.1 468.3 Z" fill="url(#fLeft)"/>
+    <path d="M 352.2 336.5 L 473.1 468.3 L 721.5 117.3" fill="none" stroke="url(#ridgeHi)" stroke-width="3" stroke-linecap="round"/>
   </g>
 </svg>

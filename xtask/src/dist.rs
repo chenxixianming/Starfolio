@@ -38,14 +38,14 @@ use zip::write::{SimpleFileOptions, ZipWriter};
 use crate::changelog::{self, Heading};
 use crate::{gen_data, guard, notices, pack, util};
 
-const PACKAGE: &str = "@moongazer/desktop";
+const PACKAGE: &str = "@starfolio/desktop";
 const TAURI_CONF: &str = "apps/desktop/src-tauri/tauri.conf.json";
 /// `build.frontendDist` in tauri.conf.json.
 const FRONTEND_DIST: &str = "apps/desktop/dist";
-const BINARY: &str = "moongazer.exe";
+const BINARY: &str = "starfolio.exe";
 /// Must match `MARKER` in apps/desktop/src-tauri/src/portable.rs.
 const PORTABLE_MARKER: &str = "portable";
-const MARKER_TEXT: &str = "This file makes Moongazer portable: its settings, data, logs and \
+const MARKER_TEXT: &str = "This file makes Starfolio portable: its settings, data, logs and \
                            webview data stay in the app-data folder next to it.\r\n";
 const SUMS: &str = "SHA256SUMS.txt";
 const NOTICES: &str = "THIRD_PARTY_NOTICES.txt";
@@ -481,7 +481,7 @@ mod tests {
 
     fn release() -> Release {
         Release {
-            product: "Moongazer".to_owned(),
+            product: "Starfolio".to_owned(),
             version: "1.2.3".to_owned(),
             repo: "https://github.com/o/r".to_owned(),
         }
@@ -529,11 +529,11 @@ mod tests {
             json!({
                 "windows-x86_64": {
                     "signature": "setup sig",
-                    "url": format!("{base}Moongazer_1.2.3_x64-setup.exe"),
+                    "url": format!("{base}Starfolio_1.2.3_x64-setup.exe"),
                 },
                 "windows-x86_64-portable": {
                     "signature": "zip sig",
-                    "url": format!("{base}Moongazer_1.2.3_x64-portable.zip"),
+                    "url": format!("{base}Starfolio_1.2.3_x64-portable.zip"),
                 },
             })
         );
@@ -547,7 +547,7 @@ mod tests {
         assert_eq!(local["page"], "http://127.0.0.1:8000/");
         assert_eq!(
             local["platforms"]["windows-x86_64-portable"]["url"],
-            "http://127.0.0.1:8000/Moongazer_1.2.3_x64-portable.zip"
+            "http://127.0.0.1:8000/Starfolio_1.2.3_x64-portable.zip"
         );
     }
 

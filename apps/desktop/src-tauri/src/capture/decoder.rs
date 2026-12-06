@@ -32,7 +32,7 @@ use super::pack::Pack;
 use super::{commissions, events, expeditions};
 
 /// What the export names as its source, in place of upstream's own name.
-const SOURCE: &str = "Moongazer";
+const SOURCE: &str = "Starfolio";
 
 /// The game's UDP ports, which tell a frame's direction.
 const GAME_PORTS: [u16; 2] = [22101, 22102];
@@ -56,7 +56,7 @@ pub(super) const TRAVELER_KEY: &str = "mg_traveler";
 #[cfg(test)]
 pub(super) const FURNISHINGS_KEY: &str = "mg_furnishings";
 
-/// Upstream's export with Moongazer's own fields beside its own. Serialized as it is, so
+/// Upstream's export with Starfolio's own fields beside its own. Serialized as it is, so
 /// upstream's numbers keep their form (a round trip through a JSON value would widen its f32s).
 #[derive(serde::Serialize)]
 struct Export<'a> {

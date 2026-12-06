@@ -56,6 +56,7 @@ describe("describeChange", () => {
 
 describe("sourceLabel", () => {
   it("names snapshots by how they came in, not by the source they carry", () => {
+    expect(sourceLabel({ ...snapshot(1, {}), source: "Starfolio" })).toBe(text.overview.autoSync)
     expect(sourceLabel({ ...snapshot(1, {}), source: "Moongazer" })).toBe(text.overview.autoSync)
     expect(sourceLabel(snapshot(1, {}))).toBe(text.overview.imported)
   })

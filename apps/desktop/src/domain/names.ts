@@ -31,7 +31,7 @@ let travelerIcon: string | undefined
 
 /**
  * Which twin the shown account's Traveler is, by character id, for every Traveler's icon; none
- * when its snapshot does not say, as only Moongazer's own sync writes it.
+ * when its snapshot does not say, as only Starfolio's own sync writes it.
  */
 export function setTraveler(twin: number | undefined) {
   travelerIcon = twin === undefined ? undefined : TWIN_ICONS.get(twin)

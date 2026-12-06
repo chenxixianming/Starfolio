@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-//! Moongazer desktop app: window, commands and app-level services.
+//! Starfolio desktop app: window, commands and app-level services.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -162,7 +162,6 @@ fn main() {
             snapshots::open_data_dir,
             snapshots::open_log_dir,
             snapshots::open_homepage,
-            snapshots::open_group_chat,
             snapshots::open_video_search,
             snapshots::open_travelers_tales,
             planner::planner_data,

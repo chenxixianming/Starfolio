@@ -14,7 +14,7 @@ import { SUBPAGES } from "./subpages"
 
 const t = text.changelog
 /** The version last run, written once its changes were shown or there were none to show. */
-const SEEN_KEY = "moongazer:about:seenVersion"
+const SEEN_KEY = "starfolio:about:seenVersion"
 /** Read before anything of this run is stored: with nothing stored, this is the first run. */
 const firstRun = !anyStored()
 

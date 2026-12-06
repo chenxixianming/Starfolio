@@ -22,11 +22,11 @@ import { readStored, writeStored } from "@/lib/storage"
 export type ThemeMode = "light" | "dark" | "system"
 
 const THEME_KEY = "heroui-theme"
-const GLASS_KEY = "moongazer:ui:glass"
-const MOTION_KEY = "moongazer:ui:motion"
-const MASK_UID_KEY = "moongazer:ui:maskUid"
-const NUMBERS_KEY = "moongazer:ui:numbers"
-const CLOSE_QUITS_KEY = "moongazer:ui:closeQuits"
+const GLASS_KEY = "starfolio:ui:glass"
+const MOTION_KEY = "starfolio:ui:motion"
+const MASK_UID_KEY = "starfolio:ui:maskUid"
+const NUMBERS_KEY = "starfolio:ui:numbers"
+const CLOSE_QUITS_KEY = "starfolio:ui:closeQuits"
 
 type AppearanceState = {
   theme: ThemeMode

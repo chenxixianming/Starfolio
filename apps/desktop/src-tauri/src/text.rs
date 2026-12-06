@@ -36,10 +36,10 @@ pub struct Sync {
 }
 
 const ZH: Text = Text {
-    app_name: "望月",
+    app_name: "星笺",
     test_build: "测试版",
-    tray_open: "打开望月",
-    tray_quit: "退出望月",
+    tray_open: "打开星笺",
+    tray_quit: "退出星笺",
     sync: Sync {
         off: "自动同步：未开启",
         starting: "自动同步：正在开启",
@@ -68,10 +68,10 @@ const ZH: Text = Text {
 };
 
 const EN: Text = Text {
-    app_name: "Moongazer",
+    app_name: "Starfolio",
     test_build: "Test build",
-    tray_open: "Open Moongazer",
-    tray_quit: "Quit Moongazer",
+    tray_open: "Open Starfolio",
+    tray_quit: "Quit Starfolio",
     sync: Sync {
         off: "Auto sync: off",
         starting: "Auto sync: starting",

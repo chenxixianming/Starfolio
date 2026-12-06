@@ -5,7 +5,7 @@
 
 export const reminders = {
   titles: { daily: "日常提醒", challenges: "挑战提醒", todo: "待办提醒" },
-  hint: "按此账号最新的快照推算。到达提醒时间后记入消息中心，望月在后台运行时另发系统通知。",
+  hint: "按此账号最新的快照推算。到达提醒时间后记入消息中心，星笺在后台运行时另发系统通知。",
   noUid: "此快照不含 UID，无法设置提醒。",
   loading: "读取中…",
   loadFailed: (error: string) => `提醒设置读取失败：${error}`,

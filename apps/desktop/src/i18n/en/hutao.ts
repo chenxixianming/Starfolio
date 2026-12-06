@@ -101,7 +101,7 @@ export const hutao: Text["hutao"] = {
   unavailable: kind => `Some or all tables for ${kind} could not be read.`,
   skipped: n => `${n} unreadable or unsupported ${n === "1" ? "record" : "records"} skipped`,
   unknownItems: n =>
-    `${n} wish ${n === "1" ? "record names an item" : "records name items"} this version does not know yet; update Moongazer to recognize them`,
+    `${n} wish ${n === "1" ? "record names an item" : "records name items"} this version does not know yet; update Starfolio to recognize them`,
   resultLine: (added, known, skipped) =>
     `${added} added · ${known} already present · ${skipped} skipped`,
   viewWishes: "View wishes",

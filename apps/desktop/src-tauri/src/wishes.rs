@@ -518,7 +518,7 @@ fn to_uigf(
     json!({
         "info": {
             "export_timestamp": exported_at,
-            "export_app": "Moongazer",
+            "export_app": "Starfolio",
             "export_app_version": version,
             "version": "v4.2",
         },

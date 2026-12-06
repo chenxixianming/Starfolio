@@ -15,7 +15,7 @@ const snapshot = (
   id: 1,
   takenAt: 0,
   importedAt: 0,
-  source: "Moongazer",
+  source: "Starfolio",
   uid,
   summary: {
     characters,

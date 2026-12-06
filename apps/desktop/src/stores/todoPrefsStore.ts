@@ -14,9 +14,9 @@ export type Prefs = {
 }
 
 const KEYS = {
-  hideDone: "moongazer:tasks:hideDone",
-  hiddenTasks: "moongazer:tasks:hiddenTasks",
-  hiddenGroups: "moongazer:tasks:hiddenGroups",
+  hideDone: "starfolio:tasks:hideDone",
+  hiddenTasks: "starfolio:tasks:hiddenTasks",
+  hiddenGroups: "starfolio:tasks:hiddenGroups",
 }
 
 /** The ids of `all` in a stored list; anything else in it is dropped. */

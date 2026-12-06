@@ -61,8 +61,8 @@ const licenseGroups: Record<string, string> = {
 }
 
 export const zh = {
-  appName: "望月",
-  appNameLatin: "Moongazer",
+  appName: "星笺",
+  appNameLatin: "Starfolio",
   devBuild: "开发版",
   testBuild: "测试版",
   nav: {
@@ -86,7 +86,7 @@ export const zh = {
     system: "跟随系统",
   },
   home: {
-    title: "欢迎使用望月",
+    title: "欢迎使用星笺",
     startSync: "开始同步",
     /** In place of the start button once auto sync is on, with its stage. */
     syncStage: (stage: string) => `自动同步 · ${stage}`,
@@ -596,7 +596,7 @@ export const zh = {
     skipped: "已跳过",
     unknownTitle: "数据未更新",
     unknownHint:
-      "望月内置的游戏数据中尚无这些条目，界面暂以英文键名显示。更新望月后将显示中文名称。",
+      "星笺内置的游戏数据中尚无这些条目，界面暂以英文键名显示。更新星笺后将显示中文名称。",
     kinds: {
       characters: "角色",
       weapons: "武器",
@@ -659,8 +659,8 @@ export const zh = {
       interrupted: "连接中断",
     },
     askAutoStart: {
-      title: "打开望月时自动开启同步？",
-      body: "开启后无需每次手动开启。未授权时，每次打开望月系统都会弹出管理员权限确认。",
+      title: "打开星笺时自动开启同步？",
+      body: "开启后无需每次手动开启。未授权时，每次打开星笺系统都会弹出管理员权限确认。",
       later: "之后可在设置中更改。",
       no: "暂不开启",
       yes: "自动开启",
@@ -690,7 +690,7 @@ export const zh = {
     },
     servers: { china: "国服", global: "国际服" },
     summary: {
-      off: "开启后，望月将在后台读取游戏的网络数据，登录游戏时自动同步账号。",
+      off: "开启后，星笺将在后台读取游戏的网络数据，登录游戏时自动同步账号。",
       starting: "正在开启同步助手，如系统弹出确认窗口，请点击“是”。",
       helperStarting: "同步助手正在启动。",
       retrying: "同步助手无法读取网络数据，正在自动重试。",
@@ -711,16 +711,16 @@ export const zh = {
     notes: {
       declined: "未获得管理员权限，自动同步未开启。",
       launchFailed: "同步助手启动失败。请重试，如仍失败请查看日志。",
-      packUnavailable: "此版本缺少自动同步所需的数据，请重新下载并安装望月后再试。",
+      packUnavailable: "此版本缺少自动同步所需的数据，请重新下载并安装星笺后再试。",
       captureFailed: "同步助手无法读取网络数据，正在自动重试。",
       alreadyInGame: "开启自动同步时已在游戏中，未读取到本次登录。请返回标题界面重新进入。",
       keyLost: "未读取到本次登录。请返回标题界面重新进入。",
       packOutdated:
-        "还没读到这次登录。如果只是在标题界面停了很久、还没进入提瓦特，进入后就会开始同步，不用管这条；如果已经进入提瓦特还是这样，可能是望月还不支持这个版本的游戏，请更新望月。",
+        "还没读到这次登录。如果只是在标题界面停了很久、还没进入提瓦特，进入后就会开始同步，不用管这条；如果已经进入提瓦特还是这样，可能是星笺还不支持这个版本的游戏，请更新星笺。",
       dataOutdated: (list: string) =>
         list
-          ? `游戏已更新，部分新内容望月暂无法识别，快照中缺少这些内容（${list}）。请更新望月。`
-          : "游戏已更新，部分新内容望月暂无法识别，快照中缺少这些内容。请更新望月。",
+          ? `游戏已更新，部分新内容星笺暂无法识别，快照中缺少这些内容（${list}）。请更新星笺。`
+          : "游戏已更新，部分新内容星笺暂无法识别，快照中缺少这些内容。请更新星笺。",
       switchedToCompatible: "同步助手已切换读取方式，未读取到本次登录。请返回标题界面重新进入。",
       updateFailed: "更新安装失败，自动同步已停止，可重新开启。",
       npcapMissing: "读取方式为 Npcap，但尚未安装 Npcap。请在设置中安装，或换一种读取方式。",
@@ -780,21 +780,21 @@ export const zh = {
     openLog: "查看日志",
     settings: "相关设置",
     startNote:
-      "未授权时系统将弹出管理员权限确认，确认一次后不再询问（可在设置中更改）。仅望月单独启动的同步进程（同步助手）需要管理员权限，它只接收网络数据，不解析内容。",
+      "未授权时系统将弹出管理员权限确认，确认一次后不再询问（可在设置中更改）。仅星笺单独启动的同步进程（同步助手）需要管理员权限，它只接收网络数据，不解析内容。",
     failed: "操作失败",
   },
   settings: {
     title: "设置",
     sync: "自动同步",
-    autoStart: "打开望月时自动开启",
+    autoStart: "打开星笺时自动开启",
     autoStartHint:
-      "仅望月单独启动的同步进程（同步助手）需要管理员权限，它只接收网络数据，不解析内容。未授权时，每次开启系统都会弹出管理员权限确认。",
+      "仅星笺单独启动的同步进程（同步助手）需要管理员权限，它只接收网络数据，不解析内容。未授权时，每次开启系统都会弹出管理员权限确认。",
     grant: "开启时不再确认管理员权限",
     grantHint:
-      "开启自动同步时确认一次后，望月会将自身复制一份到 Program Files（仅管理员可修改），并添加一个以最高权限运行同步助手的计划任务，之后开启不再询问；更新望月后需再确认一次。授权后，以当前账户运行的其他程序也能不经确认启动同步助手并收到游戏的网络数据。关闭此项将删除该计划任务和副本，需确认一次管理员权限。",
+      "开启自动同步时确认一次后，星笺会将自身复制一份到 Program Files（仅管理员可修改），并添加一个以最高权限运行同步助手的计划任务，之后开启不再询问；更新星笺后需再确认一次。授权后，以当前账户运行的其他程序也能不经确认启动同步助手并收到游戏的网络数据。关闭此项将删除该计划任务和副本，需确认一次管理员权限。",
     grantStates: {
       missing: "尚未授权，下次开启自动同步时确认一次即可。",
-      outdated: "望月已更新，下次开启自动同步时需再确认一次。",
+      outdated: "星笺已更新，下次开启自动同步时需再确认一次。",
       ready: "已授权。",
     },
     grantUnavailable: "当前 Windows 账户无法使用此功能，需为开启了用户账户控制的管理员账户。",
@@ -812,7 +812,7 @@ export const zh = {
     captureMethodNote: "切换后需返回标题界面重新进入游戏。",
     npcap: "Npcap",
     npcapHint:
-      "Nmap 提供的免费抓包驱动。按其许可，需由你自己安装：望月会从 npcap.com 下载官方安装程序并核对签名，安装时按提示点击“下一步”即可。",
+      "Nmap 提供的免费抓包驱动。按其许可，需由你自己安装：星笺会从 npcap.com 下载官方安装程序并核对签名，安装时按提示点击“下一步”即可。",
     npcapInstalled: "已安装。",
     npcapMissing: "尚未安装。",
     npcapInstall: "下载并安装",
@@ -843,7 +843,7 @@ export const zh = {
     notifications: "通知",
     notify: "在后台时发系统通知",
     notifyHint:
-      "望月运行时，若窗口已最小化、收起到托盘或被游戏遮挡，提醒和自动同步连接中断等消息也会以 Windows 通知发送；点击屏幕上弹出的通知可返回望月。",
+      "星笺运行时，若窗口已最小化、收起到托盘或被游戏遮挡，提醒和自动同步连接中断等消息也会以 Windows 通知发送；点击屏幕上弹出的通知可返回星笺。",
     updateRoute: "更新线路",
     updateRouteHint:
       "检查和下载新版本的来源。自动：同时检测两条线路，跳过不可用的一条，两条均有新版本时从下载较快的一条下载。",
@@ -870,14 +870,14 @@ export const zh = {
     resetTitle: "恢复默认数据位置",
     moveTo: (dir: string) => `数据将迁移到：${dir}`,
     switchTo: (dir: string) =>
-      `此文件夹中已有望月的数据，将改用该数据：${dir}。当前数据保留在原位置，不会合并。`,
-    moveNote: "重启望月后生效。迁移到其他磁盘时需复制数据，启动会稍慢。",
+      `此文件夹中已有星笺的数据，将改用该数据：${dir}。当前数据保留在原位置，不会合并。`,
+    moveNote: "重启星笺后生效。迁移到其他磁盘时需复制数据，启动会稍慢。",
     moveFailed: "更改数据位置失败",
     locationErrors: new Map([
       ["notMovable", "便携版的数据固定在程序所在目录，无法更改。"],
       ["same", "此位置即为当前数据位置。"],
       ["nested", "新位置不能位于当前数据文件夹内，也不能包含该文件夹。"],
-      ["notEmpty", "此文件夹不为空，且不含望月的数据。请选择空文件夹。"],
+      ["notEmpty", "此文件夹不为空，且不含星笺的数据。请选择空文件夹。"],
       ["unwritable", "无法写入此文件夹，请选择其他文件夹。"],
     ]),
     snapshots: "快照",
@@ -898,7 +898,7 @@ export const zh = {
     numberStyles: { kmb: "K · M · B", wan: "万 · 亿" },
     numbersEnglish: "英文界面固定使用 K、M、B",
     closeWindow: "关闭窗口时",
-    closeActions: { tray: "收起到托盘", quit: "退出望月" },
+    closeActions: { tray: "收起到托盘", quit: "退出星笺" },
     glass: "玻璃效果",
     glassHint: "卡片、侧边栏和面板半透明，带背景模糊。关闭可优化性能。",
     motion: "动效",
@@ -913,7 +913,7 @@ export const zh = {
     syncManual:
       "自动同步正在进行，重启将中断同步。如需在重启后继续同步，请先开启自动同步，再在游戏中返回标题界面并重新进入。",
     updateTitle: "重启更新",
-    updateBody: "望月将关闭，并在新版本安装完成后自动重新启动。",
+    updateBody: "星笺将关闭，并在新版本安装完成后自动重新启动。",
   },
   time: {
     justNow: "刚刚",
@@ -948,17 +948,6 @@ export const zh = {
     homepageHint: "源码、问题反馈和下载页。",
     openHomepage: "打开网页",
     openHomepageFailed: "打开网页失败",
-    groupChat: "交流群",
-    groupChatJoin: "欢迎加入 QQ 群",
-    groupNumber: "90376195",
-    groupChatRest: "，反馈意见建议、bug 等，也可以交流游戏内容。",
-    copyGroupNumber: "复制群号",
-    groupNumberCopied: "已复制群号",
-    joinGroupChat: "加入群聊",
-    showGroupQr: "显示交流群二维码",
-    groupQrAlt: "QQ 群 90376195 的二维码",
-    groupQrHint: "QQ 群 90376195，用手机 QQ 扫一扫加入。",
-    closeGroupQr: "关闭",
     credits: "致谢与许可",
     thirdParty: "第三方许可",
     where: "位置",
@@ -981,14 +970,15 @@ export const zh = {
   changelog: {
     title: "更新日志",
     current: "当前版本",
-    updated: (version: string) => `望月已更新到 ${version}`,
+    updated: (version: string) => `星笺已更新到 ${version}`,
     viewAll: "查看全部更新日志",
     done: "知道了",
   },
   licenses: {
     title: "第三方许可",
-    own: "望月的许可",
-    ownBody: "望月的代码以 MIT 许可证发布。logo 和应用图标保留所有权利，不在 MIT 许可证范围内。",
+    own: "星笺的许可",
+    ownBody:
+      "星笺（fork 自 Moongazer）的代码以 MIT 许可证发布。logo 和应用图标保留所有权利，不在 MIT 许可证范围内。",
     groups: licenseGroups,
     count: (n: number) => `${n} 项`,
     noLicense: "无许可证",
@@ -1018,7 +1008,7 @@ export const zh = {
     autoCheckHint: "启动时及之后每小时联网检查一次新版本。关闭后仅在点击“检查更新”时检查。",
     readyTitle: "新版本已准备好",
     readyToast: (version: string) => `${version} 已在后台下载完成，点击“重启更新”即可安装。`,
-    portableToast: "望月所在的文件夹不可写入，无法自动替换。请手动下载新版本并替换当前程序。",
+    portableToast: "星笺所在的文件夹不可写入，无法自动替换。请手动下载新版本并替换当前程序。",
     openPageShort: "打开下载页",
     failedToast: "可能是网络问题，下次检查更新时将重试。",
     retry: "重试",
@@ -1038,13 +1028,13 @@ export const zh = {
     ofAccount: (name: string) => ` · ${name}`,
     syncInterrupted: "自动同步连接中断",
     syncRelogin: "需要重新登录游戏",
-    syncOutdated: "望月需要更新",
+    syncOutdated: "星笺需要更新",
     syncNoLogin: "还没读到这次登录",
     syncReview: "有一份快照待确认",
     syncReviewBody: (when: string) =>
       `自动同步于 ${when} 保存的快照数量少于上一份，请在总览中选择保留或删除。`,
-    stillRunning: "望月仍在后台运行",
+    stillRunning: "星笺仍在后台运行",
     stillRunningBody:
-      "关闭窗口不会退出望月。如需退出，请右键点击托盘图标并选择“退出望月”，也可在设置中改为关闭窗口时退出。",
+      "关闭窗口不会退出星笺。如需退出，请右键点击托盘图标并选择“退出星笺”，也可在设置中改为关闭窗口时退出。",
   },
 } as const

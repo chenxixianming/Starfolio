@@ -8,7 +8,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
 /** The overview cards' reminder bells, and the reminders they bring to the message center. */
 export const reminders: Text["reminders"] = {
   titles: { daily: "Daily reminders", challenges: "Challenge reminders", todo: "To-do reminders" },
-  hint: "Worked out from this account's newest snapshot. When due, they go to the message center, and also go out as Windows notifications while Moongazer runs in the background.",
+  hint: "Worked out from this account's newest snapshot. When due, they go to the message center, and also go out as Windows notifications while Starfolio runs in the background.",
   noUid: "This snapshot has no UID, so reminders cannot be set.",
   loading: "Loading…",
   loadFailed: (error: string) => `Could not read the reminder settings: ${error}`,

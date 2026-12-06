@@ -39,11 +39,9 @@ impl Mode {
 
 const MAX_BYTES: usize = 512 * 1024;
 const LARGE_FILE_ALLOWLIST: &[&str] = &["Cargo.lock", "pnpm-lock.yaml"];
-/// Our own logo sources, the app icons generated from them, the README
-/// screenshots and the QQ group's QR code: the only places for images, and
-/// for binary files at all.
+/// Our own logo sources, the app icons generated from them and the README
+/// screenshots: the only places for images, and for binary files at all.
 const ASSET_DIRS: &[&str] = &[
-    "assets/community/",
     "assets/logo/",
     "assets/screenshots/",
     "apps/desktop/src-tauri/icons/",
@@ -832,9 +830,9 @@ mod tests {
             "KEY.P12",
             ".env.local",
             ".ENV",
-            "moongazer.db",
-            "moongazer.db-wal",
-            "moongazer.db-journal",
+            "starfolio.db",
+            "starfolio.db-wal",
+            "starfolio.db-journal",
             "data/cache.sqlite3",
             "data/cache.sqlite.bak",
             "login.pcapng",
@@ -908,7 +906,7 @@ mod tests {
             r#"{"labels":{"uid":"UID","nickname":"Name"}}"#
         ));
         assert!(!looks_like_account_data(
-            r#"{"name":"moongazer","private":true}"#
+            r#"{"name":"starfolio","private":true}"#
         ));
         assert!(in_fixture_dir("crates/account/fixtures/good-small.json"));
         assert!(!in_fixture_dir("fixtures.json"));

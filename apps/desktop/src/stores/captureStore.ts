@@ -76,7 +76,7 @@ type CaptureState = {
 }
 
 /** Set once the question about auto start was answered. */
-const ASKED_KEY = "moongazer:sync:askedAutoStart"
+const ASKED_KEY = "starfolio:sync:askedAutoStart"
 
 /** Whether auto sync is on: started and not stopped, whatever stage it is at. */
 export const syncOn = (s: { status: CaptureStatus | null }) =>

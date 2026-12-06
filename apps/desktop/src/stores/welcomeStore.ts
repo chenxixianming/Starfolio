@@ -5,7 +5,7 @@ import { create } from "zustand"
 import { readStored, writeStored } from "@/lib/storage"
 
 /** Set once the guide was finished or skipped; it then opens only from About. */
-const DONE_KEY = "moongazer:welcome:done"
+const DONE_KEY = "starfolio:welcome:done"
 
 type WelcomeState = {
   open: boolean

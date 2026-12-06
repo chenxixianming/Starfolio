@@ -7,7 +7,7 @@ export type Lang = "zh" | "en"
 export const LANG_NAMES: Record<Lang, string> = { zh: "简体中文", en: "English" }
 
 /** Where the chosen language is kept; absent until one is chosen in the settings. */
-export const LANG_KEY = "moongazer:lang"
+export const LANG_KEY = "starfolio:lang"
 
 function initial(): Lang {
   try {

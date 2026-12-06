@@ -309,7 +309,7 @@ mod tests {
     use super::*;
 
     fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("moongazer-location-{name}"));
+        let dir = std::env::temp_dir().join(format!("starfolio-location-{name}"));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         dir

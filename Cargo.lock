@@ -2580,7 +2580,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "moongazer"
+name = "starfolio"
 version = "0.5.7"
 dependencies = [
  "account",

@@ -9,11 +9,9 @@ import { useScopedSvg } from "./scopeSvg"
 import "./brand.css"
 
 /**
- * The full logo, inline, with an intro of about 3.3 s each time it is shown:
- * on the sky and the sea, the moon rises out of the sea and its halo glows
- * up, the water catches its light, the mist drifts in, the arcs open one after
- * the other, and the stars spin in, twinkle and settle. The fades are in
- * brand.css, the movement in logoMotion.ts. Decorative.
+ * The full logo, inline, with a short intro each time it is shown: the halo
+ * glows in, the 3D star rises into place, the orbital rings open, and the
+ * accent sparkles spin in and settle. Decorative.
  */
 export function AnimatedLogo({ className }: { className?: string }) {
   const svg = useScopedSvg(logoSvg)

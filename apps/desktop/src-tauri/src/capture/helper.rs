@@ -39,11 +39,11 @@ use crate::win;
 /// The command-line switch that starts the capture mode.
 pub const ARG: &str = "--capture";
 /// Every pipe name the app makes starts so; the capture mode opens no other.
-pub const PIPE_PREFIX: &str = r"\\.\pipe\moongazer-capture-";
+pub const PIPE_PREFIX: &str = r"\\.\pipe\starfolio-capture-";
 /// Exists while a capture mode runs. The installer looks for it
 /// (installer-hooks.nsh): it cannot replace the exe under a running capture
 /// mode, nor end that elevated process.
-const RUNNING_MUTEX: &str = r"Local\io.github.capybara-sea.moongazer.capture";
+const RUNNING_MUTEX: &str = r"Local\io.github.chenxixianming.starfolio.capture";
 
 /// How long a capture waits for a frame before looking at its stop flag.
 const POLL: Duration = Duration::from_millis(250);
@@ -214,7 +214,7 @@ impl Capture {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
         let thread = std::thread::Builder::new()
-            .name("moongazer-capture".to_owned())
+            .name("starfolio-capture".to_owned())
             .spawn(move || capture(way, &flag, &up))
             .expect("a thread can be started");
         Self { stop, thread }
@@ -474,13 +474,13 @@ mod tests {
     #[test]
     fn only_the_apps_own_pipe_names_are_opened() {
         assert!(valid_pipe_name(
-            r"\\.\pipe\moongazer-capture-1234-00ff1a2b3c4d5e6f"
+            r"\\.\pipe\starfolio-capture-1234-00ff1a2b3c4d5e6f"
         ));
-        assert!(!valid_pipe_name(r"\\.\pipe\moongazer-capture-"));
+        assert!(!valid_pipe_name(r"\\.\pipe\starfolio-capture-"));
         assert!(!valid_pipe_name(r"\\.\pipe\other-1234"));
-        assert!(!valid_pipe_name(r"\\.\pipe\moongazer-capture-..\x"));
-        assert!(!valid_pipe_name(r"\\server\pipe\moongazer-capture-12"));
-        assert!(!valid_pipe_name(r"\\.\pipe\moongazer-capture-12AB"));
+        assert!(!valid_pipe_name(r"\\.\pipe\starfolio-capture-..\x"));
+        assert!(!valid_pipe_name(r"\\server\pipe\starfolio-capture-12"));
+        assert!(!valid_pipe_name(r"\\.\pipe\starfolio-capture-12AB"));
     }
 
     /// An Ethernet frame holding a UDP datagram (`protocol` 17) or another

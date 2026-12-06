@@ -285,25 +285,25 @@ body,
  * 600 and up the semibold one.
  */
 @font-face {
-  font-family: "Moongazer Sarasa";
+  font-family: "Starfolio Sarasa";
   font-weight: 100 500;
   font-display: block;
   src: url("./generated/fonts/SarasaUiSC-Regular.ttf") format("truetype");
 }
 @font-face {
-  font-family: "Moongazer Sarasa";
+  font-family: "Starfolio Sarasa";
   font-weight: 600 900;
   font-display: block;
   src: url("./generated/fonts/SarasaUiSC-SemiBold.ttf") format("truetype");
 }
 @font-face {
-  font-family: "Moongazer Digits";
+  font-family: "Starfolio Digits";
   font-weight: 100 500;
   src: local("Segoe UI");
   unicode-range: U+002D, U+0030-0039;
 }
 @font-face {
-  font-family: "Moongazer Digits";
+  font-family: "Starfolio Digits";
   font-weight: 600 900;
   src: local("Segoe UI Semibold");
   unicode-range: U+002D, U+0030-0039;
@@ -311,7 +311,7 @@ body,
 
 @theme {
   --font-sans:
-    "Moongazer Digits", "Moongazer Sarasa", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    "Starfolio Digits", "Starfolio Sarasa", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
 }
 
 body {

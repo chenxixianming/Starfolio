@@ -2,15 +2,15 @@
 
 [简体中文](README.md) · **English**
 
-<a href="https://github.com/Capybara-sea/moongazer/releases/latest">
+<a href="https://github.com/chenxixianming/Starfolio/releases/latest">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/banner-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/banner-light.webp">
-  <img src="assets/screenshots/en/banner-light.webp" alt="Moongazer: The sea of stars is vast and boundless, and we are not alone. Sync your Genshin Impact account, and every change is on record.">
+  <img src="assets/screenshots/en/banner-light.webp" alt="Starfolio: The sea of stars is vast and boundless, and we are not alone. Sync your Genshin Impact account, and every change is on record.">
 </picture>
 </a>
 
-<a href="https://github.com/Capybara-sea/moongazer/releases/latest">
+<a href="https://github.com/chenxixianming/Starfolio/releases/latest">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/download-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/download-light.webp">
@@ -19,8 +19,6 @@
 </a>
 
 Windows 10/11 (64-bit) · Free · English and Simplified Chinese interface · Early development
-
-In mainland China, you can also download from the [China mirror (CNB)](https://cnb.cool/capybara_sea/moongazer/-/releases/latest); the installer and the portable zip are the same files as on GitHub
 
 </div>
 
@@ -72,7 +70,7 @@ In mainland China, you can also download from the [China mirror (CNB)](https://c
 - **Collection** (收集): achievements, Travelers' Tales, furnishing sets, spincrystals and cooking.
 - **Wishes** (祈愿): wish history by banner with pity and past banners, UIGF import and export, and what the wishes you have are likely to bring.
 - **Planner** (规划): set goals for characters and weapons, and see the missing materials and what to craft first.
-- **Reminders**: set per account on the overview's cards when each comes, such as Original Resin reaching an amount, Daily Commissions a while before reset or the Spiral Abyss before it ends; also sent as Windows notifications while Moongazer runs in the background.
+- **Reminders**: set per account on the overview's cards when each comes, such as Original Resin reaching an amount, Daily Commissions a while before reset or the Spiral Abyss before it ends; also sent as Windows notifications while Starfolio runs in the background.
 - **Multiple accounts**, switched automatically when you log in to the game.
 - Planned: artifact optimizer.
 
@@ -81,80 +79,80 @@ In mainland China, you can also download from the [China mirror (CNB)](https://c
 ## Before you start
 
 - Requires 64-bit Windows 10 or 11, with the PC version of Genshin Impact running on the same computer. Mobile, cloud and console versions cannot be synced. Auto sync has so far been tested only with the Chinese (mainland) PC client.
-- No HoYoLAB, miHoYo or other login is required. Account data is stored only on this computer; Moongazer goes online only to check for updates, to download game icons and, once "read wish history automatically" is on, to read the wish history.
+- No HoYoLAB, miHoYo or other login is required. Account data is stored only on this computer; Starfolio goes online only to check for updates, to download game icons and, once "read wish history automatically" is on, to read the wish history.
 - When auto sync records a change, it also keeps the game messages that caused it, to help track
   down problems; they are deleted after 30 days.
-- Auto sync requires administrator rights. Windows asks for confirmation the first time it starts; after that, Moongazer copies itself into Program Files and adds a scheduled task that runs the sync helper with the highest privileges, so later starts no longer ask (after Moongazer updates, it asks once more). Once allowed, other programs running as this account can also start the sync helper without asking; turning off "Do not ask for administrator permission again" in Settings deletes the task and the copy. Auto sync only reads the game's network traffic; it never sends anything to the game and never modifies game files. Moongazer is an unofficial tool, used at your own risk.
+- Auto sync requires administrator rights. Windows asks for confirmation the first time it starts; after that, Starfolio copies itself into Program Files and adds a scheduled task that runs the sync helper with the highest privileges, so later starts no longer ask (after Starfolio updates, it asks once more). Once allowed, other programs running as this account can also start the sync helper without asking; turning off "Do not ask for administrator permission again" in Settings deletes the task and the copy. Auto sync only reads the game's network traffic; it never sends anything to the game and never modifies game files. Starfolio is an unofficial tool, used at your own risk.
 
 ## Download and installation
 
-1. Open the [download page](https://github.com/Capybara-sea/moongazer/releases/latest) (no GitHub account required). In mainland China, where GitHub downloads are often slow, the [China mirror (CNB)](https://cnb.cool/capybara_sea/moongazer/-/releases/latest) has the same installer and portable zip; its "附件" list is the Assets. Do not use the green **Code** button on the repository's front page: it downloads the source code, which cannot be run directly.
+1. Open the [download page](https://github.com/chenxixianming/Starfolio/releases/latest) (no GitHub account required). Do not use the green **Code** button on the repository's front page: it downloads the source code, which cannot be run directly.
 2. Scroll down to **Assets** and download one of the two versions. Both have the same features; if unsure, choose the installer.
 
    |               | Installer (recommended)                                | Portable                                                       |
    | ------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
    | File          | Name ends in `setup.exe`                               | Name ends in `portable.zip`                                    |
-   | How to start  | Run the installer; no administrator rights required    | Extract, then run `Moongazer.exe`                              |
+   | How to start  | Run the installer; no administrator rights required    | Extract, then run `Starfolio.exe`                              |
    | Data location | Your user's AppData folder; can be changed in Settings | The `app-data` folder next to the program                      |
    | Updates       | Automatic                                              | Automatic (the folder must be writable)                        |
    | Uninstalling  | Through Apps in Windows Settings                       | Delete the whole folder, data included                         |
    | Suitable for  | Most users                                             | Using without installing, or from another drive or a USB stick |
 
-   The other files under Assets (`.sig`, `latest.json`, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.txt`, Source code) are not needed. If the page does not load or the download is slow, try again later or use the China mirror.
-3. The following warnings may appear while downloading and running it, because Moongazer has no digital signature:
+   The other files under Assets (`.sig`, `latest.json`, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.txt`, Source code) are not needed. If the page does not load or the download is slow, try again later.
+3. The following warnings may appear while downloading and running it, because Starfolio has no digital signature:
    - The browser reports that the file is not commonly downloaded: choose **Keep** in the downloads list (Edge asks again; click **Show more** → **Keep anyway**).
-   - Running setup.exe or the extracted `Moongazer.exe` shows a blue "Windows protected your PC" box: after confirming the file came from the download page above, click **More info** → **Run anyway**.
+   - Running setup.exe or the extracted `Starfolio.exe` shows a blue "Windows protected your PC" box: after confirming the file came from the download page above, click **More info** → **Run anyway**.
 
-   Windows 11 with Smart App Control turned on blocks it outright, without a **Run anyway** option, and Moongazer cannot be used. To check whether it is on, search the Start menu for "Smart App Control".
-4. Installer: run setup.exe, choose a language and click **Next** to finish. In the Start menu it is named **Moongazer**.\
-   Portable: right-click the zip file and choose **Extract All**, then run `Moongazer.exe` in the extracted `Moongazer` folder. Do not delete the `portable` file next to it (it keeps the data in the program's folder), and do not place the folder where writing needs administrator rights, such as `C:\Program Files`.
+   Windows 11 with Smart App Control turned on blocks it outright, without a **Run anyway** option, and Starfolio cannot be used. To check whether it is on, search the Start menu for "Smart App Control".
+4. Installer: run setup.exe, choose a language and click **Next** to finish. In the Start menu it is named **Starfolio**.\
+   Portable: right-click the zip file and choose **Extract All**, then run `Starfolio.exe` in the extracted `Starfolio` folder. Do not delete the `portable` file next to it (it keeps the data in the program's folder), and do not place the folder where writing needs administrator rights, such as `C:\Program Files`.
 
 ## First use
 
-Moongazer starts in English, or in Chinese when Windows is set to Chinese; change it under Settings › Interface › Language. The labels in brackets are the Chinese ones.
+Starfolio starts in English, or in Chinese when Windows is set to Chinese; change it under Settings › Interface › Language. The labels in brackets are the Chinese ones.
 
-1. Open Moongazer and click **Start sync** (开始同步) on the home page (首页).
-2. Windows asks "Do you want to allow this app from an unknown publisher to make changes to your device?"; click **Yes**. Reading network data requires administrator rights, which only the separate sync helper (同步助手) started by Moongazer uses. The prompt is yellow, again because there is no digital signature. After one yes, sync no longer asks when it starts; after Moongazer updates, it asks once more.
-3. Start Genshin Impact and enter Teyvat. Moongazer reads the account data automatically and records changes during play as they happen.\
+1. Open Starfolio and click **Start sync** (开始同步) on the home page (首页).
+2. Windows asks "Do you want to allow this app from an unknown publisher to make changes to your device?"; click **Yes**. Reading network data requires administrator rights, which only the separate sync helper (同步助手) started by Starfolio uses. The prompt is yellow, again because there is no digital signature. After one yes, sync no longer asks when it starts; after Starfolio updates, it asks once more.
+3. Start Genshin Impact and enter Teyvat. Starfolio reads the account data automatically and records changes during play as they happen.\
    If you were already in the game when sync started, return to the title screen and enter again.
-4. Before each later session, open Moongazer and start sync: click **Auto sync is off** (自动同步未开启) at the bottom left, then **Start auto sync** (开启自动同步). After sync is first started, Moongazer asks whether to start it whenever Moongazer opens; choose **Turn on** (自动开启) to skip this step. This can be changed later in Settings (设置).
+4. Before each later session, open Starfolio and start sync: click **Auto sync is off** (自动同步未开启) at the bottom left, then **Start auto sync** (开启自动同步). After sync is first started, Starfolio asks whether to start it whenever Starfolio opens; choose **Turn on** (自动开启) to skip this step. This can be changed later in Settings (设置).
 
-By default, closing the window does not quit Moongazer: it stays in the tray at the bottom right of the taskbar (click the ^ arrow there if the icon is not shown), as reminders and sync need it running. To quit, right-click the tray icon and choose **Quit Moongazer** (退出望月). To have closing the window quit instead, choose Quit Moongazer under Settings › Interface › When the window is closed. Moongazer does not start with Windows.
+By default, closing the window does not quit Starfolio: it stays in the tray at the bottom right of the taskbar (click the ^ arrow there if the icon is not shown), as reminders and sync need it running. To quit, right-click the tray icon and choose **Quit Starfolio** (退出星笺). To have closing the window quit instead, choose Quit Starfolio under Settings › Interface › When the window is closed. Starfolio does not start with Windows.
 
 As an alternative to auto sync, you can import a Leyline file (.json) exported by [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): click **Import file** (导入文件) on the Overview (总览) page. If you have not used Teyvat.me Capture, skip this.
 
 ## Updating
 
-Moongazer checks for new versions and downloads them in the background. When **Restart to update** (重启更新) appears, click it to finish updating. You can also click **Check for updates** (检查更新) on the About (关于) page. **Update source** (更新线路) is Automatic by default: Moongazer checks GitHub and the China mirror at once, passes over one that cannot be reached, and downloads from the faster one when both have the new version. You can also fix the source in the Updates (更新) card on the About page, where **Test connection** (检查连接) compares the two sources' speed. After a game update, if Moongazer reports that it needs updating, update Moongazer first.
+Starfolio checks for new versions and downloads them in the background. When **Restart to update** (重启更新) appears, click it to finish updating. You can also click **Check for updates** (检查更新) on the About (关于) page. After a game update, if Starfolio reports that it needs updating, update Starfolio first.
 
-If an automatic update fails, update manually. Installer: run the new setup.exe and, on the "already installed" page, choose **Do not uninstall**. Portable: quit Moongazer, then replace `Moongazer.exe` with the one from the new zip, keeping the `app-data` folder. Your data is kept either way.
+If an automatic update fails, update manually. Installer: run the new setup.exe and, on the "already installed" page, choose **Do not uninstall**. Portable: quit Starfolio, then replace `Starfolio.exe` with the one from the new zip, keeping the `app-data` folder. Your data is kept either way.
 
 ## Uninstalling
 
-- Installer: first right-click the tray icon and choose **Quit Moongazer** (退出望月), then find **Moongazer** under Apps in Windows Settings and uninstall it. The uninstaller offers a "Delete the application data" option, unticked by default; if it stays unticked, your account data is kept. If auto sync was allowed to start without asking, Windows asks once more during uninstalling, to delete the scheduled task and the copy in Program Files.
-- Portable: if auto sync was allowed to start without asking, first turn off "Do not ask for administrator permission again" in Settings (this deletes the scheduled task and the copy in Program Files); then quit Moongazer and delete the whole folder; the data is deleted with it.
+- Installer: first right-click the tray icon and choose **Quit Starfolio** (退出星笺), then find **Starfolio** under Apps in Windows Settings and uninstall it. The uninstaller offers a "Delete the application data" option, unticked by default; if it stays unticked, your account data is kept. If auto sync was allowed to start without asking, Windows asks once more during uninstalling, to delete the scheduled task and the copy in Program Files.
+- Portable: if auto sync was allowed to start without asking, first turn off "Do not ask for administrator permission again" in Settings (this deletes the scheduled task and the copy in Program Files); then quit Starfolio and delete the whole folder; the data is deleted with it.
 
 ## FAQ
 
-Moongazer's About (关于) page also has a FAQ inside the app.
+Starfolio's About (关于) page also has a FAQ inside the app.
 
 <details>
 <summary>Auto sync stays at “Waiting to enter Teyvat” (等待进入提瓦特) with an accelerator on?</summary>
 
-Auto sync reads the network data between the game and its server. Some accelerators send the game's data along another path, where Moongazer cannot read it. Try these in turn:
+Auto sync reads the network data between the game and its server. Some accelerators send the game's data along another path, where Starfolio cannot read it. Try these in turn:
 
 1. Switch the accelerator to another mode (such as routing, process or network adapter mode), then quit the game completely, start it again and log in.
 2. In **Settings → Auto sync → Reading method** (设置 → 自动同步 → 读取方式), pick Npcap and install Npcap as prompted, then return to the title screen and enter again.
 3. Turn the accelerator off for one login, and turn it back on once the account has been read. Changes in the game after that are synced the next time you log in with the accelerator off.
 
-If it still cannot be read, click **Open log folder** (打开日志文件夹) on the About page and send the newest log file to the developer (for example in the community group below), together with the accelerator and mode you use.
+If it still cannot be read, click **Open log folder** (打开日志文件夹) on the About page and attach the newest log file to a GitHub Issue, together with the accelerator and mode you use.
 
 </details>
 
 <details>
 <summary>Where is the data stored? How do I back it up or move it to a new PC?</summary>
 
-In Moongazer, go to Settings (设置) → Data (数据) and click **Open folder** (打开文件夹). Quit Moongazer and copy the whole folder to make a backup. To move to a new PC, install Moongazer there, open its data folder the same way, quit Moongazer and replace that folder with your backup. The installed version can also change its data location here.
+In Starfolio, go to Settings (设置) → Data (数据) and click **Open folder** (打开文件夹). Quit Starfolio and copy the whole folder to make a backup. To move to a new PC, install Starfolio there, open its data folder the same way, quit Starfolio and replace that folder with your backup. The installed version can also change its data location here.
 
 </details>
 
@@ -168,7 +166,7 @@ Auto sync can only read what the game sends. Stygian Onslaught records, for exam
 <details>
 <summary>What if my antivirus warns about it or blocks it?</summary>
 
-Moongazer has no digital signature, and its sync helper reads network data with administrator rights, so some antivirus programs may warn about it. Whether to allow it is your decision; you can verify the file first as described below.
+Starfolio has no digital signature, and its sync helper reads network data with administrator rights, so some antivirus programs may warn about it. Whether to allow it is your decision; you can verify the file first as described below.
 
 </details>
 
@@ -178,16 +176,16 @@ Moongazer has no digital signature, and its sync helper reads network data with 
 In the folder containing the file, hold Shift, right-click an empty area and choose **Open in Terminal** (or **Open PowerShell window here**), then run:
 
 ```powershell
-Get-FileHash .\Moongazer*
+Get-FileHash .\Starfolio*
 ```
 
-Compare the Hash shown with the value starting with sha256: next to that file on the GitHub download page (the button beside it copies the value; letter case does not matter). If they match, the file is the one released; files from the China mirror are checked against the same GitHub values. With the [GitHub CLI](https://cli.github.com) installed and signed in, you can also run `gh attestation verify file-name --repo Capybara-sea/moongazer` to confirm it was built by this repository's GitHub Actions.
+Compare the Hash shown with the value starting with sha256: next to that file on the GitHub download page (the button beside it copies the value; letter case does not matter). If they match, the file is the one released. With the [GitHub CLI](https://cli.github.com) installed and signed in, you can also run `gh attestation verify file-name --repo chenxixianming/Starfolio` to confirm it was built by this repository's GitHub Actions.
 
 </details>
 
 ## Community and feedback
 
-Questions and suggestions are welcome in the QQ group 90376195 ([join](https://qm.qq.com/q/knbjLmXja0)), in Chinese, or in [Issues](https://github.com/Capybara-sea/moongazer/issues) with a GitHub account.
+Questions and suggestions are welcome in [Issues](https://github.com/chenxixianming/Starfolio/issues) with a GitHub account.
 
 ## Building from source (for developers)
 
@@ -197,11 +195,12 @@ Requirements: Windows 10/11 x64, Rust stable (1.100+), Node.js 24, pnpm (the ver
 pnpm install --frozen-lockfile   # also installs the Git hooks
 cargo xtask gen-data             # game data and the UI font the frontend imports (not in git)
 cargo xtask check                # everything CI runs
-pnpm --filter @moongazer/desktop tauri dev
+pnpm --filter @starfolio/desktop tauri dev
 ```
 
 ## Acknowledgments
 
+- [Moongazer](https://github.com/Capybara-sea/moongazer): upstream fork base, whose code is released under the MIT license.
 - [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): the Leyline format and the decoding behind auto sync.
 - [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData): game data.
 - [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata): game data.
@@ -213,10 +212,10 @@ pnpm --filter @moongazer/desktop tauri dev
 
 ## License
 
-The code is released under the [MIT](LICENSE) license. The logo and app icons are not; all rights are reserved. That covers `assets/logo/`, the icons generated from it in `apps/desktop/src-tauri/icons/`, the logo shown inside the app and the logo in the README images. Forks that publish builds must replace them with their own.
+The code is released under the [MIT](LICENSE) license (forked from [Capybara-sea/moongazer](https://github.com/Capybara-sea/moongazer)). Starfolio's logo and app icons are not covered by MIT; all rights are reserved. That covers `assets/logo/`, the icons generated from it in `apps/desktop/src-tauri/icons/`, the logo shown inside the app and the logo in the README banner images (all replaced with Starfolio's own artwork).
 
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) covers the third-party code adapted into this repository, and the font (SIL Open Font License 1.1, not MIT), game keys and game data the released program carries. The full list of what ships inside the program is on the app's About page. The game's keys and data are not covered by the MIT license.
 
 ## Disclaimer
 
-Moongazer is an unofficial fan-made tool. It is not affiliated with, endorsed by or sponsored by COGNOSPHERE PTE. LTD. (HoYoverse) or miHoYo. Genshin Impact and the names, images and data from the game are trademarks or copyrights of COGNOSPHERE PTE. LTD. and miHoYo. This repository holds no game art (apart from the game icons in the README screenshots), fonts or game data tables; the released program contains text and numbers taken from the game's data.
+Starfolio is an unofficial fan-made tool. It is not affiliated with, endorsed by or sponsored by COGNOSPHERE PTE. LTD. (HoYoverse) or miHoYo. Genshin Impact and the names, images and data from the game are trademarks or copyrights of COGNOSPHERE PTE. LTD. and miHoYo. This repository holds no game art (apart from the game icons in the README screenshots), fonts or game data tables; the released program contains text and numbers taken from the game's data.

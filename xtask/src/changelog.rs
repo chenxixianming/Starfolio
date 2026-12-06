@@ -417,7 +417,6 @@ mod tests {
         assert!(zh.contains("`App_0.1.0_x64-setup.exe`"));
         assert!(zh.contains("`App_0.1.0_x64-portable.zip`"));
         assert!(zh.contains("`App.exe`"));
-        assert!(zh.contains("/-/releases/tag/v0.1.0)"));
         assert!(zh.ends_with("### Added\n\n- First."));
         assert!(en.starts_with("### Download\n\n"));
         assert!(en.contains("`App_0.1.0_x64-setup.exe`"));

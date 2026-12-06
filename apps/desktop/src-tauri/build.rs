@@ -14,7 +14,7 @@ fn main() {
     // The exe's own imports load from System32 only, not from the folder it
     // sits in: it also runs elevated, as auto sync's capture mode. Dynamic
     // loads are covered at run time (`win::capture`).
-    println!("cargo:rustc-link-arg-bin=moongazer=/DEPENDENTLOADFLAG:0x800");
+    println!("cargo:rustc-link-arg-bin=starfolio=/DEPENDENTLOADFLAG:0x800");
     tauri_build::build();
 }
 

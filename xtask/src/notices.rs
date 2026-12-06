@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 //! `cargo xtask notices [--text <file>]`: the third-party notices for what
-//! ships inside moongazer.exe.
+//! ships inside starfolio.exe.
 //!
 //! The Rust part lists the crates compiled into the exe: the app's normal
 //! dependencies for its Windows target, without proc-macro crates and build
@@ -56,7 +56,7 @@ const CSS_PACKAGES: [(&str, &[&str]); 2] = [
     ("tailwindcss", &[]),
     ("tw-animate-css", &["@heroui/styles"]),
 ];
-/// Projects whose code THIRD_PARTY_NOTICES.md says Moongazer contains.
+/// Projects whose code THIRD_PARTY_NOTICES.md says Starfolio contains.
 /// Listed only when no crate already carries the same copyright line.
 const ADAPTED: [(&str, &str, &str); 5] = [
     (
@@ -238,15 +238,15 @@ pub fn write_text(root: &Path, frontend_dist: &Path, out: &Path) -> Result<()> {
     frontend.entries.sort_by(|a, b| a.name.cmp(&b.name));
 
     let license = fs::read_to_string(root.join("LICENSE")).context("reading LICENSE")?;
-    let mut s = format!("Moongazer\n\n{}\n\n", clean(&license));
+    let mut s = format!("Starfolio\n\n{}\n\n", clean(&license));
     s += &wrap(
-        "The Moongazer logo and app icons (assets/logo/, the icons generated from it and the \
+        "The Starfolio logo and app icons (assets/logo/, the icons generated from it and the \
          logo shown in the app) are not covered by the MIT license above. All rights reserved.",
         "",
     );
     s += "\n\nThird-party notices\n\n";
     s += &wrap(
-        "Moongazer contains the software and data below. Each entry names its license texts, \
+        "Starfolio contains the software and data below. Each entry names its license texts, \
          which follow at the end.",
         "",
     );
@@ -433,7 +433,7 @@ fn collect(root: &Path) -> Result<Notices> {
                 "Other components compiled into the program",
                 components,
             ),
-            group("adapted", "Code adapted into Moongazer", adapted),
+            group("adapted", "Code adapted into Starfolio", adapted),
             group(
                 "frontend",
                 "Frontend packages bundled into the program",
@@ -498,7 +498,7 @@ fn rust_crates(root: &Path, texts: &mut Texts) -> Result<Vec<Entry>> {
 fn shipped_crates(root: &Path) -> Result<BTreeSet<(String, String)>> {
     let out = util::output(
         util::cargo(root)
-            .args(["tree", "--locked", "-p", "moongazer", "--target", TARGET])
+            .args(["tree", "--locked", "-p", "starfolio", "--target", TARGET])
             .args([
                 "-e",
                 "normal,no-proc-macro",
@@ -1023,7 +1023,7 @@ fn data(texts: &mut Texts) -> Result<Vec<Entry>> {
             note: Some(
                 "gi.json, built into the program, and two RSA keys in teyvatme-protocol are the \
                  game client's keys. Teyvat.me Capture took them from irminsul and \
-                 auto-artifactarium and does not license them; Moongazer's MIT license does not \
+                 auto-artifactarium and does not license them; Starfolio's MIT license does not \
                  cover them."
                     .to_owned(),
             ),

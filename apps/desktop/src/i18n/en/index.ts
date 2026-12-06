@@ -79,9 +79,9 @@ const licenseGroups: Record<string, string> = {
 }
 
 export const en: Text = {
-  appName: "Moongazer",
+  appName: "Starfolio",
   // Shown after appName on the About and licenses pages.
-  appNameLatin: "望月",
+  appNameLatin: "星笺",
   devBuild: "Dev build",
   testBuild: "Test build",
   nav: {
@@ -105,7 +105,7 @@ export const en: Text = {
     system: "System",
   },
   home: {
-    title: "Welcome to Moongazer",
+    title: "Welcome to Starfolio",
     startSync: "Start sync",
     /** In place of the start button once auto sync is on, with its stage. */
     syncStage: (stage: string) => `Auto sync · ${stage}`,
@@ -622,7 +622,7 @@ export const en: Text = {
     skipped: "Skipped",
     unknownTitle: "Data outdated",
     unknownHint:
-      "Moongazer's built-in game data does not have these entries yet, so they are shown by their keys for now. Their names will show after Moongazer is updated.",
+      "Starfolio's built-in game data does not have these entries yet, so they are shown by their keys for now. Their names will show after Starfolio is updated.",
     kinds: {
       characters: "Characters",
       weapons: "Weapons",
@@ -689,8 +689,8 @@ export const en: Text = {
       interrupted: "Connection lost",
     },
     askAutoStart: {
-      title: "Turn on sync whenever Moongazer opens?",
-      body: "You will not need to turn it on each time. Unless allowed, Windows asks for administrator permission every time Moongazer opens.",
+      title: "Turn on sync whenever Starfolio opens?",
+      body: "You will not need to turn it on each time. Unless allowed, Windows asks for administrator permission every time Starfolio opens.",
       later: "You can change this in Settings later.",
       no: "Not now",
       yes: "Turn on",
@@ -722,7 +722,7 @@ export const en: Text = {
     },
     servers: { china: "China", global: "Global" },
     summary: {
-      off: "When on, Moongazer reads the game's network data in the background and syncs your account whenever you log in to the game.",
+      off: "When on, Starfolio reads the game's network data in the background and syncs your account whenever you log in to the game.",
       starting: "Starting the sync helper. If Windows asks for permission, choose Yes.",
       helperStarting: "The sync helper is starting.",
       retrying: "The sync helper cannot read network data. Retrying automatically.",
@@ -745,17 +745,17 @@ export const en: Text = {
       declined: "Administrator permission was not granted, so auto sync is off.",
       launchFailed: "The sync helper failed to start. Try again; if it still fails, check the log.",
       packUnavailable:
-        "This build lacks the data auto sync needs. Download and reinstall Moongazer, then try again.",
+        "This build lacks the data auto sync needs. Download and reinstall Starfolio, then try again.",
       captureFailed: "The sync helper cannot read network data. Retrying automatically.",
       alreadyInGame:
         "You were already in the game when auto sync started, so this login was not read. Return to the title screen and enter again.",
       keyLost: "This login was not read. Return to the title screen and enter again.",
       packOutdated:
-        "This login has not been read yet. If you have only been on the title screen for a long time and have not entered Teyvat, sync starts once you do, and you can ignore this. If you have entered Teyvat and still see this, Moongazer may not support this game version yet. Please update Moongazer.",
+        "This login has not been read yet. If you have only been on the title screen for a long time and have not entered Teyvat, sync starts once you do, and you can ignore this. If you have entered Teyvat and still see this, Starfolio may not support this game version yet. Please update Starfolio.",
       dataOutdated: (list: string) =>
         list
-          ? `The game has been updated and Moongazer cannot recognize some new content yet, so snapshots lack it (${list}). Please update Moongazer.`
-          : "The game has been updated and Moongazer cannot recognize some new content yet, so snapshots lack it. Please update Moongazer.",
+          ? `The game has been updated and Starfolio cannot recognize some new content yet, so snapshots lack it (${list}). Please update Starfolio.`
+          : "The game has been updated and Starfolio cannot recognize some new content yet, so snapshots lack it. Please update Starfolio.",
       switchedToCompatible:
         "The sync helper switched to another way of reading, so this login was not read. Return to the title screen and enter again.",
       updateFailed: "The update failed to install and auto sync stopped. You can turn it on again.",
@@ -817,21 +817,21 @@ export const en: Text = {
     openLog: "View log",
     settings: "Sync settings",
     startNote:
-      "Unless allowed before, Windows will ask for administrator permission; after one yes it no longer asks (this can be changed in Settings). Only the separate process Moongazer starts for syncing (the sync helper) needs it; it only receives network data and does not parse it.",
+      "Unless allowed before, Windows will ask for administrator permission; after one yes it no longer asks (this can be changed in Settings). Only the separate process Starfolio starts for syncing (the sync helper) needs it; it only receives network data and does not parse it.",
     failed: "Action failed",
   },
   settings: {
     title: "Settings",
     sync: "Auto sync",
-    autoStart: "Turn on when Moongazer opens",
+    autoStart: "Turn on when Starfolio opens",
     autoStartHint:
-      "Only the separate process Moongazer starts for syncing (the sync helper) needs administrator permission; it only receives network data and does not parse it. Unless allowed, Windows asks for it every time sync turns on.",
+      "Only the separate process Starfolio starts for syncing (the sync helper) needs administrator permission; it only receives network data and does not parse it. Unless allowed, Windows asks for it every time sync turns on.",
     grant: "Do not ask for administrator permission again",
     grantHint:
-      "After one yes when auto sync turns on, Moongazer copies itself into Program Files (which only administrators can change) and adds a scheduled task that runs the sync helper with the highest privileges, so turning on no longer asks. After Moongazer updates, it asks once more. Once allowed, other programs running as this account can also start the sync helper without asking and receive the game's network data. Turning this off deletes the task and the copy, which asks for administrator permission once.",
+      "After one yes when auto sync turns on, Starfolio copies itself into Program Files (which only administrators can change) and adds a scheduled task that runs the sync helper with the highest privileges, so turning on no longer asks. After Starfolio updates, it asks once more. Once allowed, other programs running as this account can also start the sync helper without asking and receive the game's network data. Turning this off deletes the task and the copy, which asks for administrator permission once.",
     grantStates: {
       missing: "Not allowed yet; one yes the next time auto sync turns on is enough.",
-      outdated: "Moongazer was updated; the next time auto sync turns on asks once more.",
+      outdated: "Starfolio was updated; the next time auto sync turns on asks once more.",
       ready: "Allowed.",
     },
     grantUnavailable:
@@ -852,7 +852,7 @@ export const en: Text = {
     captureMethodNote: " After switching, return to the title screen and enter the game again.",
     npcap: "Npcap",
     npcapHint:
-      "A free packet capture driver from Nmap. Its license has you install it yourself: Moongazer downloads the official installer from npcap.com and checks its signature, and you click Next through it.",
+      "A free packet capture driver from Nmap. Its license has you install it yourself: Starfolio downloads the official installer from npcap.com and checks its signature, and you click Next through it.",
     npcapInstalled: "Installed.",
     npcapMissing: "Not installed.",
     npcapInstall: "Download and install",
@@ -884,7 +884,7 @@ export const en: Text = {
     notifications: "Notifications",
     notify: "Send system notifications in the background",
     notifyHint:
-      "While Moongazer is running and its window is minimized, in the tray or covered by the game, reminders and messages such as a lost auto sync connection are also sent as Windows notifications. Click a notification as it pops up to return to Moongazer.",
+      "While Starfolio is running and its window is minimized, in the tray or covered by the game, reminders and messages such as a lost auto sync connection are also sent as Windows notifications. Click a notification as it pops up to return to Starfolio.",
     updateRoute: "Update source",
     updateRouteHint:
       "Where new versions are checked and downloaded from. Automatic checks both sources at once, passes over one that cannot be reached, and downloads from the faster one when both have the new version.",
@@ -913,9 +913,9 @@ export const en: Text = {
     resetTitle: "Restore default data location",
     moveTo: (dir: string) => `Data will be moved to: ${dir}`,
     switchTo: (dir: string) =>
-      `This folder already has Moongazer data, which will be used instead: ${dir}. The current data stays where it is and is not merged.`,
+      `This folder already has Starfolio data, which will be used instead: ${dir}. The current data stays where it is and is not merged.`,
     moveNote:
-      "Takes effect after Moongazer restarts. Moving to another drive copies the data, so that startup takes longer.",
+      "Takes effect after Starfolio restarts. Moving to another drive copies the data, so that startup takes longer.",
     moveFailed: "Failed to change data location",
     locationErrors: new Map([
       [
@@ -924,7 +924,7 @@ export const en: Text = {
       ],
       ["same", "This is already the current data location."],
       ["nested", "The new location cannot be inside the current data folder or contain it."],
-      ["notEmpty", "This folder is not empty and has no Moongazer data. Choose an empty folder."],
+      ["notEmpty", "This folder is not empty and has no Starfolio data. Choose an empty folder."],
       ["unwritable", "Cannot write to this folder. Choose another folder."],
     ]),
     snapshots: "Snapshots",
@@ -945,7 +945,7 @@ export const en: Text = {
     numberStyles: { kmb: "K · M · B", wan: "万 · 亿 (Chinese)" },
     numbersEnglish: "Always K, M and B in English",
     closeWindow: "When the window is closed",
-    closeActions: { tray: "Keep in tray", quit: "Quit Moongazer" },
+    closeActions: { tray: "Keep in tray", quit: "Quit Starfolio" },
     glass: "Glass effect",
     glassHint:
       "Cards, the side menu and panels are translucent with a blurred background. Turn off for better performance.",
@@ -961,7 +961,7 @@ export const en: Text = {
     syncManual:
       "Auto sync is running, and restarting will interrupt it. To keep syncing after the restart, turn on auto sync, then return to the title screen in the game and enter again.",
     updateTitle: "Restart to update",
-    updateBody: "Moongazer will close and restart once the new version is installed.",
+    updateBody: "Starfolio will close and restart once the new version is installed.",
   },
   time: {
     justNow: "Just now",
@@ -999,17 +999,6 @@ export const en: Text = {
     homepageHint: "Source code, issue reports and downloads.",
     openHomepage: "Open page",
     openHomepageFailed: "Failed to open page",
-    groupChat: "Chat group",
-    groupChatJoin: "Join our QQ group",
-    groupNumber: "90376195",
-    groupChatRest: " for feedback, suggestions and bug reports, or to talk about the game.",
-    copyGroupNumber: "Copy group number",
-    groupNumberCopied: "Group number copied",
-    joinGroupChat: "Join group",
-    showGroupQr: "Show the group's QR code",
-    groupQrAlt: "QR code of QQ group 90376195",
-    groupQrHint: "QQ group 90376195. Scan with QQ on your phone to join.",
-    closeGroupQr: "Close",
     credits: "Credits and licenses",
     thirdParty: "Third-party licenses",
     where: "Breadcrumb",
@@ -1032,15 +1021,15 @@ export const en: Text = {
   changelog: {
     title: "Changelog",
     current: "Current version",
-    updated: (version: string) => `Moongazer has been updated to ${version}`,
+    updated: (version: string) => `Starfolio has been updated to ${version}`,
     viewAll: "View full changelog",
     done: "OK",
   },
   licenses: {
     title: "Third-party licenses",
-    own: "Moongazer's license",
+    own: "Starfolio's license",
     ownBody:
-      "Moongazer's code is released under the MIT License. The logo and app icon are all rights reserved and are not covered by the MIT License.",
+      "Starfolio (forked from Moongazer) releases its code under the MIT License. The logo and app icon are all rights reserved and are not covered by the MIT License.",
     groups: licenseGroups,
     count: (n: number) => `${n} ${plural(n, "item", "items")}`,
     noLicense: "No license",
@@ -1052,7 +1041,7 @@ export const en: Text = {
   },
   update: {
     title: "Updates",
-    hint: 'New versions download in the background; click "Restart to update" to finish. If the portable version is in a folder that can\'t be written to, Moongazer only announces the new version and opens the download page.',
+    hint: 'New versions download in the background; click "Restart to update" to finish. If the portable version is in a folder that can\'t be written to, Starfolio only announces the new version and opens the download page.',
     check: "Check for updates",
     checking: "Checking…",
     upToDate: "Up to date",
@@ -1075,7 +1064,7 @@ export const en: Text = {
     readyToast: (version: string) =>
       `Version ${version} has been downloaded in the background. Click "Restart to update" to install it.`,
     portableToast:
-      "Moongazer's folder cannot be written to, so it cannot be replaced automatically. Download the new version and replace the current program manually.",
+      "Starfolio's folder cannot be written to, so it cannot be replaced automatically. Download the new version and replace the current program manually.",
     openPageShort: "Download page",
     failedToast: "Possibly a network problem. It will retry at the next update check.",
     retry: "Retry",
@@ -1095,13 +1084,13 @@ export const en: Text = {
     ofAccount: (name: string) => ` · ${name}`,
     syncInterrupted: "Auto sync connection lost",
     syncRelogin: "Log in to the game again",
-    syncOutdated: "Moongazer needs an update",
+    syncOutdated: "Starfolio needs an update",
     syncNoLogin: "This login has not been read yet",
     syncReview: "A snapshot needs review",
     syncReviewBody: (when: string) =>
       `The snapshot auto sync saved at ${when} has fewer items than the previous one. Keep or delete it on Overview.`,
-    stillRunning: "Moongazer is still running in the background",
+    stillRunning: "Starfolio is still running in the background",
     stillRunningBody:
-      'Closing the window does not quit Moongazer. To quit, right-click the tray icon and choose "Quit Moongazer", or set "When the window is closed" to "Quit Moongazer" in Settings.',
+      'Closing the window does not quit Starfolio. To quit, right-click the tray icon and choose "Quit Starfolio", or set "When the window is closed" to "Quit Starfolio" in Settings.',
   },
 }

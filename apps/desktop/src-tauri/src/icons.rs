@@ -23,7 +23,7 @@ use tauri::http::{HeaderValue, Request, Response, StatusCode};
 use tauri::{AppHandle, Emitter, Manager, Runtime, UriSchemeContext, UriSchemeResponder};
 
 pub const SCHEME: &str = "icon";
-const USER_AGENT: &str = concat!("moongazer/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("starfolio/", env!("CARGO_PKG_VERSION"));
 const TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_BYTES: usize = 4 << 20;
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
@@ -605,7 +605,7 @@ mod tests {
 
     #[test]
     fn missing_icons_are_remembered_until_the_version_changes() {
-        let dir = std::env::temp_dir().join(format!("moongazer-missing-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("starfolio-missing-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         assert!(read_missing(&dir).is_empty());
         let names: HashSet<String> = ["UI_ItemIcon_1", "UI_ItemIcon_2"].map(str::to_owned).into();
@@ -630,7 +630,7 @@ mod tests {
     #[test]
     #[ignore = "downloads from the icon hosts"]
     fn icons_are_downloaded_into_the_cache() {
-        let dir = std::env::temp_dir().join(format!("moongazer-icons-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("starfolio-icons-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let icons = Icons::new().unwrap();
         for name in ["UI_Buff_Element_Ice", "UI_AvatarIcon_Shougun"] {

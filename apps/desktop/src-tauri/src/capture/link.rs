@@ -113,7 +113,7 @@ impl Link {
     ) -> Result<Self, LinkError> {
         let up = File::from(up);
         let reader = std::thread::Builder::new()
-            .name("moongazer-capture-pipe".to_owned())
+            .name("starfolio-capture-pipe".to_owned())
             .spawn(move || read_reports(up, deliver))
             .context("starting the pipe reader")?;
         Ok(Self {
@@ -198,7 +198,7 @@ fn connect(
     let waiting = {
         let (up, down) = (up.clone(), down.clone());
         std::thread::Builder::new()
-            .name("moongazer-capture-connect".to_owned())
+            .name("starfolio-capture-connect".to_owned())
             .spawn(move || {
                 let _ = done.send(sys::connect_pipe(&up).and_then(|()| sys::connect_pipe(&down)));
             })

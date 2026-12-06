@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Capybara_sea
 
 [package]
-name = "moongazer"
+name = "starfolio"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

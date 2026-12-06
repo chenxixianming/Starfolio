@@ -175,7 +175,7 @@ describe("the panel", () => {
     ])
   })
 
-  it("does not promise sync on entering Teyvat before Moongazer is updated", () => {
+  it("does not promise sync on entering Teyvat before Starfolio is updated", () => {
     const outdated = { ...waitingLogin, problem: { kind: "packOutdated" } } as const
     expect(summaryText(outdated)).toBe(t.summary.gameRunning)
     expect(problemNote(outdated)).toBe(t.notes.packOutdated)

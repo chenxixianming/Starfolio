@@ -357,7 +357,7 @@ describe("the chosen account across restarts", () => {
   })
 
   it("is kept in local storage as its token alone", async () => {
-    const stored = new Map([["moongazer:accounts:selected", "2"]])
+    const stored = new Map([["starfolio:accounts:selected", "2"]])
     vi.stubGlobal("localStorage", {
       getItem: (key: string) => stored.get(key) ?? null,
       setItem: (key: string, value: string) => stored.set(key, value),
@@ -366,8 +366,8 @@ describe("the chosen account across restarts", () => {
     const { useAccountStore: fresh } = await import("./accountStore")
     expect(fresh.getState().account).toBe(2)
     fresh.getState().selectAccount(1)
-    expect(stored.get("moongazer:accounts:selected")).toBe("1")
+    expect(stored.get("starfolio:accounts:selected")).toBe("1")
     fresh.getState().selectAccount(null)
-    expect(stored.get("moongazer:accounts:selected")).toBe("")
+    expect(stored.get("starfolio:accounts:selected")).toBe("")
   })
 })

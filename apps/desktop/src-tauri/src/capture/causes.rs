@@ -16,7 +16,7 @@ use serde::Serialize;
 use teyvatme_protocol::{CommandMatch, GameCommand, matches_get_authkey_rsp, union_commands};
 
 /// What a cause from the anecdote book's notifies is read as (see anecdotes.rs).
-pub const BOOK: &str = "moongazer anecdotes";
+pub const BOOK: &str = "starfolio anecdotes";
 
 /// One message applied.
 #[derive(Serialize)]
@@ -25,7 +25,7 @@ pub struct Cause {
     t: u64,
     /// The command id.
     c: u16,
-    /// What it was read as: upstream's name for the match, after Moongazer's
+    /// What it was read as: upstream's name for the match, after Starfolio's
     /// own changes to it.
     k: &'static str,
     /// The packet's messages of this command id, base64: with the packet's

@@ -41,7 +41,7 @@ pub fn apply<R: tauri::Runtime>(context: &mut tauri::Context<R>, exe_dir: &Path)
 }
 
 pub fn writable(dir: &Path) -> bool {
-    let probe = dir.join(".moongazer-write-test");
+    let probe = dir.join(".starfolio-write-test");
     let ok = fs::write(&probe, b"").is_ok();
     // A leftover empty file does no harm.
     let _ = fs::remove_file(&probe);
@@ -97,7 +97,7 @@ pub fn replace_exe(exe: &Path, package: &[u8]) -> Result<()> {
     Ok(())
 }
 
-/// The package holds one program, `Moongazer/Moongazer.exe`, and the marker.
+/// The package holds one program, `Starfolio/Starfolio.exe`, and the marker.
 fn extract_exe(package: &[u8], to: &Path) -> Result<()> {
     let mut archive = zip::ZipArchive::new(Cursor::new(package))?;
     let name = archive
@@ -131,7 +131,7 @@ mod tests {
     }
 
     fn temp_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("moongazer-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("starfolio-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -140,28 +140,28 @@ mod tests {
     #[test]
     fn the_program_is_swapped_and_the_old_one_kept_aside() {
         let dir = temp_dir("swap");
-        let exe = dir.join("Moongazer.exe");
+        let exe = dir.join("Starfolio.exe");
         fs::write(&exe, b"old").unwrap();
         let zip = package(&[
-            ("Moongazer/portable", b"marker"),
-            ("Moongazer/Moongazer.exe", b"new"),
+            ("Starfolio/portable", b"marker"),
+            ("Starfolio/Starfolio.exe", b"new"),
         ]);
         replace_exe(&exe, &zip).unwrap();
         assert_eq!(fs::read(&exe).unwrap(), b"new");
-        assert_eq!(fs::read(dir.join("Moongazer.exe.old")).unwrap(), b"old");
-        assert!(!dir.join("Moongazer.exe.new").exists());
+        assert_eq!(fs::read(dir.join("Starfolio.exe.old")).unwrap(), b"old");
+        assert!(!dir.join("Starfolio.exe.new").exists());
         fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn a_package_without_a_program_changes_nothing() {
         let dir = temp_dir("no-program");
-        let exe = dir.join("Moongazer.exe");
+        let exe = dir.join("Starfolio.exe");
         fs::write(&exe, b"old").unwrap();
-        assert!(replace_exe(&exe, &package(&[("Moongazer/portable", b"marker")])).is_err());
+        assert!(replace_exe(&exe, &package(&[("Starfolio/portable", b"marker")])).is_err());
         assert!(replace_exe(&exe, b"not a zip").is_err());
         assert_eq!(fs::read(&exe).unwrap(), b"old");
-        assert!(!dir.join("Moongazer.exe.old").exists());
+        assert!(!dir.join("Starfolio.exe.old").exists());
         fs::remove_dir_all(dir).unwrap();
     }
 

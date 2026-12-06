@@ -9,11 +9,10 @@ import { useScopedSvg } from "./scopeSvg"
 import "./brand.css"
 
 /**
- * The app icon, inline, with a short intro: the moon shows up and the star
- * turns in. While busy the star turns and twinkles, the moon fades out and back
- * in, and the discs behind it shimmer. When busy ends, the loops run to the end
- * of the current cycle, where they are back at the static icon, and stop. The
- * fades are in brand.css, the turns in logoMotion.ts. Decorative.
+ * The app icon, inline, with a short intro: the star fades in and the accent
+ * sparkle turns in. While busy the sparkle turns and twinkles and the halo
+ * breathes. When busy ends, the loops run to the end of the current cycle,
+ * where they are back at the static icon, and stop. Decorative.
  */
 export function AnimatedIcon({ busy = false, className }: { busy?: boolean; className?: string }) {
   const svg = useScopedSvg(iconSvg)

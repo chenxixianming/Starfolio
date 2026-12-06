@@ -16,8 +16,8 @@ import {
 } from "@/lib/backend/wishes"
 import { readStored, writeStored } from "@/lib/storage"
 
-const HIDE_EMPTY_KEY = "moongazer:wishes:hideEmpty"
-const HIDE_NOVICE_KEY = "moongazer:wishes:hideNovice"
+const HIDE_EMPTY_KEY = "starfolio:wishes:hideEmpty"
+const HIDE_NOVICE_KEY = "starfolio:wishes:hideNovice"
 
 /**
  * What the page says after an import, an export or a fix, until it is closed.

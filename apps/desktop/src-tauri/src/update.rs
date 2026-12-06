@@ -53,7 +53,7 @@ pub struct AppInfo {
 }
 
 /// The release's identifier, as in tauri.conf.json.
-const RELEASE_IDENTIFIER: &str = "io.github.capybara-sea.moongazer";
+const RELEASE_IDENTIFIER: &str = "io.github.chenxixianming.starfolio";
 
 /// Another identifier than the release's makes a test build, except the dev
 /// branch's (".dev"), which has its own badge.
@@ -410,8 +410,8 @@ mod tests {
 
     #[test]
     fn only_another_identifier_than_the_releases_makes_a_test_build() {
-        assert!(!is_test_build("io.github.capybara-sea.moongazer"));
-        assert!(is_test_build("io.github.capybara-sea.moongazer.v02test"));
-        assert!(!is_test_build("io.github.capybara-sea.moongazer.dev"));
+        assert!(!is_test_build("io.github.chenxixianming.starfolio"));
+        assert!(is_test_build("io.github.chenxixianming.starfolio.v02test"));
+        assert!(!is_test_build("io.github.chenxixianming.starfolio.dev"));
     }
 }

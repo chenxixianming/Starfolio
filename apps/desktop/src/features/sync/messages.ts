@@ -12,7 +12,7 @@ const m = text.messages
 
 /**
  * Messages for what just went wrong: the connection broke, the player has to
- * log in again, or Moongazer has to be updated. All are "danger", so they
+ * log in again, or Starfolio has to be updated. All are "danger", so they
  * also reach a player in the game as notifications. "Has to be updated" is
  * said once per app version, or per list of what was left out, however often
  * it comes back; before the version is read, the panel alone says it.

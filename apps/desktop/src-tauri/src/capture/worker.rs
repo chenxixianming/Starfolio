@@ -19,7 +19,7 @@ use super::decoder::{Decoder, Exported};
 use super::now_ms;
 use super::settle::Settle;
 
-pub const THREAD_NAME: &str = "moongazer-decoder";
+pub const THREAD_NAME: &str = "starfolio-decoder";
 
 /// How often an export goes out for a batch while data keeps coming: an
 /// export is not cheap.

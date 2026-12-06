@@ -2,18 +2,17 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Alert, Button } from "@heroui/react"
-import { Compass, ExternalLink, FolderOpen, type LucideIcon, Users } from "lucide-react"
+import { Compass, ExternalLink, FolderOpen, type LucideIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { AnimatedLogo } from "@/components/brand/AnimatedLogo"
 import { Panel } from "@/components/Panel"
 import { text } from "@/i18n"
-import { openGroupChat, openHomepage, openLogDir, toBackendError } from "@/lib/backend"
+import { openHomepage, openLogDir, toBackendError } from "@/lib/backend"
 import { useRoute } from "@/lib/route"
 import { useUpdateStore } from "@/stores/updateStore"
 import { useWelcomeStore } from "@/stores/welcomeStore"
 import { ChangelogPage } from "./ChangelogPage"
 import { FaqPage } from "./FaqPage"
-import { GroupChatHint, GroupQrButton } from "./GroupChat"
 import { LicensesPage } from "./LicensesPage"
 import { SUBPAGES, SubpageLink } from "./subpages"
 import { UpdateCard } from "./UpdateCard"
@@ -98,15 +97,6 @@ function About() {
           label={text.about.openHomepage}
           failed={text.about.openHomepageFailed}
           run={openHomepage}
-        />
-        <ActionRow
-          title={text.about.groupChat}
-          hint={<GroupChatHint />}
-          icon={Users}
-          label={text.about.joinGroupChat}
-          failed={text.about.openHomepageFailed}
-          run={openGroupChat}
-          beside={<GroupQrButton />}
         />
         <ActionRow
           title={text.welcome.label}

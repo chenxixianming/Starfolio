@@ -391,7 +391,7 @@ impl Passport {
             .client
             .post(format!("{HOMA}/Passport/v2/Login"))
             .header("x-hutao-device-id", login.device_id)
-            .header("x-hutao-device-name", "Moongazer");
+            .header("x-hutao-device-name", "Starfolio");
         let (status, bytes) =
             response(post_json(request, login.credentials), MAX_PASSPORT_BYTES).await?;
         let data: LoginData = read_envelope(status, &bytes, RestoreError::InvalidCredentials)?;

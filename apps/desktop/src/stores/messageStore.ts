@@ -44,8 +44,8 @@ export type Messages = {
   recorded: string[]
 }
 
-const KEY = "moongazer:messages:state"
-const NOTIFY_KEY = "moongazer:messages:notify"
+const KEY = "starfolio:messages:state"
+const NOTIFY_KEY = "starfolio:messages:notify"
 const LIMIT = 100
 /** Recorded ids kept; more than LIMIT, since clearing must not forget any still due. */
 const REMEMBERED = 500

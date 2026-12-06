@@ -50,7 +50,7 @@ function useFrontend() {
 }
 
 /**
- * Moongazer's own license, then every third-party package, component and data
+ * Starfolio's own license, then every third-party package, component and data
  * source in the program. An entry shows its texts only once it is opened.
  */
 export function LicensesPage() {

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Moongazer's own code is MIT licensed (see [`LICENSE`](LICENSE)). This file
+Starfolio (forked from Moongazer) is MIT licensed (see [`LICENSE`](LICENSE)). This file
 covers the third-party code adapted into this repository, the font the program
 bundles and the data the program is built from. The complete list of what
 ships inside the program, every library included, is on the app's About page
@@ -20,6 +20,8 @@ Capture's crates:
 
 - [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture):
   Copyright (c) 2026 tawan475
+- [Moongazer](https://github.com/Capybara-sea/moongazer) (upstream fork base):
+  Copyright (c) 2026 Capybara_sea
 - [irminsul](https://github.com/konkers/irminsul) and
   [anime-game-data](https://github.com/konkers/anime-game-data):
   Copyright (c) 2025 Erik Gilling

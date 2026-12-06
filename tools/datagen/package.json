@@ -1,5 +1,5 @@
 {
-  "name": "@moongazer/datagen",
+  "name": "@starfolio/datagen",
   "private": true,
   "type": "module",
   "devDependencies": {

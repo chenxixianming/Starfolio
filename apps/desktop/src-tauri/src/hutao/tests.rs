@@ -286,9 +286,9 @@ fn imports_only_supported_datasets_and_resolves_their_uids() {
 }
 
 #[test]
-#[ignore = "set MOONGAZER_HUTAO_TEST_ROOT to Documents containing a Hutao or HutaoAlpha database"]
+#[ignore = "set STARFOLIO_HUTAO_TEST_ROOT to Documents containing a Hutao or HutaoAlpha database"]
 fn reads_local_databases_using_the_read_only_source_copy_path() {
-    let documents = PathBuf::from(std::env::var_os("MOONGAZER_HUTAO_TEST_ROOT").unwrap());
+    let documents = PathBuf::from(std::env::var_os("STARFOLIO_HUTAO_TEST_ROOT").unwrap());
     let folders: Vec<_> = discover(&documents)
         .into_iter()
         .filter(|folder| folder.has_database)

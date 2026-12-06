@@ -130,7 +130,7 @@ export function summaryText(status: CaptureStatus) {
       return helper === "running" ? t.summary.waitingGame : t.summary.helperStarting
     case "waitingLogin":
       if (helper === "retrying") return t.summary.retrying
-      // Until Moongazer is updated, entering Teyvat does not start sync either.
+      // Until Starfolio is updated, entering Teyvat does not start sync either.
       if (status.problem?.kind === "packOutdated") return t.summary.gameRunning
       // With a problem, its note says what to do; the summary does not repeat the title screen.
       return status.problem === null ? t.summary.waitingLogin : t.summary.entering

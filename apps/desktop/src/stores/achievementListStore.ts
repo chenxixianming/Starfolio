@@ -5,7 +5,7 @@ import { create } from "zustand"
 import type { AchievementFilter, AchievementSort } from "@/domain/achievements"
 import { readStored, writeStored } from "@/lib/storage"
 
-const HIDE_HIDDEN_KEY = "moongazer:achievements:hideHidden"
+const HIDE_HIDDEN_KEY = "starfolio:achievements:hideHidden"
 
 /**
  * How the achievements page is filtered and sorted; whether unfinished hidden ones are left out
