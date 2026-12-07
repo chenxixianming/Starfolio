@@ -124,9 +124,9 @@ export function GoalCard({ card, compact, flash, totals, day, drag, onEdit, onRe
         compact ? "gap-2 rounded-[14px] px-3 py-3" : "px-4.5 py-4",
       )}
     >
-      <GoalHeader card={card} drag={drag} onReplace={onReplace} />
+      <GoalHeader card={card} compact={compact} drag={drag} onReplace={onReplace} />
       <div className={cn("flex items-center gap-3", compact && "flex-wrap", dimmed(off))}>
-        <Avatar card={card} />
+        <Avatar card={card} compact={compact} />
         <button
           type="button"
           data-drag-handle
@@ -146,6 +146,7 @@ export function GoalCard({ card, compact, flash, totals, day, drag, onEdit, onRe
             from={stageLabel(from.stage, caps)}
             to={stageLabel(toStage, caps)}
             state={targetState(compareStages(from.stage, toStage))}
+            compact={compact}
           />
           {isWeaponGoal(goal) && goal.expBoost && (
             <Tip data-rise content={t.expBoostTip} className={cn(tagClass(), "self-center")}>
@@ -172,6 +173,7 @@ export function GoalCard({ card, compact, flash, totals, day, drag, onEdit, onRe
                     from={String(now)}
                     to={String(aim)}
                     state={aim === 0 ? "off" : targetState(now - aim)}
+                    compact={compact}
                   />
                 )
               })}
@@ -192,6 +194,7 @@ export function GoalCard({ card, compact, flash, totals, day, drag, onEdit, onRe
                   line={line}
                   goals={totals.get(line.key)?.goals ?? []}
                   note={line === mora.ascension ? halvedBy : undefined}
+                  compact={compact}
                 />
               ))}
             </ul>
@@ -209,16 +212,28 @@ function targetState(compared: number): TargetState {
   return compared >= 0 ? "done" : "todo"
 }
 
-type TargetProps = { label: ReactNode; tip: string; from: string; to: string; state: TargetState }
+type TargetProps = {
+  label: ReactNode
+  tip: string
+  from: string
+  to: string
+  state: TargetState
+  compact?: boolean
+}
 
 /** One goal: "now → goal", the goal alone in green when reached. */
-function Target({ label, tip, from, to, state }: TargetProps) {
+function Target({ label, tip, from, to, state, compact }: TargetProps) {
   return (
     <Tip content={tip} className="flex min-w-0 flex-col gap-0.5">
       <span className="flex items-center gap-1 whitespace-nowrap text-[11px] text-muted">
         {label}
       </span>
-      <span className="tabular whitespace-nowrap text-[17px] leading-tight">
+      <span
+        className={cn(
+          "tabular whitespace-nowrap leading-tight",
+          compact ? "text-[12pt]" : "text-[17px]",
+        )}
+      >
         {state === "done" ? (
           <span className="font-semibold text-(--ok)">{to}</span>
         ) : state === "off" ? (
@@ -240,7 +255,7 @@ export function rankedOrder(goal: CharacterGoal | CustomGoal) {
   return goal.kind === "custom" && !goal.order ? [] : talentOrder(goal)
 }
 
-function Avatar({ card }: { card: Card }) {
+function Avatar({ card, compact }: { card: Card; compact?: boolean }) {
   const { goal } = card
   const data =
     goal.kind === "custom" || goal.kind === "customWeapon"
@@ -253,7 +268,11 @@ function Avatar({ card }: { card: Card }) {
       icon={data.icon}
       label={data.name}
       placeholder={goal.kind === "custom" || goal.kind === "customWeapon" ? "?" : undefined}
-      className={cn("size-14 rounded-[14px] text-[20px]", iconTone(data.rarity))}
+      className={cn(
+        "rounded-[14px]",
+        compact ? "size-[37px] text-[14px]" : "size-14 text-[20px]",
+        iconTone(data.rarity),
+      )}
     />
   )
 }

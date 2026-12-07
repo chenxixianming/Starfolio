@@ -75,14 +75,16 @@ export function PlannerPage() {
     <div className={cn("flex flex-col gap-4", mini ? "p-2" : "p-6")}>
       <header className="flex flex-wrap items-end gap-3">
         <div className="flex flex-1 flex-col">
-          <h1 className="font-semibold text-[20px] leading-[1.3]">{t.title}</h1>
+          <h1 className={cn("font-semibold leading-[1.3]", mini ? "text-[12pt]" : "text-[20px]")}>
+            {t.title}
+          </h1>
           {account && ready && when && (
-            <span className="text-[12px] text-muted tabular">
+            <span className={cn("text-muted tabular", mini ? "text-[10pt]" : "text-[12px]")}>
               {t.subtitle(when, plan.goals.length, plan.goals.filter(goal => goal.off).length)}
             </span>
           )}
         </div>
-        {account && ready && (
+        {account && ready && !mini && (
           <div className="flex flex-wrap items-center gap-2">
             <PlannerSettings plan={plan} />
             <Button variant="primary" onPress={() => setAdding({ kind: "character" })}>

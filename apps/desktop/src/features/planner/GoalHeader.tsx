@@ -35,13 +35,19 @@ export type CardDrag = {
 /** The id of a card's title, which names the card. */
 export const goalTitleId = (goal: string) => `goal-title-${goal}`
 
-type Props = { card: Card; drag: CardDrag | undefined; onReplace: () => void }
+type Props = {
+  card: Card
+  drag: CardDrag | undefined
+  onReplace: () => void
+  /** The planner's small-window card: a smaller title and wielder picture. */
+  compact?: boolean
+}
 
 /**
  * A card's first row: a grip to move it by, name, tag and wielder, then
  * switching the goal off and deleting it.
  */
-export function GoalHeader({ card, drag, onReplace }: Props) {
+export function GoalHeader({ card, drag, onReplace, compact }: Props) {
   const { goal, standing, wielder, off } = card
   const tag = standing === "owned" ? undefined : t.tags[standing]
   const holder = wielder ? characterData(wielder) : undefined
@@ -68,7 +74,10 @@ export function GoalHeader({ card, drag, onReplace }: Props) {
         </Tip>
       )}
       <div className={cn("flex min-w-0 flex-1 items-center gap-2", dimmed(off))}>
-        <h3 id={goalTitleId(goal.id)} className="truncate font-semibold text-[15px]">
+        <h3
+          id={goalTitleId(goal.id)}
+          className={cn("truncate font-semibold", compact ? "text-[10pt]" : "text-[15px]")}
+        >
           {name}
         </h3>
         {tag && (
@@ -86,7 +95,10 @@ export function GoalHeader({ card, drag, onReplace }: Props) {
               wielder === "Traveler" ? lookup("characters", "Traveler").name : holder.name,
             )}
             placeholder={Array.from(holder.name)[0]}
-            className="size-6 flex-none rounded-full bg-surface-secondary text-[11px]"
+            className={cn(
+              "flex-none rounded-full bg-surface-secondary",
+              compact ? "size-4 text-[8px]" : "size-6 text-[11px]",
+            )}
           />
         )}
       </div>

@@ -275,6 +275,8 @@ type CellProps = {
   /** The names of the goals that need it, the card's own among them. */
   goals: readonly string[]
   note?: string
+  /** The planner's small-window card: smaller material pictures. */
+  compact?: boolean
 }
 
 /**
@@ -287,7 +289,7 @@ type CellProps = {
  * pushing them apart; the tip, the same all over the cell, has what there is for
  * the card of what it needs, and how combining and converting make it up.
  */
-export function MaterialCell({ line, goals, note }: CellProps) {
+export function MaterialCell({ line, goals, note, compact }: CellProps) {
   const view = lineView(line.key)
   const bag = useBagHolds(line.key)
   const short = !view.unknown && line.have < line.need
@@ -305,7 +307,10 @@ export function MaterialCell({ line, goals, note }: CellProps) {
   return (
     <li {...tip.props} className="flex w-[52px] flex-col items-center gap-1">
       <span className={cn("relative", met && "opacity-40")}>
-        <MaterialIcon view={view} className="size-12 rounded-[11px] text-[17px]" />
+        <MaterialIcon
+          view={view}
+          className={cn("rounded-[11px]", compact ? "size-8 text-[12px]" : "size-12 text-[17px]")}
+        />
         {mark && <Mark>{mark}</Mark>}
       </span>
       <span

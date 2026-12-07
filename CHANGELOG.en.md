@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-08
+
+### Changed
+
+- The mini planner title is 12 pt, subtitles and goal-card titles 10 pt, and target values 12 pt;
+  talent/level labels, card footers and material text are unchanged.
+- Character, material and wielder pictures in the mini planner are two thirds their previous size.
+- The mini planner hides the Settings, Add character and Add weapon buttons at the top right.
+
 ## [0.7.2] - 2026-12-08
 
 ### Changed
@@ -567,7 +576,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0

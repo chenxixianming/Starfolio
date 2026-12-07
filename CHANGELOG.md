@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-08
+
+### 变更
+
+- 小窗规划页标题改为 12pt，副标题和角色卡标题改为 10pt，目标数值改为 12pt；等级/天赋标签、卡片底部和材料文字保持不变。
+- 小窗规划页的角色图片、材料图片和持有者图片缩小为原来的 2/3。
+- 小窗规划页隐藏右上角的设定、添加角色和添加武器按钮。
+
 ## [0.7.2] - 2026-12-08
 
 ### 变更
@@ -438,7 +446,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0
