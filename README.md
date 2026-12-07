@@ -186,7 +186,7 @@ Get-FileHash .\Starfolio*
 
 如遇问题或有建议，欢迎使用 GitHub 账号在 [Issues](https://github.com/chenxixianming/Starfolio/issues) 中反馈。
 
-## Windows 与 Debian 设备互联（开发版）
+## Windows 与 Debian 设备互联
 
 两端使用同一版本的星笺。Windows 负责读取游戏，Debian 使用原有 Tauri 界面查看账号。无需在 Debian 安装游戏。
 

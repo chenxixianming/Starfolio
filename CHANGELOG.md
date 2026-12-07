@@ -6,9 +6,11 @@
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-07
+
 ### 新增
 
-- Windows 与 Debian 设备互联（开发版）：在同一局域网内加密同步一个账号的快照、祈愿、规划和待办，Debian 可离线查看。
+- Windows 与 Debian 设备互联：在同一局域网内加密同步一个账号的快照、祈愿、规划和待办，Debian 可离线查看。
 - 自动同步的刷新频率可选 1、5、15 秒，默认 15 秒；历史记录仍按 15 秒汇总。
 - Windows 会把游戏资料包发给 Debian；新角色、新材料只需更新 Windows，Debian 重启后生效。
 - Windows 自动更新重新启用：安装版和便携版会从 GitHub Release 检查并安装签名更新。
@@ -17,6 +19,7 @@
 
 - 规划：摩拉不够时，排在后面的角色也会算上可合成的材料，合成要的摩拉计入摩拉缺口。
 - 规划：升级用的经验书归到"突破"一行，摩拉按用途分到"突破"和"天赋"两行。
+- 修复 Windows 设备互联首次连接时握手可能立即断开的问题。
 
 ## [0.6.0] - 2026-12-07
 
@@ -394,7 +397,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/Capybara-sea/moongazer/compare/v0.6.0...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/chenxixianming/Starfolio/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Capybara-sea/moongazer/compare/v0.5.7...v0.6.0
 [0.5.7]: https://github.com/Capybara-sea/moongazer/compare/v0.5.6...v0.5.7
 [0.5.6]: https://github.com/Capybara-sea/moongazer/compare/v0.5.5...v0.5.6
