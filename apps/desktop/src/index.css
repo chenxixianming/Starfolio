@@ -112,6 +112,8 @@
     --warning-soft-foreground: var(--warn);
     --danger-soft: color-mix(in oklab, var(--err) 15%, transparent);
     --danger-soft-foreground: var(--err);
+    /* A field's or a clickable card's border under the pointer. */
+    --field-hover: color-mix(in oklab, var(--field-border), var(--foreground) 18%);
   }
 
   /* Account pages: links, the 5-star gold, and the Mora and Primogem series. */
@@ -613,14 +615,15 @@ button#decorum-tb-close:hover {
     [data-page] > * > :not(:has(.glass)),
     [data-page] > * > :has(.glass) > :not(:has(.glass)),
     [data-page] > * > :has(.glass) .glass {
-      /* The border too, quick and at once: this replaces a card's own hover transition. */
-      transition-property: opacity, transform, scale, filter, border-color;
-      transition-duration: 480ms, 480ms, 160ms, 160ms, 150ms;
+      /* The border and fill too, quick and at once: this replaces a card's own hover transition. */
+      transition-property: opacity, transform, scale, filter, border-color, background-color;
+      transition-duration: 480ms, 480ms, 160ms, 160ms, 150ms, 150ms;
       transition-timing-function:
-        var(--ease-out-soft), var(--ease-out-soft), ease-out, linear, var(--ease-out-soft);
+        var(--ease-out-soft), var(--ease-out-soft), ease-out, linear, var(--ease-out-soft),
+        var(--ease-out-soft);
       transition-delay:
         var(--rise-delay, 0ms), var(--rise-delay, 0ms), var(--rise-delay, 0ms),
-        var(--rise-delay, 0ms), 0ms;
+        var(--rise-delay, 0ms), 0ms, 0ms;
     }
     [data-page] > * > :nth-child(2) {
       --rise-delay: 70ms;
@@ -686,22 +689,8 @@ button#decorum-tb-close:hover {
   }
 }
 
-/*
- * The welcome guide's steps slide in from the side they come from
- * (--welcome-shift, set by WelcomeGuide), and its progress dot grows.
- */
+/* The welcome guide's progress dot grows (its steps switch as tab panels do). */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-reduce-motion="true"]) .welcome-step {
-    transition-property: opacity, transform;
-    transition-duration: 250ms;
-    transition-timing-function: var(--ease-out-soft);
-  }
-  @starting-style {
-    :root:not([data-reduce-motion="true"]) .welcome-step {
-      opacity: 0;
-      transform: translateX(var(--welcome-shift, 24px));
-    }
-  }
   :root:not([data-reduce-motion="true"]) .welcome-dot {
     transition-property: transform, background-color;
     transition-duration: 200ms;
@@ -709,7 +698,11 @@ button#decorum-tb-close:hover {
   }
 }
 
-/* Rows that appear inside a card (a list growing, a new snapshot) fade up, not again as it moves. */
+/*
+ * Rows that appear inside a card (a list growing, a new snapshot) fade up, not
+ * again as it moves, nor when what holds them comes in as a whole (a tab panel
+ * entering, a fold opening, a block taking another's place: data-arriving).
+ */
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-reduce-motion="true"]) [data-rise] {
     transition-property: opacity, transform;
@@ -717,7 +710,8 @@ button#decorum-tb-close:hover {
     transition-timing-function: var(--ease-out-soft);
   }
   @starting-style {
-    :root:not([data-reduce-motion="true"]) [data-rise]:not([data-moved], [data-moved] *) {
+    :root:not([data-reduce-motion="true"])
+      [data-rise]:not([data-moved], [data-moved] *, [data-entering] *, [data-arriving] *) {
       opacity: 0;
       transform: translateY(6px);
     }
@@ -840,11 +834,12 @@ button#decorum-tb-close:hover {
 
 /*
  * Dialogs look like the popovers: see-through and blurred with glass on,
- * solid with it off. HeroUI fades a dialog's backdrop and its positioning
- * wrapper, both its ancestors, and an ancestor's opacity cuts the glass off
- * from what is behind it until the fade ends, when the colors jump. With
- * glass on, the backdrop fades its color instead and the dialog itself
- * scales and fades, in as it mounts and out with the wrapper's exit.
+ * solid with it off. HeroUI fades the backdrop and the positioning wrapper,
+ * both ancestors of the dialog, and an ancestor's opacity cuts the glass off
+ * from what is behind it. So the backdrop fades only its color, the wrapper
+ * stays still, and the dialog itself flips up from -10deg and unblurs on one
+ * spring (RULES 5). The backdrop's exit, as long as the dialog's, keeps both
+ * mounted until it ends.
  */
 .alert-dialog__dialog {
   border: 1px solid var(--border);
@@ -860,25 +855,36 @@ button#decorum-tb-close:hover {
   background-color: rgb(0 0 0 / 0.2);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-glass="off"]):not([data-reduce-motion="true"]) {
+  :root:not([data-reduce-motion="true"]) {
     .alert-dialog__backdrop[data-entering="true"] {
-      animation-name: dialog-scrim-in;
+      animation: dialog-scrim-in 250ms var(--mg-ease-soft);
     }
     .alert-dialog__backdrop[data-exiting="true"] {
-      animation-name: dialog-scrim-out;
+      pointer-events: none;
+      animation: dialog-scrim-out 200ms var(--mg-ease-soft) forwards;
     }
     .alert-dialog__container[data-entering="true"],
     .alert-dialog__container[data-exiting="true"] {
       animation: none;
     }
     .alert-dialog__dialog {
-      animation: heroui-overlay-enter-105 250ms var(--ease-out-quad);
+      --mg-b: 4px;
+      animation:
+        mg-fade-in 200ms var(--mg-ease-soft) backwards,
+        dialog-flip-in var(--mg-spring-dialog) backwards,
+        mg-blur-in var(--mg-spring-dialog) backwards;
     }
-    /* The backdrop's exit, as long as this, keeps it mounted meanwhile. */
-    .alert-dialog__container[data-exiting="true"] > .alert-dialog__dialog {
-      animation: heroui-overlay-exit 100ms var(--ease-out-quad) forwards;
+    /* Until react-aria shows the backdrop (two frames on a touch screen, hidden
+       with inline styles) the dialog waits, so the two start together. */
+    .alert-dialog__backdrop[style*="inset(50%)"] .alert-dialog__dialog {
+      animation-play-state: paused;
     }
   }
+}
+/* The dialog's exit starts from where its entry has got to, so it runs in
+   lib/dialogExit.ts. */
+.alert-dialog__container[data-exiting="true"] > .alert-dialog__dialog {
+  pointer-events: none;
 }
 @keyframes dialog-scrim-in {
   from {
@@ -890,6 +896,14 @@ button#decorum-tb-close:hover {
     background-color: transparent;
   }
 }
+@keyframes dialog-flip-in {
+  from {
+    transform: perspective(500px) rotateX(-10deg) scale(0.8);
+  }
+  to {
+    transform: perspective(500px) rotateX(0deg) scale(1);
+  }
+}
 
 /*
  * HeroUI's toasts, as in the design: a solid panel with the icon, the text
@@ -899,20 +913,51 @@ button#decorum-tb-close:hover {
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 10px;
   padding: 12px 10px 12px 14px;
+  overflow: clip;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--overlay);
   box-shadow: var(--pop-shadow);
+  font-size: 13px;
+  /* HeroUI's stacking offset, as a translate so that a scale can go on its own. */
+  transform: none;
+  translate: 0 calc(var(--dir, 1) * (var(--toast-y) + var(--toast-enter)));
+}
+/* Always a list (isExpanded): HeroUI still folds one closing toast behind the last one left. */
+.toast:not([data-frontmost="true"]):not([data-expanded="true"]) {
+  --toast-y: var(--offset-expanded, 0px);
+  height: var(--toast-height, auto);
+  > :not([data-slot="toast-close"]) {
+    opacity: 1;
+  }
 }
 .toast__indicator {
   margin-top: 1px;
   padding: 0;
+  color: var(--info);
+}
+.toast--success .toast__indicator {
+  color: var(--ok);
+}
+.toast--warning .toast__indicator {
+  color: var(--warn);
+}
+.toast--danger .toast__indicator {
+  color: var(--err);
+}
+.toast__content {
+  align-self: start;
 }
 .toast__title {
+  font-size: 13px;
   font-weight: 600;
   line-height: 20px;
 }
+.toast:is(.toast--success, .toast--warning, .toast--danger) .toast__title {
+  color: var(--overlay-foreground);
+}
 .toast__description {
+  margin-top: 2px;
   font-size: 12px;
   line-height: 18px;
 }
@@ -929,6 +974,78 @@ button#decorum-tb-close:hover {
   color: var(--muted);
   opacity: 1;
   pointer-events: auto;
+  [data-slot="close-button-icon"] {
+    width: 14px;
+    height: 14px;
+  }
+  @media (hover: hover) {
+    &:hover,
+    &[data-hovered="true"] {
+      background: var(--default);
+      color: var(--foreground);
+    }
+  }
+}
+/*
+ * Motion (RULES 5): a new toast springs up from a full height below, its scale,
+ * blur and fade settled first; the others slide to their new places, and a
+ * toast whose text changes slides to its new height. One closing shrinks and
+ * fades where it is. HeroUI's own transitions are cut off with motion off.
+ */
+:root[data-reduce-motion="true"] :is(.toast, .toast > *, .toast__indicator > *) {
+  transition: none;
+  animation: none;
+}
+:root[data-reduce-motion="true"] .toast {
+  --toast-enter: 0%;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .toast {
+    --toast-enter: 0%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion="true"]) {
+    .toast {
+      --mg-b: 4px;
+      transition:
+        translate var(--mg-spring-toast),
+        height var(--mg-spring-toast),
+        opacity 200ms var(--mg-ease-out);
+      animation:
+        mg-fade-in 180ms var(--mg-ease-out) backwards,
+        toast-scale-in 180ms var(--mg-ease-out) backwards,
+        mg-blur-in 180ms var(--mg-ease-out) backwards;
+    }
+    /*
+     * Closed on the way in, it carries on rising as it goes. HeroUI's own
+     * opacity 0 fades it, so one hidden past the third stays hidden.
+     */
+    .toast[data-exiting="true"] {
+      --toast-enter: 0%;
+      pointer-events: none;
+      transition:
+        translate var(--mg-spring-toast),
+        height var(--mg-spring-toast),
+        opacity 200ms var(--mg-ease-away);
+      animation:
+        mg-fade-in 180ms var(--mg-ease-out) backwards,
+        toast-scale-in 180ms var(--mg-ease-out) backwards,
+        mg-blur-in 180ms var(--mg-ease-out) backwards,
+        toast-out 200ms var(--mg-ease-away) forwards;
+    }
+  }
+}
+@keyframes toast-scale-in {
+  from {
+    scale: 0.96;
+  }
+}
+@keyframes toast-out {
+  to {
+    scale: 0.96;
+    filter: blur(4px);
+  }
 }
 
 /* Tabular figures so numbers line up in tables. */

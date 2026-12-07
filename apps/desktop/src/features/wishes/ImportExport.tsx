@@ -53,6 +53,9 @@ export function ImportButton({
     [accounts, uid, wishUids],
   )
   const [asking, setAsking] = useState<Asking | null>(null)
+  // The last one stays rendered while the dialog fades out.
+  const [shownAsking, setShownAsking] = useState(asking)
+  if (asking && asking !== shownAsking) setShownAsking(asking)
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set())
   const [busy, setBusy] = useState(false)
   const store = useWishStore.getState
@@ -78,7 +81,7 @@ export function ImportButton({
       if (active.uid === uid) {
         active.setNotice({
           kind: "error",
-          message: `${t.notice.importFailed}: ${toBackendError(error).message}`,
+          message: text.withReason(t.notice.importFailed, toBackendError(error).message),
         })
       }
     } finally {
@@ -99,7 +102,7 @@ export function ImportButton({
           ? t.notice.oldVersion(failure.message)
           : failure.kind === "notJson" || failure.kind === "notUigf"
             ? t.notice.notUigf
-            : `${t.notice.importFailed}: ${failure.message}`
+            : text.withReason(t.notice.importFailed, failure.message)
       store().setNotice({ kind: "error", message })
       return
     } finally {
@@ -144,7 +147,7 @@ export function ImportButton({
                 <AlertDialog.Heading>{t.importDialog.title}</AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body className="flex flex-col gap-2 text-[13px]">
-                {asking?.accounts.map(account => {
+                {shownAsking?.accounts.map(account => {
                   const line = t.importDialog.line(maskUid(account.uid), account.records)
                   return known.has(account.uid) ? (
                     <CheckboxField
@@ -225,7 +228,7 @@ export function ExportMenu({ uid, name, records, className, outline = false, siz
     } catch (error) {
       store().setNotice({
         kind: "error",
-        message: `${t.notice.exportFailed}: ${toBackendError(error).message}`,
+        message: text.withReason(t.notice.exportFailed, toBackendError(error).message),
       })
     }
   }

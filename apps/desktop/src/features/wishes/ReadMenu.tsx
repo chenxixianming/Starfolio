@@ -35,7 +35,7 @@ export function ReadMenu({ uid }: { uid: number }) {
         })
       }
     } catch (err) {
-      toast(toBackendError(err).message, { variant: "danger" })
+      toast(toBackendError(err).message, { variant: "danger", timeout: 0 })
     } finally {
       setAsking(false)
     }
@@ -48,9 +48,9 @@ export function ReadMenu({ uid }: { uid: number }) {
         return
       }
       await navigator.clipboard.writeText(link)
-      toast(t.copied, { description: t.copiedDetail })
+      toast(t.copied, { description: t.copiedDetail, variant: "success" })
     } catch (err) {
-      toast(toBackendError(err).message, { variant: "danger" })
+      toast(toBackendError(err).message, { variant: "danger", timeout: 0 })
     }
   }
   return (
@@ -120,7 +120,7 @@ function LinkDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
       if (await readWishLink(url)) close()
       else setInvalid(true)
     } catch (err) {
-      toast(toBackendError(err).message, { variant: "danger" })
+      toast(toBackendError(err).message, { variant: "danger", timeout: 0 })
     } finally {
       setBusy(false)
     }
@@ -147,12 +147,13 @@ function LinkDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
                   setInvalid(false)
                 }}
                 aria-label={t.linkDialog.title}
+                aria-invalid={invalid}
                 placeholder={t.linkDialog.placeholder}
                 rows={4}
                 spellCheck={false}
-                className="resize-none break-all rounded-[9px] border border-(--field-border) bg-(--field-background) px-3 py-2 font-mono text-[12px] text-foreground focus-visible:outline-2 focus-visible:outline-(--focus)"
+                className="mg-field resize-none break-all rounded-[9px] border bg-(--field-background) px-3 py-2 font-mono text-[12px] text-foreground"
               />
-              {invalid && <p className="text-(--err)">{t.linkDialog.invalid}</p>}
+              {invalid && <p className="text-(--err) text-[12px]">{t.linkDialog.invalid}</p>}
             </AlertDialog.Body>
             <AlertDialog.Footer>
               <Button slot="close" variant="tertiary">

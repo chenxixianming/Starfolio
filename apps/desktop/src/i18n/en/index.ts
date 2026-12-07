@@ -84,6 +84,7 @@ export const en: Text = {
   appNameLatin: "星笺",
   devBuild: "Dev build",
   testBuild: "Test build",
+  withReason: (prefix: string, reason: string) => `${prefix}: ${reason}`,
   nav: {
     label: "Main menu",
     home: "Home",
@@ -181,6 +182,10 @@ export const en: Text = {
     cards: "Cards",
     list: "List",
     table: "Table",
+  },
+  filters: {
+    clearSearch: "Clear search",
+    clear: "Clear filters",
   },
   pager: {
     label: "Pages",
@@ -489,6 +494,7 @@ export const en: Text = {
     onlyFree: "Unequipped only",
     sort: "Sort",
     sorts: { rarity: "Rarity", level: "Level", refinement: "Refinement" },
+    search: "Search weapons",
     shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
     list: "Weapon list",
     cards: "Weapon cards",
@@ -505,6 +511,7 @@ export const en: Text = {
     unequipped: "Unequipped",
     locked: "Locked",
     none: "No matching weapons",
+    allEquipped: "All weapons are equipped.",
     empty: "This snapshot has no weapon data.",
   },
   artifacts: {
@@ -527,9 +534,11 @@ export const en: Text = {
     elixir: "Elixir-defined",
     rolls: (n: number) => `${n} ${plural(n, "roll", "rolls")}`,
     none: "No matching artifacts",
+    allEquipped: "All artifacts are equipped.",
     empty: "This snapshot has no artifact data.",
   },
   materials: {
+    shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
     title: "Inventory",
     summary: (total: string) => `Total ${total}`,
     compared: "Compared with the previous snapshot",
@@ -549,6 +558,7 @@ export const en: Text = {
     kinds: (n: string) => `${n} ${pluralOf(n, "item", "items")}`,
     noType: "Other",
     none: "No matching items",
+    elsewhere: (n: string) => `${n} in other categories`,
     empty: "This snapshot has no inventory data.",
   },
   characterDetail: {
@@ -777,6 +787,7 @@ export const en: Text = {
     },
     leftOutList: (parts: readonly string[]) => parts.join(", "),
     steps: { helper: "Sync helper", game: "Game launch", login: "Enter Teyvat", live: "Live sync" },
+    allReady: "All set",
     detail: {
       none: "—",
       running: "Running",
