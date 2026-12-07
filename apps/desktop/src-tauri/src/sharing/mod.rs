@@ -293,7 +293,26 @@ fn launch(app: &AppHandle, config: Config, save: bool) -> Result<(), String> {
                         "retry"
                     });
                 }
-                Err(_) => link.phase("auth"),
+                Err(err) => {
+                    let kind = err
+                        .downcast_ref::<std::io::Error>()
+                        .map(std::io::Error::kind);
+                    let phase = if kind == Some(std::io::ErrorKind::PermissionDenied) {
+                        "auth"
+                    } else if listener.is_some() {
+                        "waiting"
+                    } else {
+                        "retry"
+                    };
+                    if link.active() {
+                        tracing::warn!(
+                            ?kind,
+                            server = listener.is_some(),
+                            "device handshake failed"
+                        );
+                        link.phase(phase);
+                    }
+                }
             }
             lock(&link.socket).take();
             thread::sleep(Duration::from_millis(if listener.is_some() {

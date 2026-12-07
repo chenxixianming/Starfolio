@@ -44,6 +44,9 @@ pub struct Channel {
 
 impl Channel {
     pub fn open(mut io: TcpStream, secret: &str, server: bool) -> Result<Self> {
+        // Winsock can inherit the listener's nonblocking mode on accept.
+        // Only accept is polled. Handshake and frame I/O rely on timeouts.
+        io.set_nonblocking(false)?;
         io.set_nodelay(true)?;
         io.set_read_timeout(Some(Duration::from_secs(4)))?;
         io.set_write_timeout(Some(Duration::from_secs(8)))?;
@@ -138,6 +141,26 @@ impl Channel {
 mod tests {
     use super::*;
     use std::net::TcpListener;
+
+    #[test]
+    fn nonblocking_accepted_stream_waits_for_peer() -> Result<()> {
+        let listener = TcpListener::bind("127.0.0.1:0")?;
+        let client = TcpStream::connect(listener.local_addr()?)?;
+        let (server, _) = listener.accept()?;
+        // Reproduce Winsock inheritance even on systems with blocking accept results.
+        server.set_nonblocking(true)?;
+        let secret = invite()?;
+        let key = secret.clone();
+        let sender = std::thread::spawn(move || -> Result<()> {
+            Channel::open(server, &key, true)?.send(vec![42])
+        });
+        client.set_read_timeout(Some(Duration::from_secs(4)))?;
+        assert_eq!(client.peek(&mut [0; 1])?, 1);
+        std::thread::sleep(Duration::from_millis(50));
+        let mut channel = Channel::open(client, &secret, false)?;
+        assert_eq!(channel.receive()?, vec![42]);
+        sender.join().expect("sender ran")
+    }
 
     #[test]
     fn authenticated_loopback() -> Result<()> {
