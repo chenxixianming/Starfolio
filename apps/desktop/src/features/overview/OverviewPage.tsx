@@ -84,7 +84,7 @@ export function OverviewPage() {
           {entry?.status === "failed" && (
             <Notice tone="err" title={text.snapshot.loadFailed} detail={entry.message} />
           )}
-          <CountTiles snapshot={snapshot} older={older ?? []} />
+          <CountTiles snapshot={snapshot} older={older ?? []} account={account} />
           {account && <TodayBlocks account={account} snapshot={snapshot} latest={latest} />}
           {account && <WorldBlocks account={account} />}
           <History snapshots={list} />

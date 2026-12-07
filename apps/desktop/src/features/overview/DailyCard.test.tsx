@@ -30,7 +30,6 @@ describe("DailyCard", () => {
         account={account({
           resin: { value: RESIN_CAP },
           realm: { value: 2400, limit: 2400 },
-          transformer: { usedAt: 0, readyAt: 1 },
         })}
         takenAt={Date.now()}
         uid={null}
@@ -39,7 +38,6 @@ describe("DailyCard", () => {
     const bars: [string, string][] = [
       [`${formatNumber(RESIN_CAP)} / ${RESIN_CAP}`, t.resinFull],
       [`${formatNumber(2400)} / ${formatNumber(2400)}`, t.realmFull],
-      [t.transformerReady, t.transformerReadySince],
     ]
     for (const [value, note] of bars) {
       expect(html).toMatch(

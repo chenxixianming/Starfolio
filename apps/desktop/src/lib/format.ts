@@ -118,6 +118,40 @@ export function formatAmount(n: number, rounding: Rounding = "nearest") {
   return amount(n, ROUND[rounding], 0)
 }
 
+/** As formatAmount, but always with three significant digits in the unit. */
+export function formatAmount3(n: number, rounding: Rounding = "nearest") {
+  return significant(n, ROUND[rounding], 3)
+}
+
+function significant(n: number, round: (n: number) => number, digits: number) {
+  const units = UNITS[numberStyle]
+  if (Math.abs(n) < (units.at(-1)?.[0] ?? 1_000)) return formatNumber(round(n))
+  const at = units.findIndex(([size]) => Math.abs(n) >= size)
+  const [size, name] = units[at] ?? units[units.length - 1] ?? [1, ""]
+  const value = n / size
+  const scale = digits - 1 - Math.floor(Math.log10(Math.abs(value)))
+  let rounded = round(value * 10 ** scale) / 10 ** scale
+  // 9.999K rounds to 10K: drop a place so it still has three significant digits.
+  const settled = digits - 1 - Math.floor(Math.log10(Math.abs(rounded)))
+  if (settled !== scale) rounded = round(value * 10 ** settled) / 10 ** settled
+  const next = units[at - 1]
+  if (next && Math.abs(rounded) * size >= next[0]) {
+    const up = Math.abs(rounded) * size
+    const nextValue = up / next[0]
+    const nextScale = digits - 1 - Math.floor(Math.log10(nextValue))
+    const nextRounded = round(nextValue * 10 ** nextScale) / 10 ** nextScale
+    return text.number.unit(fixed(nextRounded, Math.max(0, nextScale)), next[1])
+  }
+  return text.number.unit(fixed(rounded, Math.max(0, scale)), name)
+}
+
+function fixed(n: number, digits: number) {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(n)
+}
+
 /**
  * As formatAmount for each of `values`, with up to three more decimals where
  * fewer would write two of them the same, as on a chart's axis.

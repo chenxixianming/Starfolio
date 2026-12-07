@@ -21,7 +21,6 @@ import {
   RESIN_CAP,
   ratio,
   realmFullNote,
-  transformerState,
 } from "@/domain/daily"
 import { nextDailyReset, serverMonthDay } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
@@ -68,7 +67,6 @@ export function DailyCard({ account, takenAt, uid }: CardProps) {
         <Realm realm={tasks?.realm} takenAt={takenAt} now={now} />
         <Bosses bosses={tasks?.weeklyBosses} takenAt={takenAt} now={now} />
         <Expeditions expeditions={tasks?.expeditions} now={now} />
-        <Transformer transformer={tasks?.transformer} now={now} />
         <Welkin welkin={tasks?.welkin} takenAt={takenAt} now={now} />
       </div>
     </Panel>
@@ -305,22 +303,6 @@ function Expedition({ character, doneAt, now }: ExpeditionProps) {
         {done ? t.expeditionDone : formatTime(doneAt)}
       </Tip>
     </span>
-  )
-}
-
-function Transformer({ transformer, now }: { transformer: Tasks["transformer"]; now: number }) {
-  if (!transformer) return <Missing label={t.transformer} />
-  const { ready, progress } = transformerState(transformer, now)
-  return (
-    <Row
-      label={t.transformer}
-      value={ready ? t.transformerReady : t.transformerCooling}
-      note={
-        ready ? t.transformerReadySince : t.transformerReadyAt(monthDayTime(transformer.readyAt))
-      }
-    >
-      <Bar value={progress} tone={ready ? "accent" : "muted"} />
-    </Row>
   )
 }
 

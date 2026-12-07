@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { describe, expect, it } from "vitest"
+import type { Account } from "@/domain/account"
 import { text } from "@/i18n"
 import type { Snapshot, Summary } from "@/lib/backend"
 import type { Signed, Way } from "@/lib/format"
@@ -35,25 +36,46 @@ const { tiles } = text
 const signed = (text: string, way: Way): Signed => ({ text, way })
 const since = (...deltas: Signed[]) => ({ deltas, note: tiles.sincePrevious })
 const noted = (note: string) => ({ deltas: [], note })
-const byLabel = (snapshot: Snapshot, older: Snapshot[], label: string) =>
-  countTiles(snapshot, older).find(tile => tile.label === label)
+const account = (materials: Record<string, number>): Account => ({
+  materials: new Map(Object.entries(materials)),
+  characters: [],
+  weapons: [],
+  artifacts: [],
+  characterInfo: new Map(),
+})
+const byLabel = (snapshot: Snapshot, older: Snapshot[], label: string, who?: Account) =>
+  countTiles(snapshot, older, who).find(tile => tile.label === label)
 
 describe("countTiles", () => {
-  it("shows six totals in the design's order", () => {
+  it("shows the five totals in the design's order", () => {
     expect(countTiles(snapshot(1, {}), []).map(tile => tile.label)).toEqual([
       tiles.mora,
+      tiles.fates,
       tiles.primogems,
       tiles.characters,
       tiles.weapons,
-      tiles.artifacts,
-      tiles.lowArtifacts,
     ])
   })
 
-  it("marks every total of the first snapshot as the first", () => {
-    for (const tile of countTiles(snapshot(1, {}), [])) {
-      expect(tile.change).toEqual(noted(tiles.first))
+  it("marks every count of the first snapshot as the first", () => {
+    for (const tile of countTiles(snapshot(1, {}), [], account({ IntertwinedFate: 23 }))) {
+      if (tile.label !== tiles.fates) expect(tile.change).toEqual(noted(tiles.first))
     }
+  })
+
+  it("shows the fates from the account's materials", () => {
+    const tile = byLabel(
+      snapshot(1, {}),
+      [],
+      tiles.fates,
+      account({ IntertwinedFate: 23, AcquaintFate: 11 }),
+    )
+    expect(tile).toEqual({
+      label: tiles.fates,
+      value: tiles.pair("23", "11"),
+      numbers: [23, 11],
+      change: null,
+    })
   })
 
   it("compares with the snapshot before and marks gains and losses", () => {
@@ -67,7 +89,6 @@ describe("countTiles", () => {
     })
     expect(byLabel(now, older, tiles.characters)?.change).toEqual(since(signed("+1", "gain")))
     expect(byLabel(now, older, tiles.weapons)?.change).toEqual(since(signed("-1", "loss")))
-    expect(byLabel(now, older, tiles.artifacts)?.change).toEqual(since(signed("0", "same")))
   })
 
   it("compares currencies past a snapshot that did not know them", () => {
@@ -97,49 +118,5 @@ describe("countTiles", () => {
   it("has no change when no older snapshot knew the currency", () => {
     const older = [snapshot(1, { mora: null })]
     expect(byLabel(snapshot(2, {}), older, tiles.mora)?.change).toBeNull()
-  })
-
-  it("shows 4-star and 3-star artifacts as a pair with both changes", () => {
-    const older = [snapshot(1, { artifacts4: 52, artifacts3: 76 })]
-    const tile = byLabel(snapshot(2, { artifacts4: 58, artifacts3: 75 }), older, tiles.lowArtifacts)
-    expect(tile).toEqual({
-      label: tiles.lowArtifacts,
-      page: "artifacts",
-      value: tiles.pair("58", "75"),
-      numbers: [58, 75],
-      change: since(signed("+6", "gain"), signed("-1", "loss")),
-    })
-  })
-
-  it("shows a dash for artifact counts from before they were counted", () => {
-    const now = snapshot(2, { artifacts4: null, artifacts3: null })
-    const tile = byLabel(now, [snapshot(1, {})], tiles.lowArtifacts)
-    expect(tile).toEqual({
-      label: tiles.lowArtifacts,
-      value: text.number.missing,
-      change: null,
-      page: "artifacts",
-    })
-  })
-
-  it("explains an export without any 4-star or 3-star artifacts", () => {
-    const now = snapshot(2, { artifacts4: 0, artifacts3: 0 })
-    expect(byLabel(now, [snapshot(1, {})], tiles.lowArtifacts)).toEqual({
-      label: tiles.lowArtifacts,
-      page: "artifacts",
-      value: tiles.notIncluded,
-      hint: tiles.notIncludedHint,
-      change: null,
-    })
-  })
-
-  it("does not compare artifact counts with a snapshot that had none or did not count them", () => {
-    const now = snapshot(3, { artifacts4: 52, artifacts3: 76 })
-    for (const before of [
-      snapshot(2, { artifacts4: 0, artifacts3: 0 }),
-      snapshot(2, { artifacts4: null, artifacts3: null }),
-    ]) {
-      expect(byLabel(now, [before], tiles.lowArtifacts)?.change).toBeNull()
-    }
   })
 })

@@ -7,6 +7,7 @@ import { Delta } from "@/components/Delta"
 import { CARD_CLICK } from "@/components/Panel"
 import { RollingNumber, useRollReset } from "@/components/RollingNumber"
 import { Tip } from "@/components/Tip"
+import type { Account } from "@/domain/account"
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
 import { cn } from "@/lib/cn"
@@ -17,14 +18,22 @@ import { countTiles, type Tile } from "./tileValues"
  * The snapshot's totals with their change since the snapshot before (`older`
  * is every older one, newest first).
  */
-export function CountTiles({ snapshot, older }: { snapshot: Snapshot; older: Snapshot[] }) {
-  const tiles = countTiles(snapshot, older)
+export function CountTiles({
+  snapshot,
+  older,
+  account,
+}: {
+  snapshot: Snapshot
+  older: Snapshot[]
+  account?: Account
+}) {
+  const tiles = countTiles(snapshot, older, account)
   const fades = useFades(tiles.map(tile => tile.value))
   return (
     // Full rows only: one row from the window width where every tile fits, else rows of half.
     <section
       aria-label={text.tiles.label}
-      className="grid grid-cols-3 gap-3 min-[1184px]:grid-cols-6"
+      className="grid grid-cols-3 gap-3 min-[1184px]:grid-cols-5"
     >
       {tiles.map((tile, i) => {
         const { page } = tile

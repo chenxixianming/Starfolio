@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { text } from "@/i18n"
 import {
   formatAmount,
+  formatAmount3,
   formatAmounts,
   formatDate,
   formatDateTime,
@@ -126,6 +127,29 @@ describe("formatAmount", () => {
   it("keeps the minus sign of negative amounts", () => {
     expect(formatAmount(-9_999)).toBe("-9,999")
     expect(formatAmount(-12_480_000)).toBe("-12.5M")
+  })
+})
+
+describe("formatAmount3", () => {
+  it("writes three significant digits in the unit", () => {
+    expect(formatAmount3(7_840_000)).toBe("7.84M")
+    expect(formatAmount3(7_800_000)).toBe("7.80M")
+    expect(formatAmount3(12_480_000)).toBe("12.5M")
+    expect(formatAmount3(3_200_000_000)).toBe("3.20B")
+    expect(formatAmount3(644_800)).toBe("645K")
+  })
+
+  it("keeps three significant digits across the Chinese units", () => {
+    setNumberStyle("wan")
+    expect(formatAmount3(7_840_000)).toBe(
+      `${text.number.unit("784", text.number.units.tenThousand)}`,
+    )
+    expect(formatAmount3(12_480_000)).toBe(
+      `${text.number.unit("1,250", text.number.units.tenThousand)}`,
+    )
+    expect(formatAmount3(250_000_000)).toBe(
+      `${text.number.unit("2.50", text.number.units.hundredMillion)}`,
+    )
   })
 })
 

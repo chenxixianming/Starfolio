@@ -9,7 +9,7 @@ import type { Snapshot } from "@/lib/backend"
 import { formatDate, formatDuration } from "@/lib/format"
 
 const h = text.home.usage
-const SPANS = ["today", "week", "month", "total"] as const
+const SPANS = ["today", "total"] as const
 
 type Props = { snapshots: readonly Snapshot[]; now: number }
 
@@ -29,7 +29,7 @@ export function UsageStats({ snapshots, now }: Props) {
         <p className="text-[12px] text-muted">{h.none}</p>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-3 @[520px]:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3">
             {SPANS.map(span => (
               <div key={span} className="flex min-w-0 flex-col">
                 <dt className="text-[12px] text-muted">{h.spans[span]}</dt>

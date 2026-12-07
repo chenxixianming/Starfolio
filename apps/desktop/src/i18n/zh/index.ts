@@ -228,6 +228,7 @@ export const zh = {
   tiles: {
     label: "数量",
     mora: "摩拉",
+    fates: "纠缠之缘 / 相遇之缘",
     primogems: "原石",
     characters: "角色",
     weapons: "武器",

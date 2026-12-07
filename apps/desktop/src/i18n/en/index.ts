@@ -250,6 +250,7 @@ export const en: Text = {
   tiles: {
     label: "Totals",
     mora: "Mora",
+    fates: "Intertwined / Acquaint Fate",
     primogems: "Primogems",
     characters: "Characters",
     weapons: "Weapons",

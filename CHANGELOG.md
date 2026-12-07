@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-08
+
+### 变更
+
+- 游戏时长只保留今日和累计。
+- 首页摩拉固定显示三位有效数字。
+- 日常移除参量质变仪。
+- 首页数量卡用纠缠之缘 / 相遇之缘替换圣遗物和 4★ / 3★ 圣遗物。
+- 当前挑战隐藏深境螺旋的本期月相，以及幻想真境剧诗的元素、特邀和开幕。
+
 ## [0.6.2] - 2026-12-07
 
 ### 变更
@@ -405,7 +415,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/chenxixianming/Starfolio/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Capybara-sea/moongazer/compare/v0.5.7...v0.6.0

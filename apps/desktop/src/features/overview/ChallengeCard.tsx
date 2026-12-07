@@ -1,30 +1,18 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Moon, Star } from "lucide-react"
-import type { ReactNode } from "react"
+import { Star } from "lucide-react"
 import { Bar } from "@/components/Bar"
 import { CardHeader } from "@/components/CardHeader"
 import { DoneBadge } from "@/components/DoneBadge"
 import { GameIcon } from "@/components/GameIcon"
-import { HoverPreview } from "@/components/HoverPreview"
 import { Panel } from "@/components/Panel"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
 import { allStars, currentStygian } from "@/domain/challenges"
-import { ELEMENT_ICONS } from "@/domain/elements"
 import { serverMonthDay } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
-import {
-  type AbyssBlessing,
-  abyssBlessing,
-  abyssStart,
-  STYGIAN_SEASONS,
-  type TheaterCast,
-  theaterCast,
-  theaterEnd,
-  theaterLevelName,
-} from "@/domain/overviewData"
+import { abyssStart, STYGIAN_SEASONS, theaterEnd, theaterLevelName } from "@/domain/overviewData"
 import { lang, text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatMonthDay, formatTime } from "@/lib/format"
@@ -63,8 +51,6 @@ type Challenge = {
   /** The period is done: every star, or every Stygian fight won at difficulty 5 or harder. */
   done?: boolean
   acts?: ActState[]
-  blessing?: AbyssBlessing
-  cast?: TheaterCast
   /** Character keys, one list per team. */
   teams: string[][]
 }
@@ -115,7 +101,6 @@ function abyss(account: Account, now: number): Challenge {
     end: running.end,
     facts,
     done: allStars(running.stars, running.maxStars),
-    blessing: abyssBlessing(running.start),
     teams: period?.picked.length ? [period.picked] : [],
   }
 }
@@ -126,10 +111,9 @@ function theater(account: Account, now: number): Challenge {
   const end = theaterEnd(record.season)
   // Seasons follow one another, so this one began when the one before it ended.
   const period = { left: timeLeft(end, now), start: theaterEnd(record.season - 1), end }
-  const cast = theaterCast(record.season)
   // The export has no theater team.
   if (record.acts === 0) {
-    return { name: t.theater, ...period, facts: [{ value: t.notStarted }], cast, teams: [] }
+    return { name: t.theater, ...period, facts: [{ value: t.notStarted }], teams: [] }
   }
   const level = record.level === undefined ? undefined : theaterLevelName(record.level)
   const act = t.theaterAct(record.acts)
@@ -145,7 +129,6 @@ function theater(account: Account, now: number): Challenge {
     ],
     done: allStars(record.stars, record.maxStars),
     acts: theaterActs(record),
-    cast,
     teams: [],
   }
 }
@@ -189,8 +172,8 @@ function stygian(account: Account, takenAt: number, now: number): Challenge {
   }
 }
 
-/** The name with the time left, then the record, then the blessing, cast or teams. */
-function Row({ name, left, start, end, facts, done, acts, blessing, cast, teams }: Challenge) {
+/** The name with the time left, then the record and any teams. */
+function Row({ name, left, start, end, facts, done, acts, teams }: Challenge) {
   const now = useNow()
   const share =
     start !== undefined && end !== undefined && end > start
@@ -241,11 +224,9 @@ function Row({ name, left, start, end, facts, done, acts, blessing, cast, teams 
           </span>
         )}
       </div>
-      {(blessing || cast || teams.length > 0) && (
+      {teams.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {blessing && <Blessing blessing={blessing} />}
-          {cast && <Cast cast={cast} />}
-          {teams.length > 0 && <Teams teams={teams} />}
+          <Teams teams={teams} />
         </div>
       )}
     </div>
@@ -316,81 +297,6 @@ function Teams({ teams }: { teams: string[][] }) {
         </span>
       ))}
     </div>
-  )
-}
-
-/** The effect shows on hover only. No icon host has the blessing icons, hence the moon glyph. */
-function Blessing({ blessing }: { blessing: AbyssBlessing }) {
-  return (
-    <HoverPreview
-      preview={
-        <>
-          <span className="font-semibold text-[13px]">{blessing.name}</span>
-          <span className="whitespace-pre-line">{blessing.text}</span>
-        </>
-      }
-      previewClassName="w-[320px] gap-1.5"
-      className="items-center gap-2"
-    >
-      <span
-        aria-hidden
-        className="flex size-[26px] flex-none items-center justify-center rounded-full border border-border bg-surface-secondary text-(--accent-text)"
-      >
-        <Moon className="size-[13px]" />
-      </span>
-      <span className="text-[13px]">
-        <span className="text-muted">{t.blessing} · </span>
-        {blessing.name}
-      </span>
-    </HoverPreview>
-  )
-}
-
-function Cast({ cast }: { cast: TheaterCast }) {
-  const avatar = "size-[26px] text-[11px]"
-  return (
-    <>
-      <Labeled label={t.elements} className="gap-[5px]">
-        {cast.elements.map(element => (
-          <GameIcon
-            key={element}
-            icon={ELEMENT_ICONS[element]}
-            label={text.game.elementLong(text.game.elements[element])}
-            className="size-5 text-[10px]"
-            glyph
-          />
-        ))}
-      </Labeled>
-      <Labeled label={t.guests}>
-        {cast.guests.map(key => (
-          <Avatar
-            key={key}
-            characterKey={key}
-            className={cn(avatar, "border-(--gold-fg) bg-(--gold-bg)")}
-          />
-        ))}
-      </Labeled>
-      <Labeled label={t.openers}>
-        {cast.openers.map(key => (
-          <Avatar
-            key={key}
-            characterKey={key}
-            className={cn(avatar, "border-border bg-surface-secondary")}
-          />
-        ))}
-      </Labeled>
-    </>
-  )
-}
-
-type LabeledProps = { label: string; className?: string; children: ReactNode }
-
-function Labeled({ label, className, children }: LabeledProps) {
-  return (
-    <span className={cn("flex items-center gap-1", className)}>
-      <span className="mr-0.5 text-[12px] text-muted">{label}</span>
-      {children}
-    </span>
   )
 }
 

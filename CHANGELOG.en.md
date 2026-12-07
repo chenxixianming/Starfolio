@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-08
+
+### Changed
+
+- Time played now shows today and all time only.
+- Home's Mora tile always shows three significant digits.
+- The Parametric Transformer was removed from Daily.
+- Home's count tiles replace the artifact counts with Intertwined / Acquaint Fate.
+- Current challenges hide the Abyss blessing and the Theater's elements, guests and openers.
+
 ## [0.6.2] - 2026-12-07
 
 ### Changed
@@ -529,7 +539,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/chenxixianming/Starfolio/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Capybara-sea/moongazer/compare/v0.5.7...v0.6.0

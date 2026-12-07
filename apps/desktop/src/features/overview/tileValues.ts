@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
+import type { Account } from "@/domain/account"
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
 import {
-  formatAmount,
+  formatAmount3,
   formatMonthDay,
   formatNumber,
   formatTime,
@@ -41,18 +42,18 @@ function since(deltas: [number] | [number, number]): Change {
 }
 
 /**
- * The six totals of a snapshot, each with its change since the snapshot
+ * The five totals of a snapshot, each with its change since the snapshot
  * before (`older` is every older one, newest first). A snapshot without
  * materials knows no Mora or Primogems, so currencies compare with the last
  * snapshot that did, and show its values when it has none.
  */
-export function countTiles(snapshot: Snapshot, older: Snapshot[]): Tile[] {
+export function countTiles(snapshot: Snapshot, older: Snapshot[], account?: Account): Tile[] {
   const now = snapshot.summary
   const before = older[0]?.summary
 
   function currency(label: string, key: "mora" | "primogems"): Tile {
-    // Mora runs to millions; Primogems stay exact.
-    const format = key === "mora" ? formatAmount : formatNumber
+    // Mora runs to millions and keeps three significant digits; Primogems stay exact.
+    const format = key === "mora" ? formatAmount3 : formatNumber
     const known = older.find(s => s.summary[key] !== null)
     const last = known?.summary[key] ?? null
     const value = now[key]
@@ -65,7 +66,7 @@ export function countTiles(snapshot: Snapshot, older: Snapshot[]): Tile[] {
     return { label, value: format(value), numbers: [value], change }
   }
 
-  function count(label: string, key: "characters" | "weapons" | "artifacts"): Tile {
+  function count(label: string, key: "characters" | "weapons"): Tile {
     const value = now[key]
     return {
       label,
@@ -75,30 +76,23 @@ export function countTiles(snapshot: Snapshot, older: Snapshot[]): Tile[] {
     }
   }
 
-  function lowArtifacts(): Tile {
-    const label = tiles.lowArtifacts
-    const four = now.artifacts4
-    const three = now.artifacts3
-    if (four === null || three === null) return { label, value: text.number.missing, change: null }
-    if (four === 0 && three === 0) {
-      return { label, value: tiles.notIncluded, hint: tiles.notIncludedHint, change: null }
-    }
-    const value = tiles.pair(formatNumber(four), formatNumber(three))
-    const numbers = [four, three]
-    if (!before) return { label, value, numbers, change: FIRST }
-    const { artifacts4: fourBefore, artifacts3: threeBefore } = before
-    // A snapshot without any is taken as filtered by the export, not as a count to compare with.
-    const known = fourBefore !== null && threeBefore !== null && fourBefore + threeBefore > 0
-    const change = known ? since([four - fourBefore, three - threeBefore]) : null
-    return { label, value, numbers, change }
+  const fates = account
+    ? [account.materials.get("IntertwinedFate") ?? 0, account.materials.get("AcquaintFate") ?? 0]
+    : null
+  const fateTile: Tile = {
+    label: tiles.fates,
+    value: fates
+      ? tiles.pair(formatNumber(fates[0] ?? 0), formatNumber(fates[1] ?? 0))
+      : text.number.missing,
+    numbers: fates ?? undefined,
+    change: null,
   }
 
   return [
     currency(tiles.mora, "mora"),
+    fateTile,
     currency(tiles.primogems, "primogems"),
     { ...count(tiles.characters, "characters"), page: "characters" },
     { ...count(tiles.weapons, "weapons"), page: "weapons" },
-    { ...count(tiles.artifacts, "artifacts"), page: "artifacts" },
-    { ...lowArtifacts(), page: "artifacts" },
   ]
 }
