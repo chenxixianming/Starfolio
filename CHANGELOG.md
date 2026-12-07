@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
+### 新增
+
+- Windows 小窗模式：529×300、置顶在无边框游戏上方；侧栏只显示图标，账号只显示头像，同步状态用颜色圆点表示，右侧页面按原布局缩放。
+
 ## [0.6.3] - 2026-12-08
 
 ### 变更
@@ -415,7 +421,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/chenxixianming/Starfolio/compare/v0.6.0...v0.6.1

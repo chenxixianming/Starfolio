@@ -799,6 +799,8 @@ export const zh = {
   },
   settings: {
     title: "设置",
+    miniWindow: "小窗模式",
+    restoreWindow: "还原窗口",
     sync: "自动同步",
     autoStart: "打开星笺时自动开启",
     autoStartHint:

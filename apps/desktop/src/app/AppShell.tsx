@@ -9,6 +9,7 @@ import {
   House,
   Info,
   Library,
+  PictureInPicture2,
   Settings,
   Sparkles,
   Sword,
@@ -25,11 +26,12 @@ import { motionAllowed } from "@/lib/motion"
 import { receiver } from "@/lib/platform"
 import { navigate, type PageKey, usePage } from "@/lib/route"
 import { useAccountStore } from "@/stores/accountStore"
+import { useMiniStore } from "@/stores/miniStore"
 import { useUpdateStore } from "@/stores/updateStore"
 import { PAGES } from "./route"
 import { SidePanel } from "./SidePanel"
 
-const NAV_ICONS = {
+export const NAV_ICONS = {
   overview: House,
   characters: Users,
   weapons: Sword,
@@ -196,6 +198,16 @@ function SideMenu({ page }: { page: PageKey }) {
           </div>
         )
       })}
+      {!receiver && (
+        <button
+          type="button"
+          onClick={() => void useMiniStore.getState().toggle()}
+          className="mt-1 flex h-9 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-[6px] px-3 text-left text-sm text-muted transition-colors hover:bg-default/60 hover:text-foreground"
+        >
+          <PictureInPicture2 size={17} aria-hidden />
+          {text.settings.miniWindow}
+        </button>
+      )}
     </div>
   )
 }

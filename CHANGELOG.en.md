@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
+### Added
+
+- Windows mini window: 529×300, always on top over a borderless game; the rail shows icons
+  only, the account shows only its avatar, sync state is a colored dot, and the current page is
+  scaled from the full layout.
+
 ## [0.6.3] - 2026-12-08
 
 ### Changed
@@ -539,7 +547,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/chenxixianming/Starfolio/compare/v0.6.0...v0.6.1

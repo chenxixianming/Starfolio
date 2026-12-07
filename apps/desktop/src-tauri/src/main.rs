@@ -131,6 +131,7 @@ fn main() {
                 location.unwrap_or_else(|| data_location::DataLocation::fixed(data.clone())),
             );
             app.manage(snapshots::Storage::open(data));
+            app.manage(win::mini::Mini::default());
             sharing::init(app.handle());
             let window = app
                 .get_webview_window("main")
@@ -164,6 +165,7 @@ fn main() {
             sharing::start_link,
             sharing::stop_link,
             sharing::set_refresh,
+            win::mini::set_mini,
             background::notify,
             background::set_language,
             background::set_close_quits,

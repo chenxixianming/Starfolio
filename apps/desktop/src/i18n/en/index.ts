@@ -835,6 +835,8 @@ export const en: Text = {
   },
   settings: {
     title: "Settings",
+    miniWindow: "Mini window",
+    restoreWindow: "Restore window",
     sync: "Auto sync",
     autoStart: "Turn on when Starfolio opens",
     autoStartHint:

@@ -23,28 +23,30 @@ import { WishEvents } from "@/features/wishes/WishEvents"
 import { WishesPage } from "@/features/wishes/WishesPage"
 import { receiver } from "@/lib/platform"
 import { useAppearanceStore } from "@/stores/appearanceStore"
+import { useMiniStore } from "@/stores/miniStore"
 import { AppShell } from "./AppShell"
+import { MiniShell } from "./MiniShell"
 import { RestartDialog } from "./RestartDialog"
 
 export function App() {
   // Pages stay mounted once visited, so they start over when how numbers are written changes.
   const numbers = useAppearanceStore(s => s.numbers)
+  const mini = useMiniStore(s => s.mini)
+  const pages = {
+    overview: <OverviewPage key={numbers} />,
+    characters: <CharactersPage key={numbers} />,
+    weapons: <WeaponsPage key={numbers} />,
+    artifacts: <ArtifactsPage key={numbers} />,
+    materials: <MaterialsPage key={numbers} />,
+    collection: <CollectionPage key={numbers} />,
+    wishes: <WishesPage key={numbers} />,
+    planner: <PlannerPage key={numbers} />,
+    settings: <SettingsPage />,
+    about: <AboutPage />,
+  }
   return (
     <>
-      <AppShell
-        pages={{
-          overview: <OverviewPage key={numbers} />,
-          characters: <CharactersPage key={numbers} />,
-          weapons: <WeaponsPage key={numbers} />,
-          artifacts: <ArtifactsPage key={numbers} />,
-          materials: <MaterialsPage key={numbers} />,
-          collection: <CollectionPage key={numbers} />,
-          wishes: <WishesPage key={numbers} />,
-          planner: <PlannerPage key={numbers} />,
-          settings: <SettingsPage />,
-          about: <AboutPage />,
-        }}
-      />
+      {mini ? <MiniShell pages={pages} /> : <AppShell pages={pages} />}
       <ToastProvider placement="bottom end" width={360} gap={8} maxVisibleToasts={3} isExpanded />
       <RestartDialog />
       <ConfirmImport />
