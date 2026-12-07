@@ -34,6 +34,8 @@ use crate::snapshots::Storage;
 pub const SCHEMA: u32 = 1;
 const PACK: &str = "game-data.json.gz";
 const HASH: &str = "game-data.hash";
+/// A gzip bomb must not exhaust the receiver's memory.
+const MAX_UNPACKED: u64 = 16 << 20;
 #[cfg(any(windows, test))]
 const EXPECTED_FILES: usize = 12;
 
@@ -69,9 +71,13 @@ fn compressed(pack: &Pack) -> Result<Vec<u8>> {
 }
 
 fn decoded(bytes: &[u8]) -> Result<Pack> {
-    let mut decoder = GzDecoder::new(bytes);
+    let mut decoder = GzDecoder::new(bytes).take(MAX_UNPACKED + 1);
     let mut json = Vec::new();
     decoder.read_to_end(&mut json).context("gunzip")?;
+    ensure!(
+        json.len() as u64 <= MAX_UNPACKED,
+        "game data pack too large"
+    );
     let pack: Pack = serde_json::from_slice(&json).context("game data json")?;
     ensure!(
         pack.schema == SCHEMA,
