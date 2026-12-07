@@ -309,7 +309,8 @@ mod tests {
     #[test]
     fn the_release_config_lists_the_github_endpoint() {
         // Otherwise the release would keep its configured address and ignore
-        // the chosen route without a word. The dev branch lists none: no updates.
+        // the chosen route without a word. An unconfigured build lists none:
+        // updates off.
         let config: serde_json::Value =
             serde_json::from_str(include_str!("../tauri.conf.json")).expect("tauri.conf.json");
         let listed = &config["plugins"]["updater"]["endpoints"];

@@ -227,6 +227,32 @@ cargo xtask check                # CI 跑的全部检查
 pnpm --filter @starfolio/desktop tauri dev
 ```
 
+## 发布与自动更新（维护者）
+
+Windows 安装版和便携版通过 GitHub Release 自动更新。发布前需要一次性配置签名密钥：
+
+1. 生成密钥（只做一次；私钥和密码不要提交到仓库）：
+
+   ```sh
+   pnpm --filter @starfolio/desktop exec tauri signer generate -w ~/.config/starfolio/updater.key
+   ```
+
+2. 将 `updater.key.pub` 的内容填入 `apps/desktop/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`。端点保持为仓库的 `latest.json`。
+3. 在仓库的 **Settings → Secrets and variables → Actions** 添加：
+   - `TAURI_SIGNING_PRIVATE_KEY`：私钥文件的内容
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：私钥密码
+4. 发布当前版本：
+
+   ```sh
+   git tag -a v0.6.0 -m v0.6.0
+   git push origin v0.6.0
+   ```
+
+   工作流会构建安装包、签名，并创建一个 **draft** Release。检查并正式发布该 Release 后，`releases/latest/download/latest.json` 才能被自动更新读取。
+5. 以后发版使用 `cargo xtask release X.Y.Z`，推送对应标签并发布 draft。
+
+自动更新目前只覆盖 Windows 安装版和便携版；Debian 客户端仍按手动安装 `.deb` 更新。私钥或密码丢失后，已发布的客户端无法验证新版本，只能让用户手动重装。
+
 ## 致谢
 
 - [Moongazer](https://github.com/Capybara-sea/moongazer)：本项目 fork 自该项目，原有核心功能与代码遵循其 MIT 许可证。
