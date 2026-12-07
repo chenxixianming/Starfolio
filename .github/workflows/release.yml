@@ -11,6 +11,9 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+    # Fallback for a tag push GitHub did not deliver: a branch with the same
+    # version name runs the same checks and creates the tag's draft release.
+    branches: ["v*.*.*"]
 
 permissions:
   contents: read
