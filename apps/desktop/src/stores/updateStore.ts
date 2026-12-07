@@ -53,7 +53,7 @@ type UpdateState = {
   load: () => Promise<void>
   check: (manual?: boolean) => Promise<void>
   download: () => Promise<void>
-  install: () => Promise<void>
+  install: (always?: boolean) => Promise<void>
   setAutoCheck: (on: boolean) => void
   setRoute: (route: UpdateRoute) => void
   testSources: () => Promise<void>
@@ -146,8 +146,12 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
         return
       }
       set({ update })
-      if (get().info?.updatesInPlace) await get().download()
-      else set({ status: "available" })
+      if (get().info?.updatesInPlace) {
+        await get().download()
+        // The download prompt is the only notification kept: ask as soon as
+        // the package is ready, even when auto sync is not connected.
+        if (get().status === "ready") await get().install(true)
+      } else set({ status: "available" })
     } catch (e) {
       const moved = get().route !== route
       if (manual && !moved)
@@ -176,7 +180,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
    * The app closes, puts the update in place and opens again, after a warning
    * while auto sync is connected; or the download page opens.
    */
-  async install() {
+  async install(always = false) {
     const put = async () => {
       if (get().info?.updatesInPlace) {
         if (!(await refreshReady(true))) return
@@ -192,7 +196,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     const { updateTitle, updateBody } = text.restart
     await useRestartStore
       .getState()
-      .ask({ title: updateTitle, body: [updateBody], run: put }, false)
+      .ask({ title: updateTitle, body: [updateBody], run: put }, always)
   },
 
   setRoute(route) {

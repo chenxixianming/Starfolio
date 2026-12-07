@@ -30,7 +30,6 @@ import {
   GrantRow,
   IconPrefetchRow,
   LanguageRow,
-  NotifyRow,
   WishAutoReadRow,
   WishFilesRow,
 } from "./rows"
@@ -53,7 +52,6 @@ export function SettingsPage() {
       <Devices />
       {!receiver && <SyncSection />}
       <WishSection />
-      {!receiver && <NotificationsPanel />}
       {receiver ? (
         <Section title={text.settings.data}>
           <IconPrefetchRow />
@@ -118,14 +116,6 @@ function SyncSection() {
       <p className="border-(--separator) border-t pt-3 pb-2.5 text-[12px] text-muted">
         {text.settings.syncNote}
       </p>
-    </Section>
-  )
-}
-
-function NotificationsPanel() {
-  return (
-    <Section title={text.settings.notifications}>
-      <NotifyRow />
     </Section>
   )
 }

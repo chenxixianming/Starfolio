@@ -12,7 +12,6 @@ import { formatNumber } from "@/lib/format"
 import { useAppearanceStore } from "@/stores/appearanceStore"
 import { useCaptureStore } from "@/stores/captureStore"
 import { useIconStore } from "@/stores/iconStore"
-import { useMessageStore } from "@/stores/messageStore"
 import { useWishStore } from "@/stores/wishStore"
 import { ROW_BUTTON, Row, Segments } from "./parts"
 
@@ -48,19 +47,6 @@ export function CloseWindowRow() {
       options={CLOSE_ACTIONS}
       onPick={picked => useAppearanceStore.getState().setCloseQuits(picked === "quit")}
     />
-  )
-}
-
-export function NotifyRow() {
-  const notify = useMessageStore(s => s.notify)
-  return (
-    <Row title={text.settings.notify} hint={text.settings.notifyHint}>
-      <Switch
-        checked={notify}
-        label={text.settings.notify}
-        onChange={on => useMessageStore.getState().setNotify(on)}
-      />
-    </Row>
   )
 }
 

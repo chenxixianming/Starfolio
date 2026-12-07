@@ -14,7 +14,6 @@ import {
   GrantRow,
   IconPrefetchRow,
   LanguageRow,
-  NotifyRow,
   WishAutoReadRow,
 } from "@/features/settings/rows"
 import { UpdateRouteRow } from "@/features/settings/updateRows"
@@ -146,7 +145,6 @@ function General() {
   return (
     <>
       <CloseWindowRow />
-      <NotifyRow />
       <IconPrefetchRow />
       <UpdateRouteRow />
     </>

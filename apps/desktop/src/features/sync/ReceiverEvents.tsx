@@ -3,9 +3,7 @@
 
 import { listen } from "@tauri-apps/api/event"
 import { useEffect } from "react"
-import { devices as t } from "@/i18n/devices"
 import { useAccountStore } from "@/stores/accountStore"
-import { useMessageStore } from "@/stores/messageStore"
 import { usePlannerStore } from "@/stores/plannerStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { useTasksStore } from "@/stores/tasksStore"
@@ -14,16 +12,6 @@ import { useWishStore } from "@/stores/wishStore"
 export function ReceiverEvents() {
   useEffect(() => {
     const listeners = [
-      listen<string>("game-data-changed", hash => {
-        useMessageStore.getState().add({
-          id: `game-data-${hash}`,
-          kind: "update",
-          title: t.dataUpdated,
-          body: t.dataUpdatedBody,
-          at: Date.now(),
-          page: "settings",
-        })
-      }),
       listen<number>("remote-account", async ({ payload: uid }) => {
         await useSnapshotStore.getState().load()
         useAccountStore.getState().selectLogin(uid)

@@ -3,6 +3,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { checkUpdate, downloadUpdate, installUpdate } from "@/lib/backend"
+import { useRestartStore } from "./restartStore"
 import { useUpdateStore } from "./updateStore"
 
 vi.mock("@/lib/backend", async original => ({
@@ -25,6 +26,7 @@ const v8 = { version: "0.4.8", notes: null }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  useRestartStore.setState({ pending: null })
   useUpdateStore.setState({ info, route: "github", status: "ready", update: v7, failed: null })
 })
 
@@ -56,6 +58,15 @@ describe("a downloaded update", () => {
     expect(downloadUpdate).toHaveBeenCalledOnce()
     expect(installUpdate).toHaveBeenCalledOnce()
     expect(useUpdateStore.getState().update).toEqual(v8)
+  })
+
+  it("asks to restart as soon as a download finishes", async () => {
+    useUpdateStore.setState({ status: "idle", update: null })
+    vi.mocked(checkUpdate).mockResolvedValueOnce(v8)
+    await useUpdateStore.getState().check(false)
+    expect(useUpdateStore.getState()).toMatchObject({ status: "ready", update: v8 })
+    expect(useRestartStore.getState().pending?.title).toBeTruthy()
+    expect(installUpdate).not.toHaveBeenCalled()
   })
 
   it("is not installed when the newer one fails to download", async () => {

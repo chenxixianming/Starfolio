@@ -4,17 +4,14 @@
 import { ToastProvider } from "@heroui/react"
 import { LogoWarmUp } from "@/components/brand/AnimatedLogo"
 import { AboutPage } from "@/features/about/AboutPage"
-import { UpdateToasts } from "@/features/about/UpdateToasts"
 import { WhatsNewDialog } from "@/features/about/WhatsNewDialog"
 import { ArtifactsPage } from "@/features/artifacts/ArtifactsPage"
 import { CharactersPage } from "@/features/characters/CharactersPage"
 import { CollectionPage } from "@/features/collection/CollectionPage"
 import { HomePage } from "@/features/home/HomePage"
 import { MaterialsPage } from "@/features/materials/MaterialsPage"
-import { BackgroundEvents } from "@/features/messages/BackgroundEvents"
 import { OverviewPage } from "@/features/overview/OverviewPage"
 import { PlannerPage } from "@/features/planner/PlannerPage"
-import { ReminderTimer } from "@/features/reminders/ReminderTimer"
 import { IconPrefetch } from "@/features/settings/IconPrefetch"
 import { SettingsPage } from "@/features/settings/SettingsPage"
 import { AutoStartDialog } from "@/features/sync/AutoStartDialog"
@@ -50,13 +47,10 @@ export function App() {
         }}
       />
       <ToastProvider placement="bottom end" width={360} gap={8} maxVisibleToasts={3} isExpanded />
-      <UpdateToasts />
       <RestartDialog />
       {!receiver && <AutoStartDialog />}
       {!receiver && <WhatsNewDialog />}
       {!receiver && <WelcomeGuide />}
-      {!receiver && <ReminderTimer />}
-      {!receiver && <BackgroundEvents />}
       <SyncEvents />
       {receiver ? <ReceiverEvents /> : <WishEvents />}
       <IconPrefetch />

@@ -17,7 +17,6 @@ import {
 } from "lucide-react"
 import { Activity, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { RollReset } from "@/components/RollingNumber"
-import { MessageCenter } from "@/features/messages/MessageCenter"
 import { DeviceBadge } from "@/features/settings/Devices"
 import { SyncShade } from "@/features/sync/SyncCard"
 import { text } from "@/i18n"
@@ -246,7 +245,6 @@ function TitleBar() {
         )}
       </div>
       {/* The window controls are added after it, at the end of the bar. */}
-      <MessageCenter />
     </header>
   )
 }
