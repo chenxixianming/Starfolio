@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-08
+
+### Changed
+
+- The mini planner hides the left summary column; one goal fills the row, two or more use two
+  columns, an odd last card stays half width, and type is close to the normal window size.
+
 ## [0.7.1] - 2026-12-08
 
 ### Fixed
@@ -560,7 +567,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3

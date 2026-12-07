@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-08
+
+### 变更
+
+- 小窗规划页隐藏左侧汇总栏；一个目标铺满一行，两个及以上每排两个，最后一张保持半宽，并使用接近普通窗口的字号。
+
 ## [0.7.1] - 2026-12-08
 
 ### 修复
@@ -432,7 +438,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3
