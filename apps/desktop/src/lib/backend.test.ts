@@ -117,7 +117,7 @@ describe("backend responses", () => {
 
   it("reads a clicked notification's page and the account it carries", () => {
     expect(parseOpenPage("overview@3")).toEqual({ page: "overview", account: 3 })
-    expect(parseOpenPage("home")).toEqual({ page: "home" })
+    expect(parseOpenPage("overview")).toEqual({ page: "overview" })
     expect(parseOpenPage("overview@x")).toEqual({ page: "overview" })
     expect(parseOpenPage(5)).toBeNull()
   })

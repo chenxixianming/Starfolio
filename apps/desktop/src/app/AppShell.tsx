@@ -8,7 +8,6 @@ import {
   Gem,
   House,
   Info,
-  LayoutDashboard,
   Library,
   Settings,
   Sparkles,
@@ -31,8 +30,7 @@ import { PAGES } from "./route"
 import { SidePanel } from "./SidePanel"
 
 const NAV_ICONS = {
-  home: House,
-  overview: LayoutDashboard,
+  overview: House,
   characters: Users,
   weapons: Sword,
   artifacts: Gem,

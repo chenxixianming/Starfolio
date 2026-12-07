@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-07
+
+### 变更
+
+- 原“总览”成为首页：刷新倒计时、游戏时长和活动日历重新排布；移除快照选择、收集、摩拉与原石图表。
+- Leyline 文件导入移到设置。
+- 移除消息中心、提醒和系统通知，仅保留自动更新下载完成后的重启提示。
+
 ## [0.6.1] - 2026-12-07
 
 ### 新增
@@ -397,7 +405,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/chenxixianming/Starfolio/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Capybara-sea/moongazer/compare/v0.5.7...v0.6.0
 [0.5.7]: https://github.com/Capybara-sea/moongazer/compare/v0.5.6...v0.5.7

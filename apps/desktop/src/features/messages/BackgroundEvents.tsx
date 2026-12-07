@@ -21,11 +21,13 @@ export function BackgroundEvents() {
       onHiddenToTray(() => {
         if (readStored(TOLD_KEY)) return
         writeStored(TOLD_KEY, "yes")
-        showNotification(text.messages.stillRunning, text.messages.stillRunningBody, "home").catch(
-          () => {
-            // Best effort: the tray icon is there either way.
-          },
-        )
+        showNotification(
+          text.messages.stillRunning,
+          text.messages.stillRunningBody,
+          "overview",
+        ).catch(() => {
+          // Best effort: the tray icon is there either way.
+        })
       }),
     ]
     return () => {

@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Cake, Compass, Heart, Layers, type LucideIcon, Mountain, Trophy } from "lucide-react"
+import { Heart, Layers, type LucideIcon, Trophy } from "lucide-react"
 import { useState } from "react"
 import { Panel } from "@/components/Panel"
 import { ProfileAvatar } from "@/components/ProfileAvatar"
 import { UidLine } from "@/components/UidLine"
 import type { Account, Player } from "@/domain/account"
 import { nameCardPicture } from "@/domain/overviewData"
+import { UsageStats } from "@/features/home/UsageCard"
 import { text } from "@/i18n"
+import type { Snapshot } from "@/lib/backend"
 import { cn } from "@/lib/cn"
 import { gameIconUrl } from "@/lib/platform"
+import { useNow } from "@/lib/useNow"
 import { useAppearanceStore } from "@/stores/appearanceStore"
 import { accountStats } from "./accountRows"
 
@@ -24,44 +27,42 @@ type Row = { icon: LucideIcon; label: string; value: string }
 
 /**
  * Who the account is and its standing: avatar, name, signature and UID on
- * the left, six figures in two boxes on the right.
+ * the left, the time played and three figures in two boxes on the right.
  */
-export function AccountCard({ account }: { account: Account }) {
+export function AccountCard({
+  account,
+  snapshots,
+}: {
+  account: Account
+  snapshots: readonly Snapshot[]
+}) {
   const stats = accountStats(account)
-  const columns: Row[][] = [
-    [
-      { icon: Compass, label: text.account.ar, value: stats.ar },
-      { icon: Mountain, label: text.account.wl, value: stats.wl },
-      { icon: Trophy, label: text.account.achievements, value: stats.achievements },
-    ],
-    [
-      { icon: Heart, label: text.account.maxFriendship, value: stats.maxFriendship },
-      { icon: Layers, label: text.account.abyss, value: stats.abyss },
-      { icon: Cake, label: text.account.birthday, value: stats.birthday },
-    ],
+  const now = useNow()
+  const rows: Row[] = [
+    { icon: Heart, label: text.account.maxFriendship, value: stats.maxFriendship },
+    { icon: Layers, label: text.account.abyss, value: stats.abyss },
+    { icon: Trophy, label: text.account.achievements, value: stats.achievements },
   ]
   return (
     <Panel aria-label={text.account.label} className={CARD}>
       <Identity player={account.player} />
       <div className="grid min-w-0 flex-[2_1_520px] grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
-        {columns.map(rows => (
-          <dl
-            key={rows[0]?.label}
-            className="glass-inset flex flex-col justify-center gap-0.5 rounded-[12px] bg-surface-secondary px-3.5 py-2"
-          >
-            {rows.map(({ icon: Icon, label, value }) => (
-              <div key={label} className="flex h-[34px] items-center gap-2.5 text-[13px]">
-                <dt className="flex min-w-0 flex-1 items-center gap-2.5 text-muted">
-                  <Icon aria-hidden className="size-4 flex-none" />
-                  <span className="truncate">{label}</span>
-                </dt>
-                <dd key={value} data-rise className="font-semibold tabular">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ))}
+        <div className="glass-inset @container flex min-w-0 flex-col justify-center gap-0.5 rounded-[12px] bg-surface-secondary px-3.5 py-2">
+          <UsageStats snapshots={snapshots} now={now} />
+        </div>
+        <dl className="glass-inset flex flex-col justify-center gap-0.5 rounded-[12px] bg-surface-secondary px-3.5 py-2">
+          {rows.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex h-[34px] items-center gap-2.5 text-[13px]">
+              <dt className="flex min-w-0 flex-1 items-center gap-2.5 text-muted">
+                <Icon aria-hidden className="size-4 flex-none" />
+                <span className="truncate">{label}</span>
+              </dt>
+              <dd key={value} data-rise className="font-semibold tabular">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </Panel>
   )

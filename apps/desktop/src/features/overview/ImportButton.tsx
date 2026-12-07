@@ -6,12 +6,11 @@ import { Upload } from "lucide-react"
 import { useRef } from "react"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
-import { navigate } from "@/lib/route"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 
 /**
- * Imports the chosen Leyline files on the overview, where their results and
- * confirmations show.
+ * Imports the chosen Leyline files where the button is shown; the settings
+ * page now holds it and shows the results.
  */
 export function ImportButton({
   label = text.overview.importFile,
@@ -40,7 +39,6 @@ export function ImportButton({
           e.currentTarget.value = ""
           if (files.length === 0) return
           onChosen?.()
-          navigate("overview")
           void useSnapshotStore.getState().importFiles(files)
         }}
       />

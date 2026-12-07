@@ -66,7 +66,7 @@ const stats: Record<string, string> = {
 }
 
 /** How to import, inside the pages' line before the first snapshot. */
-const importHint = 'click "Import file" on Overview and select one or more Leyline files'
+const importHint = 'click "Import file" in Settings and select one or more Leyline files'
 
 /** The third-party licenses page's groups, by their id in generated/notices.json. */
 const licenseGroups: Record<string, string> = {
@@ -141,17 +141,18 @@ export const en: Text = {
     },
   },
   overview: {
-    title: "Account overview",
+    title: "Home",
     source: (label: string, count: number) =>
       `Source: ${label} · ${count} ${plural(count, "snapshot", "snapshots")} saved`,
     imported: "Imported",
     importFile: "Import file",
+    importHint: "Choose one or more Leyline files exported by Teyvat.me Capture",
     importing: (done: number, total: number) => `Importing ${done}/${total}…`,
     emptyTitle: "No snapshots",
     emptyBody: (syncOn: boolean) =>
       syncOn
         ? `Auto sync is on. The first snapshot is saved once you enter Teyvat. You can also ${importHint}.`
-        : `Click "Start sync" on Home to read account data and save a snapshot whenever you log in to the game. You can also ${importHint}.`,
+        : `Turn on auto sync in Settings to read account data and save a snapshot whenever you log in to the game. You can also ${importHint}.`,
     loadFailed: "Failed to read snapshots",
     recent: "Recent snapshots",
     latestOnly: "To-do and Resin plan are shown only for the latest snapshot.",

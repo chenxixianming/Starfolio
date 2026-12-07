@@ -5,6 +5,8 @@ import { Button } from "@heroui/react"
 import { FolderInput, FolderOpen, RotateCcw } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Switch } from "@/components/Switch"
+import { ImportButton } from "@/features/overview/ImportButton"
+import { ImportResults } from "@/features/overview/ImportResults"
 import { lang, text } from "@/i18n"
 import {
   type DataDir,
@@ -54,6 +56,10 @@ export function SettingsPage() {
       <WishSection />
       {receiver ? (
         <Section title={text.settings.data}>
+          <Row title={text.overview.imported} hint={text.overview.importHint}>
+            <ImportButton label={text.overview.importFile} />
+          </Row>
+          <ImportResults />
           <IconPrefetchRow />
         </Section>
       ) : (
@@ -190,6 +196,10 @@ function DataPanel() {
           </Button>
         </div>
       </div>
+      <Row title={text.overview.imported} hint={text.overview.importHint}>
+        <ImportButton label={text.overview.importFile} />
+      </Row>
+      <ImportResults />
       <Row title={text.settings.snapshots} hint={text.settings.snapshotsHint} />
       <HutaoImportRow />
       <IconPrefetchRow />

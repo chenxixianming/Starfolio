@@ -35,13 +35,13 @@ Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/features-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/features-light.webp">
-  <img src="assets/screenshots/zh/features-light.webp" alt="功能一览：自动同步、总览、变化记录、角色与背包、养成规划、祈愿记录、收集、提醒、多账号">
+  <img src="assets/screenshots/zh/features-light.webp" alt="功能一览：自动同步、首页、变化记录、角色与背包、养成规划、祈愿记录、收集、多账号">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/feature-sync-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/feature-sync-light.webp">
-  <img src="assets/screenshots/zh/feature-sync-light.webp" alt="自动同步与总览：实时同步、刚同步的变化、待办事项">
+  <img src="assets/screenshots/zh/feature-sync-light.webp" alt="自动同步与首页：实时同步、刚同步的变化、待办事项">
 </picture>
 
 <picture>
@@ -65,12 +65,11 @@ Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开
 <details>
 <summary>功能详细说明</summary>
 
-- **总览**：每日任务（原粹树脂、每日委托、洞天宝钱等）、深境螺旋等挑战的进度、摩拉与原石的变化趋势，以及每次登录后的变化。
+- **首页**：每日任务（原粹树脂、每日委托、洞天宝钱等）、深境螺旋等挑战的进度、每次登录后的变化、游戏时长和活动日历。
 - **角色、武器、圣遗物、背包**：自动同步，支持筛选。
 - **收集**：成就、游逸旅闻、摆设套装、旋曜玉帛与料理。
 - **祈愿**：按卡池查看祈愿记录、保底和往期卡池，导入导出 UIGF 文件，估算现有资源能抽到什么。
 - **规划**：为角色和武器设定培养目标，计算所缺材料及需先合成的材料。
-- **提醒**：在总览的卡片上按账号设置原粹树脂达到多少、委托刷新前多久、深境螺旋结束前多久等何时提醒；星笺在后台运行时也会发送 Windows 通知。
 - **多账号**：登录游戏时自动切换。
 - 计划中：圣遗物优化。
 
@@ -110,15 +109,15 @@ Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开
 
 星笺按 Windows 的显示语言显示简体中文或英文，可在“设置 › 界面 › 语言”中切换。
 
-1. 打开星笺，在首页点击“开始同步”。
+1. 打开星笺，在“设置”中开启自动同步，或点击左下角的“自动同步未开启”。
 2. Windows 将询问“你要允许来自未知发布者的此应用对你的设备进行更改吗？”，请点击“是”。读取网络数据需要管理员权限，仅由星笺单独启动的“同步助手”使用。该窗口显示为黄色，同样是因为没有数字签名。确认一次后，之后开启同步不再询问；更新星笺后会再询问一次。
 3. 启动原神并进入提瓦特，星笺将自动读取账号数据，并实时记录游戏中的变化。\
    如开启同步时已在游戏中，请返回标题界面重新进入。
 4. 之后每次游戏前，请打开星笺并开启同步：点击左下角的“自动同步未开启”，再点击“开启自动同步”。首次开启同步后，星笺会询问是否在打开星笺时自动开启；选择“自动开启”后无需每次手动开启，之后也可在设置中更改。
 
-关闭窗口默认不会退出星笺，程序将保留在任务栏右下角的托盘中（如未显示，请点击该处的 ^ 箭头），提醒和同步均需星笺保持运行。如需退出，请右键单击托盘图标，选择“退出星笺”；如希望关闭窗口即退出，可在“设置 › 界面 › 关闭窗口时”中选择“退出星笺”。星笺不会开机自动启动。
+关闭窗口默认不会退出星笺，程序将保留在任务栏右下角的托盘中（如未显示，请点击该处的 ^ 箭头），同步需要星笺保持运行。如需退出，请右键单击托盘图标，选择“退出星笺”；如希望关闭窗口即退出，可在“设置 › 界面 › 关闭窗口时”中选择“退出星笺”。星笺不会开机自动启动。
 
-如不使用自动同步，也可在“总览”中点击“导入文件”，选择 [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) 导出的 Leyline 文件（.json）。未使用过 Teyvat.me Capture 的用户可忽略此项。
+如不使用自动同步，也可在“设置 › 数据”中点击“导入文件”，选择 [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) 导出的 Leyline 文件（.json）。未使用过 Teyvat.me Capture 的用户可忽略此项。
 
 ## 更新
 

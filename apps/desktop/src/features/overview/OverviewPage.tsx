@@ -6,6 +6,8 @@ import { useState } from "react"
 import { Notice } from "@/components/Notice"
 import type { Account } from "@/domain/account"
 import { isNewest } from "@/domain/accounts"
+import { CalendarCard } from "@/features/home/CalendarCard"
+import { Countdowns } from "@/features/home/Countdowns"
 import { TodoCard } from "@/features/tasks/TodoCard"
 import { useTaskBoard } from "@/features/tasks/useTaskBoard"
 import { text } from "@/i18n"
@@ -17,21 +19,15 @@ import { AccountCard } from "./AccountCard"
 import { AnecdoteCard } from "./AnecdoteCard"
 import { ChallengeCard } from "./ChallengeCard"
 import { ChallengeHistory } from "./ChallengeHistory"
-import { CollectionGrid } from "./CollectionGrid"
-import { ConfirmImport } from "./ConfirmImport"
 import { CountTiles } from "./CountTiles"
 import { DailyCard } from "./DailyCard"
 import { useEmptyBody } from "./emptyBody"
-import { ImportButton } from "./ImportButton"
-import { ImportResults } from "./ImportResults"
 import { MonthTable } from "./MonthTable"
 import { RecentSnapshots, sourceLabel } from "./RecentSnapshots"
 import { RegionGrid } from "./RegionGrid"
 import { ReminderBell } from "./ReminderBell"
 import { ResinPlanCard } from "./ResinPlanCard"
 import { ReviewNotices } from "./ReviewNotices"
-import { SnapshotPicker } from "./SnapshotPicker"
-import { TrendChart } from "./TrendChart"
 
 /**
  * The account overview, as in the design: account, totals, today's tasks and
@@ -67,7 +63,6 @@ export function OverviewPage() {
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4.5 p-6">
       <Header snapshot={snapshot} list={list} />
-      <ImportResults />
       {snapshots && <ReviewNotices snapshots={snapshots} />}
       {loadError && !snapshots && (
         <Notice tone="err" title={text.overview.loadFailed} detail={loadError} />
@@ -80,7 +75,9 @@ export function OverviewPage() {
             the setting for the next; an auto sync login's snapshots and head
             rows share one.
           */}
-          {account && <AccountCard key={snapshot.session ?? snapshot.id} account={account} />}
+          {account && (
+            <AccountCard key={snapshot.session ?? snapshot.id} account={account} snapshots={list} />
+          )}
           {(!snapshot.hasRaw || entry?.status === "summaryOnly") && (
             <Notice title={text.snapshot.summaryOnly} />
           )}
@@ -93,13 +90,13 @@ export function OverviewPage() {
           <History snapshots={list} />
         </>
       )}
-      <ConfirmImport />
     </div>
   )
 }
 
 /** The title, the source and how many snapshots the account has, not counting head rows. */
 function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) {
+  const now = useNow()
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-col">
@@ -110,10 +107,11 @@ function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) 
           </span>
         )}
       </div>
+      <div className="flex min-w-0 flex-1 justify-center px-4">
+        <Countdowns now={now} />
+      </div>
       <div className="flex flex-wrap gap-2">
         <ChallengeHistory uid={snapshot?.uid ?? null} />
-        <SnapshotPicker />
-        <ImportButton />
       </div>
     </div>
   )
@@ -177,26 +175,23 @@ function LatestOnly() {
   )
 }
 
-/** Exploration, anecdotes and collections. */
+/** Exploration, anecdotes and the event calendar. */
 function WorldBlocks({ account }: { account: Account }) {
+  const now = useNow()
   return (
     <>
       <RegionGrid account={account} />
       <AnecdoteCard account={account} />
-      <CollectionGrid account={account} />
+      <CalendarCard account={account} now={now} />
     </>
   )
 }
 
-/**
- * Mora and Primogems over time and by month on the left, the snapshot list on
- * the right; all of one account.
- */
+/** The monthly analysis on the left, the snapshot list on the right; all of one account. */
 function History({ snapshots }: { snapshots: Snapshot[] }) {
   return (
     <div className="flex flex-wrap items-start gap-4">
       <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-4">
-        <TrendChart snapshots={snapshots} />
         <MonthTable snapshots={snapshots} />
       </div>
       <div className="min-w-0 flex-[1_1_300px]">

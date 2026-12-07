@@ -3,9 +3,8 @@
 
 import { useSyncExternalStore } from "react"
 
-/** The page lives in the URL hash: #/home, #/overview, #/characters/<key>, #/collection/<part>, #/wishes/<view>, #/planner. */
+/** The page lives in the URL hash: #/overview, #/characters/<key>, #/collection/<part>, #/wishes/<view>, #/planner. */
 export const PAGE_KEYS = [
-  "home",
   "overview",
   "characters",
   "weapons",
@@ -28,7 +27,7 @@ export function isPageKey(value: string): value is PageKey {
 
 export function parseRoute(hash: string): Route {
   const [page = "", param] = hash.replace(/^#\/?/, "").split("/")
-  if (!isPageKey(page)) return { page: "home" }
+  if (!isPageKey(page)) return { page: "overview" }
   if (!param) return { page }
   try {
     return { page, param: decodeURIComponent(param) }

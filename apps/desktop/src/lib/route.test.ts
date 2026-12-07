@@ -15,9 +15,9 @@ describe("parseRoute", () => {
     expect(parseRoute("#/characters/Caf%C3%A9")).toEqual({ page: "characters", param: "Café" })
   })
 
-  it("falls back to home, and to the page itself on a bad escape", () => {
-    expect(parseRoute("")).toEqual({ page: "home" })
-    expect(parseRoute("#/nowhere")).toEqual({ page: "home" })
+  it("falls back to the home page, and to the page itself on a bad escape", () => {
+    expect(parseRoute("")).toEqual({ page: "overview" })
+    expect(parseRoute("#/nowhere")).toEqual({ page: "overview" })
     expect(parseRoute("#/characters/%E6")).toEqual({ page: "characters" })
   })
 })

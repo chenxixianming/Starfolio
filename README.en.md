@@ -65,12 +65,11 @@ Windows 10/11 (64-bit) · Free · English and Simplified Chinese interface · Ea
 <details>
 <summary>All features in detail</summary>
 
-- **Overview** (总览): daily tasks (Original Resin, Daily Commissions, Realm Currency and more), Spiral Abyss and other challenge progress, Mora and Primogem trends, and the changes from each login.
+- **Home** (首页): daily tasks (Original Resin, Daily Commissions, Realm Currency and more), Spiral Abyss and other challenge progress, the changes from each login, time played and the event calendar.
 - **Characters, weapons, artifacts and inventory**: synced automatically, with filters.
 - **Collection** (收集): achievements, Travelers' Tales, furnishing sets, spincrystals and cooking.
 - **Wishes** (祈愿): wish history by banner with pity and past banners, UIGF import and export, and what the wishes you have are likely to bring.
 - **Planner** (规划): set goals for characters and weapons, and see the missing materials and what to craft first.
-- **Reminders**: set per account on the overview's cards when each comes, such as Original Resin reaching an amount, Daily Commissions a while before reset or the Spiral Abyss before it ends; also sent as Windows notifications while Starfolio runs in the background.
 - **Multiple accounts**, switched automatically when you log in to the game.
 - Planned: artifact optimizer.
 
@@ -111,15 +110,15 @@ Windows 10/11 (64-bit) · Free · English and Simplified Chinese interface · Ea
 
 Starfolio starts in English, or in Chinese when Windows is set to Chinese; change it under Settings › Interface › Language. The labels in brackets are the Chinese ones.
 
-1. Open Starfolio and click **Start sync** (开始同步) on the home page (首页).
+1. Open Starfolio and turn on auto sync in Settings (设置), or click **Auto sync is off** (自动同步未开启) at the bottom left.
 2. Windows asks "Do you want to allow this app from an unknown publisher to make changes to your device?"; click **Yes**. Reading network data requires administrator rights, which only the separate sync helper (同步助手) started by Starfolio uses. The prompt is yellow, again because there is no digital signature. After one yes, sync no longer asks when it starts; after Starfolio updates, it asks once more.
 3. Start Genshin Impact and enter Teyvat. Starfolio reads the account data automatically and records changes during play as they happen.\
    If you were already in the game when sync started, return to the title screen and enter again.
 4. Before each later session, open Starfolio and start sync: click **Auto sync is off** (自动同步未开启) at the bottom left, then **Start auto sync** (开启自动同步). After sync is first started, Starfolio asks whether to start it whenever Starfolio opens; choose **Turn on** (自动开启) to skip this step. This can be changed later in Settings (设置).
 
-By default, closing the window does not quit Starfolio: it stays in the tray at the bottom right of the taskbar (click the ^ arrow there if the icon is not shown), as reminders and sync need it running. To quit, right-click the tray icon and choose **Quit Starfolio** (退出星笺). To have closing the window quit instead, choose Quit Starfolio under Settings › Interface › When the window is closed. Starfolio does not start with Windows.
+By default, closing the window does not quit Starfolio: it stays in the tray at the bottom right of the taskbar (click the ^ arrow there if the icon is not shown), as sync needs it running. To quit, right-click the tray icon and choose **Quit Starfolio** (退出星笺). To have closing the window quit instead, choose Quit Starfolio under Settings › Interface › When the window is closed. Starfolio does not start with Windows.
 
-As an alternative to auto sync, you can import a Leyline file (.json) exported by [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): click **Import file** (导入文件) on the Overview (总览) page. If you have not used Teyvat.me Capture, skip this.
+As an alternative to auto sync, you can import a Leyline file (.json) exported by [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): click **Import file** (导入文件) under Settings › Data (设置 › 数据). If you have not used Teyvat.me Capture, skip this.
 
 ## Updating
 

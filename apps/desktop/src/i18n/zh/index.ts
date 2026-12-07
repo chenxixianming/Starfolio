@@ -48,7 +48,7 @@ const stats: Record<string, string> = {
 }
 
 /** How to import, in the pages' line before the first snapshot. */
-const importHint = "在“总览”点击“导入文件”，选择 Leyline 文件（可多选）"
+const importHint = "在“设置”点击“导入文件”，选择 Leyline 文件（可多选）"
 
 /** The third-party licenses page's groups, by their id in generated/notices.json. */
 const licenseGroups: Record<string, string> = {
@@ -122,16 +122,17 @@ export const zh = {
     },
   },
   overview: {
-    title: "账号总览",
+    title: "首页",
     source: (label: string, count: number) => `来源：${label} · 已存 ${count} 份快照`,
     imported: "文件导入",
     importFile: "导入文件",
+    importHint: "选择 Teyvat.me Capture 导出的 Leyline 文件，可多选",
     importing: (done: number, total: number) => `正在导入 ${done}/${total}…`,
     emptyTitle: "暂无快照",
     emptyBody: (syncOn: boolean) =>
       syncOn
         ? `自动同步已开启，进入提瓦特后将自动保存第一份快照。也可${importHint}。`
-        : `在首页点击“开始同步”，登录游戏时将自动读取账号数据并保存快照；也可${importHint}。`,
+        : `在“设置”开启自动同步，登录游戏时将自动读取账号数据并保存快照；也可${importHint}。`,
     loadFailed: "读取快照失败",
     recent: "最近快照",
     latestOnly: "待办和体力规划仅在查看最新快照时显示。",

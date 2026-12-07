@@ -2,7 +2,6 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Info } from "lucide-react"
-import { Panel } from "@/components/Panel"
 import { Tip } from "@/components/Tip"
 import { usage } from "@/domain/usage"
 import { text } from "@/i18n"
@@ -15,10 +14,10 @@ const SPANS = ["today", "week", "month", "total"] as const
 type Props = { snapshots: readonly Snapshot[]; now: number }
 
 /** Time played today, this week, this month and in all, as auto sync saw the account's logins. */
-export function UsageCard({ snapshots, now }: Props) {
+export function UsageStats({ snapshots, now }: Props) {
   const played = usage(snapshots, now)
   return (
-    <Panel aria-label={h.title} className="@container min-w-0 flex-[1_1_380px]">
+    <>
       <div className="flex items-center gap-1.5">
         <h2 className="font-semibold text-[15px]">{h.title}</h2>
         <Tip content={h.note} className="flex text-muted">
@@ -45,6 +44,6 @@ export function UsageCard({ snapshots, now }: Props) {
           </p>
         </>
       )}
-    </Panel>
+    </>
   )
 }

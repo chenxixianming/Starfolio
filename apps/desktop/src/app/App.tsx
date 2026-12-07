@@ -8,8 +8,8 @@ import { WhatsNewDialog } from "@/features/about/WhatsNewDialog"
 import { ArtifactsPage } from "@/features/artifacts/ArtifactsPage"
 import { CharactersPage } from "@/features/characters/CharactersPage"
 import { CollectionPage } from "@/features/collection/CollectionPage"
-import { HomePage } from "@/features/home/HomePage"
 import { MaterialsPage } from "@/features/materials/MaterialsPage"
+import { ConfirmImport } from "@/features/overview/ConfirmImport"
 import { OverviewPage } from "@/features/overview/OverviewPage"
 import { PlannerPage } from "@/features/planner/PlannerPage"
 import { IconPrefetch } from "@/features/settings/IconPrefetch"
@@ -33,7 +33,6 @@ export function App() {
     <>
       <AppShell
         pages={{
-          home: <HomePage key={numbers} />,
           overview: <OverviewPage key={numbers} />,
           characters: <CharactersPage key={numbers} />,
           weapons: <WeaponsPage key={numbers} />,
@@ -48,6 +47,7 @@ export function App() {
       />
       <ToastProvider placement="bottom end" width={360} gap={8} maxVisibleToasts={3} isExpanded />
       <RestartDialog />
+      <ConfirmImport />
       {!receiver && <AutoStartDialog />}
       {!receiver && <WhatsNewDialog />}
       {!receiver && <WelcomeGuide />}
