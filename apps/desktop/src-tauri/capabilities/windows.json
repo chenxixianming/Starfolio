@@ -1,0 +1,7 @@
+{
+  "identifier": "windows-titlebar",
+  "description": "Windows Snap Layouts",
+  "windows": ["main"],
+  "platforms": ["windows"],
+  "permissions": ["decorum:allow-show-snap-overlay"]
+}

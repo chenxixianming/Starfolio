@@ -15,6 +15,7 @@ use serde::Serialize;
 use storage::{Check, Db, Outcome, Session, Snapshot};
 use tauri::State;
 
+pub const PREVIEW_LIMIT: i64 = -4_000_000_000_000_000;
 pub const DB_FILE: &str = "starfolio.db";
 
 /// The database, or why it could not be opened. The app starts either way,
@@ -23,6 +24,8 @@ pub struct Storage {
     dir: PathBuf,
     db: Mutex<Result<Db, String>>,
     live: Mutex<Option<Live>>,
+    preview: Mutex<Option<(Snapshot, String, [u8; 32])>>,
+    pub revision: std::sync::atomic::AtomicU64,
 }
 
 /// The export auto sync holds now, which its newest batch led to: the page
@@ -43,6 +46,8 @@ impl Storage {
             dir,
             db: Mutex::new(db),
             live: Mutex::new(None),
+            preview: Mutex::default(),
+            revision: Default::default(),
         };
         storage.forget_old_causes();
         storage
@@ -112,6 +117,7 @@ pub async fn import_snapshot(
 /// The snapshot an auto sync export went to.
 pub struct Captured {
     /// False when the same content was stored already.
+    #[cfg_attr(not(windows), allow(dead_code, reason = "only auto sync reads it"))]
     pub saved: bool,
     /// The session it joined: a new one when the one asked for was over.
     pub session: Option<i64>,
@@ -194,6 +200,7 @@ fn save(
         },
         "import finished"
     );
+    storage.changed();
     Ok(outcome)
 }
 
@@ -215,6 +222,7 @@ pub async fn delete_snapshot(storage: State<'_, Storage>, id: i64) -> Result<(),
         .as_mut()
         .map_err(|err| SnapshotError::Storage(err.clone()))?;
     db.delete(id).map_err(storage_error)?;
+    storage.changed();
     tracing::info!("snapshot deleted");
     Ok(())
 }
@@ -234,6 +242,8 @@ pub async fn delete_account(
                 crate::tasks::key(uid),
                 crate::reminders::key(uid),
                 crate::wishes::read_at_key(uid),
+                format!("devices.last.{}", crate::planner::key(uid)),
+                format!("devices.last.{}", crate::tasks::key(uid)),
             ]
         })
         .unwrap_or_default();
@@ -242,6 +252,7 @@ pub async fn delete_account(
         .as_mut()
         .map_err(|err| SnapshotError::Storage(err.clone()))?;
     let snapshots = db.delete_account(uid, &settings).map_err(storage_error)?;
+    storage.changed();
     tracing::info!(snapshots, "account deleted");
     Ok(())
 }
@@ -289,6 +300,7 @@ impl Storage {
 
     /// The kept exports of `uid`'s snapshots, newest first, each read when
     /// asked for, so a caller that stops early reads no more.
+    #[cfg(windows)]
     pub fn kept_exports(&self, uid: u64) -> impl Iterator<Item = Vec<u8>> + '_ {
         let ids: Vec<i64> = {
             let guard = self.lock();
@@ -343,6 +355,7 @@ impl Storage {
     /// head row.
     pub fn set_live(&self, batch: i64, json: String) -> Option<Snapshot> {
         *self.live() = Some(Live { batch, json });
+        self.changed();
         let guard = self.lock();
         let head = guard.as_ref().ok()?.head(batch).unwrap_or_else(|err| {
             tracing::error!(error = %format!("{err:#}"), "reading a batch failed");
@@ -358,13 +371,66 @@ impl Storage {
     /// The live point is gone: a snapshot holds it now, or the login ended.
     /// Whether there was one.
     pub fn clear_live(&self) -> bool {
-        self.live().take().is_some()
+        let cleared = self.live().take().is_some() | self.clear_preview();
+        if cleared {
+            self.changed();
+        }
+        cleared
+    }
+
+    fn changed(&self) {
+        self.revision
+            .fetch_add(1, std::sync::atomic::Ordering::Release);
+    }
+
+    pub fn clear_preview(&self) -> bool {
+        let had = self
+            .preview
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+            .is_some();
+        if had {
+            self.changed();
+        }
+        had
+    }
+
+    pub fn preview(&self, session: i64, export: &Export, json: String) -> Option<Snapshot> {
+        let mut slot = self.preview.lock().unwrap_or_else(|e| e.into_inner());
+        if slot
+            .as_ref()
+            .is_some_and(|(_, _, hash)| *hash == export.content_hash)
+        {
+            return None;
+        }
+        let at = export.taken_at().unwrap_or_else(now_ms);
+        // Keep ephemeral IDs well away from negated SQLite batch IDs and inside JS safe integers.
+        let row = Snapshot {
+            id: PREVIEW_LIMIT - now_ms(),
+            taken_at: at,
+            imported_at: now_ms(),
+            uid: export.uid(),
+            source: export.data.source.clone(),
+            summary: export.summary(),
+            has_raw: true,
+            review: false,
+            session: Some(session),
+            live: true,
+        };
+        *slot = Some((row.clone(), json, export.content_hash));
+        self.changed();
+        Some(row)
     }
 }
 
 /// Every snapshot and every session's head row, newest first.
 #[tauri::command]
 pub async fn list_snapshots(storage: State<'_, Storage>) -> Result<Vec<Snapshot>, SnapshotError> {
+    rows(&storage)
+}
+
+pub fn rows(storage: &Storage) -> Result<Vec<Snapshot>, SnapshotError> {
     let mut list = {
         let guard = storage.lock();
         let db = guard
@@ -378,6 +444,19 @@ pub async fn list_snapshots(storage: State<'_, Storage>) -> Result<Vec<Snapshot>
             row.has_raw = true;
         }
     }
+    if let Some((row, _, _)) = storage
+        .preview
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        && list
+            .iter()
+            .any(|s| Some(s.id) == row.session && s.uid == row.uid)
+    {
+        list.retain(|s| s.id >= 0 || s.session != row.session);
+        list.push(row.clone());
+        list.sort_unstable_by_key(|s| std::cmp::Reverse((s.taken_at, s.id)));
+    }
     Ok(list)
 }
 
@@ -388,9 +467,21 @@ pub async fn snapshot_export(
     storage: State<'_, Storage>,
     id: i64,
 ) -> Result<Option<String>, SnapshotError> {
+    export_text(&storage, id)
+}
+
+pub fn export_text(storage: &Storage, id: i64) -> Result<Option<String>, SnapshotError> {
     if id < 0 {
-        // Not logged: one comes every 15 s while playing.
-        return head_export(&storage, id);
+        if let Some((row, json, _)) = storage
+            .preview
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            && row.id == id
+        {
+            return Ok(Some(json.clone()));
+        }
+        return head_export(storage, id);
     }
     let text = {
         let raw = {

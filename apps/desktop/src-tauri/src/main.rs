@@ -5,22 +5,34 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
 mod background;
+#[cfg(windows)]
 mod capture;
+#[cfg(windows)]
 mod data_location;
+#[cfg(windows)]
 mod hutao;
 mod icons;
 mod logging;
 mod planner;
+#[cfg(windows)]
 mod portable;
+#[cfg(target_os = "linux")]
+mod receiver;
 mod reminders;
+mod sharing;
 mod snapshots;
 mod tasks;
 mod text;
+#[cfg(windows)]
 mod update;
+#[cfg(windows)]
 mod update_route;
 mod user_agent;
+#[cfg(windows)]
 mod webview2;
+#[cfg(windows)]
 #[expect(
     unsafe_code,
     reason = "the app's one Windows FFI module: dialogs, and auto sync's elevation and pipes"
@@ -28,14 +40,25 @@ mod webview2;
 mod win;
 mod wishes;
 
+#[cfg(target_os = "linux")]
+fn main() {
+    receiver::run();
+}
+
+#[cfg(windows)]
 use anyhow::Context;
+#[cfg(windows)]
 use tauri::window::Color;
+#[cfg(windows)]
 use tauri::{Manager, Theme};
+#[cfg(windows)]
 use tauri_plugin_decorum::WebviewWindowExt;
 
 /// `--background` of the dark theme in index.css.
+#[cfg(windows)]
 const DARK_BACKGROUND: Color = Color(0x14, 0x1c, 0x30, 0xff);
 
+#[cfg(windows)]
 fn main() {
     // The elevated capture mode is this exe too, and branches off before
     // anything of the app's own runs.
@@ -108,6 +131,7 @@ fn main() {
                 location.unwrap_or_else(|| data_location::DataLocation::fixed(data.clone())),
             );
             app.manage(snapshots::Storage::open(data));
+            sharing::init(app.handle());
             let window = app
                 .get_webview_window("main")
                 .context("the main window is missing")?;
@@ -136,6 +160,10 @@ fn main() {
         })
         .on_window_event(background::on_window_event)
         .invoke_handler(tauri::generate_handler![
+            sharing::link_status,
+            sharing::start_link,
+            sharing::stop_link,
+            sharing::set_refresh,
             background::notify,
             background::set_language,
             background::set_close_quits,
@@ -218,6 +246,7 @@ fn main() {
 
 /// The app is exiting (not on a fatal error or an installer update, which
 /// exit at once; the capture mode then sees its pipe close and exits too).
+#[cfg(windows)]
 fn on_exit(app: &tauri::AppHandle) {
     if let Some(sync) = app.try_state::<capture::service::AutoSync>() {
         sync.shutdown();
@@ -226,6 +255,7 @@ fn on_exit(app: &tauri::AppHandle) {
 
 /// Shows the error and exits. The release build has no console, so the
 /// dialog is the only trace the user sees.
+#[cfg(windows)]
 fn fatal(detail: &str) -> ! {
     let text = text::text();
     win::error_box(text.app_name, &format!("{}\n{detail}", text.fatal_error));

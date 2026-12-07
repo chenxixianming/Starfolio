@@ -186,13 +186,43 @@ Get-FileHash .\Starfolio*
 
 如遇问题或有建议，欢迎使用 GitHub 账号在 [Issues](https://github.com/chenxixianming/Starfolio/issues) 中反馈。
 
-## 从源码构建（面向开发者）
+## Windows 与 Debian 设备互联（开发版）
+
+两端使用同一版本的星笺。Windows 负责读取游戏，Debian 使用原有 Tauri 界面查看账号。无需在 Debian 安装游戏。
+
+1. 在 Windows 选择已有快照的账号，打开「设置 → 设备互联」。刷新频率可选 1、5、15 秒，默认 15 秒。1 秒模式会频繁导出账号，可能增加 CPU 开销。登录等待和网络传输时间另计，变化记录仍按原有的 15 秒节奏汇总。
+2. 核对本机内网 IPv4 和端口，例如 `192.168.1.100:24880`。如果有虚拟网卡或代理，请用 `ipconfig` 确认实际联网网卡的地址。点击「开启共享」，只允许来自可信局域网内 Debian 电脑的入站 TCP 连接。
+3. 将整段配对信息私下复制到 Debian 首页或「设置 → 设备互联」，点击「连接」。请勿把配对信息放进截图、日志、问题反馈或代码仓库。
+4. 核对两边的 UID 和更新时间。在游戏内改变一种材料数量，检查 Debian 背包。断开网络后应能查看本地已保存的数据，恢复连接后应自动更新。如果校园网隔离设备，请改用两台电脑能互访的可信局域网。
+5. Windows「关闭共享」会撤销该密钥。更换账号、IP、端口或丢失配对信息时，先关闭再重新开启共享，Debian 选择「断开并忘记」后重新配对。停止连接不会删除已收到的数据。
+
+共享默认关闭，每次只允许一个接收端。启用后两端在各自的本地数据库保存连接配置和密钥，重启后尝试恢复连接。传输使用带双向挑战验证的加密 TCP 长连接。持有配对信息的人可以连接对应账号，请妥善保管数据库和备份。
+
+首次连接与重连会发送该 UID 的最新可用快照，随后发送带内容校验的变化。Debian 从接入时开始积累本地历史，不回填 Windows 全部旧快照。高速预览保存在内存，断线后回到最近一次持久化的数据。祈愿按记录 ID 合并。规划和待办从 Windows 单向同步，Debian 有独立编辑的文档会保留，不回写到 Windows。没有远程操作游戏、启动采集或修改 Windows 数据的接口。
+
+### Debian 构建接收端
+
+需要 Rust 1.100.0、Node.js 24 和仓库指定的 pnpm 版本。下面的依赖安装命令适用于提供 WebKitGTK 4.1 的 Debian 版本。
+
+```sh
+sudo apt install build-essential pkg-config libssl-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+pnpm install --frozen-lockfile
+cargo xtask gen-data
+cargo test --locked -p starfolio sharing::
+pnpm --filter @starfolio/desktop typecheck
+pnpm --filter @starfolio/desktop tauri build --bundles deb
+```
+
+安装包位于 `target/release/bundle/deb/`。Windows 端在生成前端数据后还需运行 `cargo xtask pack`，再运行 `pnpm --filter @starfolio/desktop tauri build --bundles nsis`。本地构建和设备互联工作流均不签名，也不会自动发布。
+
+## 从源码构建 Windows 端（面向开发者）
 
 需要：Windows 10/11 x64、Rust stable（1.100 以上）、Node.js 24、pnpm（会自动用 `package.json` 里写的版本）、cargo-deny 和 7-Zip（在 PATH 上或装在默认位置）。
 
 ```sh
 pnpm install --frozen-lockfile   # 同时装好 Git 钩子
 cargo xtask gen-data             # 生成前端要用的游戏数据和界面字体（不在 git 里）
+cargo xtask pack                 # 生成 Windows 自动同步需要的数据包
 cargo xtask check                # CI 跑的全部检查
 pnpm --filter @starfolio/desktop tauri dev
 ```

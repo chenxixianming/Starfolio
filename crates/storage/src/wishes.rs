@@ -48,7 +48,7 @@ pub(super) fn drop_wish_details(tx: &Transaction<'_>) -> Result<()> {
 }
 
 /// One wish.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Wish {
     pub id: u64,
     pub gacha_type: u32,

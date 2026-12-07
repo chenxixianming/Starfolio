@@ -18,12 +18,9 @@ use teyvatme_core::wish::hub::WishEvent;
 use super::decoder::{Decoder, Exported};
 use super::now_ms;
 use super::settle::Settle;
+use crate::sharing::{cadence::Cadence, refresh};
 
 pub const THREAD_NAME: &str = "starfolio-decoder";
-
-/// How often an export goes out for a batch while data keeps coming: an
-/// export is not cheap.
-const CHANGES_EVERY: Duration = Duration::from_secs(15);
 
 /// How long the thread sleeps when nothing is due.
 const IDLE: Duration = Duration::from_secs(1);
@@ -65,6 +62,7 @@ pub enum Output {
     /// An export of a settled login while data keeps coming, at most every
     /// 15 s: the supervisor stores what changed since the one before.
     Batch(Exported),
+    Preview(Exported),
     /// An export failed (serialising it, which should not happen).
     ExportFailed,
     /// Wish history messages, with the login's UID when known.
@@ -132,15 +130,14 @@ pub fn run(
     // The last export a save took. Settled and Ended do not count: the
     // supervisor drops them when a stop was queued before them.
     let mut handed_out: Option<Keyed> = None;
-    let mut changes_due: Option<Instant> = None;
-    let mut changes_at: Option<Instant> = None;
+    let mut cadence = Cadence::default();
     let mut burst = Burst::default();
 
     loop {
         let now = Instant::now();
         let wait = [
             settle.remaining(now, decoder.login_parts()),
-            changes_due.map(|due| due.saturating_duration_since(now)),
+            cadence.wait(now, refresh()),
         ]
         .into_iter()
         .flatten()
@@ -152,7 +149,7 @@ pub fn run(
                     settle = Settle::default();
                     settled = false;
                     handed_out = None;
-                    changes_due = None;
+                    cadence = Cadence::default();
                     out(Output::NewLogin);
                 }
                 if fed.connection {
@@ -187,9 +184,8 @@ pub fn run(
                 if fed.data {
                     settle.on_data(Instant::now(), decoder.login_parts());
                 }
-                if fed.applied && settled && changes_due.is_none() {
-                    let earliest = changes_at.map_or(now, |at| at + CHANGES_EVERY);
-                    changes_due = Some(earliest.max(now));
+                if fed.applied && settled {
+                    cadence.changed();
                 }
             }
             Ok(Input::GameStarted(started_ms)) => decoder.set_game_started(started_ms),
@@ -242,12 +238,15 @@ pub fn run(
                 Err(_) => out(Output::ExportFailed),
             }
         }
-        if changes_due.is_some_and(|due| due <= now) {
-            changes_due = None;
-            changes_at = Some(now);
-            if settled && let Ok(Some(mut exported)) = decoder.export(now_ms()) {
+        if let Some(durable) = cadence.poll(now, refresh())
+            && settled
+            && let Ok(Some(mut exported)) = decoder.export(now_ms())
+        {
+            if durable {
                 exported.causes = decoder.take_causes();
                 out(Output::Batch(exported));
+            } else {
+                out(Output::Preview(exported));
             }
         }
     }

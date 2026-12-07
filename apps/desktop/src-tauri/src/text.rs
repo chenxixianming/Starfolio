@@ -6,6 +6,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
+#[cfg(windows)]
 pub struct Text {
     pub app_name: &'static str,
     /// After the name in test builds, as on the title bar's badge.
@@ -24,6 +25,7 @@ pub struct Text {
 }
 
 /// Auto sync's state in the tray menu and tooltip.
+#[cfg(windows)]
 pub struct Sync {
     pub off: &'static str,
     pub starting: &'static str,
@@ -35,6 +37,7 @@ pub struct Sync {
     pub interrupted_short: &'static str,
 }
 
+#[cfg(windows)]
 const ZH: Text = Text {
     app_name: "星笺",
     test_build: "测试版",
@@ -67,6 +70,7 @@ const ZH: Text = Text {
         https://developer.microsoft.com/microsoft-edge/webview2/",
 };
 
+#[cfg(windows)]
 const EN: Text = Text {
     app_name: "Starfolio",
     test_build: "Test build",
@@ -108,6 +112,7 @@ const EN: Text = Text {
 static ENGLISH: AtomicBool = AtomicBool::new(false);
 
 /// The strings in the language in use: the system's until the page names one.
+#[cfg(windows)]
 pub fn text() -> &'static Text {
     if is_english() { &EN } else { &ZH }
 }
@@ -118,6 +123,7 @@ pub fn is_english() -> bool {
 }
 
 /// Chinese on a Chinese system, English on any other, as the page's default.
+#[cfg(windows)]
 pub fn init() {
     ENGLISH.store(!crate::win::system_is_chinese(), Ordering::Relaxed);
 }

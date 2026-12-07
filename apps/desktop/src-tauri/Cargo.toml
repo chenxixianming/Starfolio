@@ -21,33 +21,33 @@ chrono = { version = "0.4", default-features = false, features = ["std"] }
 flate2.workspace = true
 log.workspace = true
 reqwest.workspace = true
-rsa = "0.9"
 rustls.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-sha1 = "0.10"
 sha2.workspace = true
 storage.workspace = true
 tauri.workspace = true
-tauri-plugin-decorum.workspace = true
 tauri-plugin-dialog.workspace = true
 tauri-plugin-notification.workspace = true
 tauri-plugin-opener.workspace = true
 tauri-plugin-single-instance.workspace = true
-tauri-plugin-updater.workspace = true
 tempfile = "3.27"
-teyvatme-core.workspace = true
-teyvatme-game-data.workspace = true
-teyvatme-protocol.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-appender.workspace = true
 tracing-subscriber.workspace = true
-# Unpacks the portable zip on update; reading Deflated entries is enough.
-zip = { workspace = true, features = ["deflate-flate2-zlib-rs"] }
+ring = "0.17"
 
 [target.'cfg(windows)'.dependencies]
+rsa = "0.9"
+sha1 = "0.10"
+tauri-plugin-decorum.workspace = true
+tauri-plugin-updater.workspace = true
+teyvatme-core.workspace = true
+teyvatme-game-data.workspace = true
+teyvatme-protocol.workspace = true
+zip = { workspace = true, features = ["deflate-flate2-zlib-rs"] }
 pktmon.workspace = true
 socket2.workspace = true
 webview2-com.workspace = true

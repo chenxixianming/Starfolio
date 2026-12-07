@@ -6,6 +6,7 @@ import { LANG_KEY, type Lang, lang } from "@/i18n"
 import { setCloseQuits } from "@/lib/backend"
 import { type NumberStyle, setNumberStyle } from "@/lib/format"
 import { revealFrom } from "@/lib/motion"
+import { receiver } from "@/lib/platform"
 import { readStored, writeStored } from "@/lib/storage"
 
 /**
@@ -147,6 +148,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
 }
 
 function tellCloseQuits(on: boolean) {
+  if (receiver) return
   setCloseQuits(on).catch(() => {
     // Outside the app window there is no Rust side to tell.
   })

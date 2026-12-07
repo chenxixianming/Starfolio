@@ -7,6 +7,7 @@ import { App } from "@/app/App"
 import { lang, text } from "@/i18n"
 import { setLanguage, setWindowTitle } from "@/lib/backend"
 import { watchDialogExits } from "@/lib/dialogExit"
+import { receiver } from "@/lib/platform"
 import { useCaptureStore } from "@/stores/captureStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { useUpdateStore } from "@/stores/updateStore"
@@ -40,4 +41,4 @@ setLanguage(lang === "en").catch(() => {
 })
 void useUpdateStore.getState().load()
 void useSnapshotStore.getState().load()
-void useCaptureStore.getState().load()
+if (!receiver) void useCaptureStore.getState().load()

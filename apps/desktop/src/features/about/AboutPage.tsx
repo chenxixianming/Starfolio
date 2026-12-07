@@ -9,6 +9,7 @@ import { Notice } from "@/components/Notice"
 import { Panel } from "@/components/Panel"
 import { text } from "@/i18n"
 import { openHomepage, openLogDir, toBackendError } from "@/lib/backend"
+import { receiver } from "@/lib/platform"
 import { useRoute } from "@/lib/route"
 import { useUpdateStore } from "@/stores/updateStore"
 import { useWelcomeStore } from "@/stores/welcomeStore"
@@ -69,7 +70,7 @@ function About() {
           </p>
         </div>
       </Panel>
-      <UpdateCard />
+      {!receiver && <UpdateCard />}
       <Panel aria-label={text.about.help} className="gap-0 pt-4 pb-1.5">
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <h2 className="font-semibold text-[15px]">{text.about.help}</h2>
@@ -91,14 +92,16 @@ function About() {
           failed={text.about.openHomepageFailed}
           run={openHomepage}
         />
-        <ActionRow
-          title={text.welcome.label}
-          hint={text.welcome.reopenHint}
-          icon={Compass}
-          label={text.welcome.reopen}
-          failed={text.welcome.label}
-          run={async () => useWelcomeStore.getState().show()}
-        />
+        {!receiver && (
+          <ActionRow
+            title={text.welcome.label}
+            hint={text.welcome.reopenHint}
+            icon={Compass}
+            label={text.welcome.reopen}
+            failed={text.welcome.label}
+            run={async () => useWelcomeStore.getState().show()}
+          />
+        )}
       </Panel>
       <Credits />
       <p className="pt-2 pb-1 text-center text-[12px] text-muted leading-[2] tracking-[0.12em]">

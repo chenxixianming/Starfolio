@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Windows and Debian device link (development build): sync one account's snapshots, wishes,
+  planner and tasks over an encrypted LAN connection; Debian can view the data offline.
+- Auto sync's refresh interval can be 1, 5 or 15 seconds, 15 by default; history still batches
+  every 15 seconds.
+
 ### Fixed
 
 - Planner: with Mora short, goals further down count what can be combined too; the Mora

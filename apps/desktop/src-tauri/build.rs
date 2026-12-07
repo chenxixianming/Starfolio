@@ -9,12 +9,14 @@ fn main() {
     // `cargo xtask icons` would otherwise keep the old ones in local builds.
     println!("cargo:rerun-if-changed=icons");
     println!("cargo::rustc-check-cfg=cfg(capture_pack)");
-    upstream_source();
-    capture_pack();
-    // The exe's own imports load from System32 only, not from the folder it
-    // sits in: it also runs elevated, as auto sync's capture mode. Dynamic
-    // loads are covered at run time (`win::capture`).
-    println!("cargo:rustc-link-arg-bin=starfolio=/DEPENDENTLOADFLAG:0x800");
+    if std::env::var_os("CARGO_CFG_WINDOWS").is_some() {
+        upstream_source();
+        capture_pack();
+        // The exe's own imports load from System32 only, not from the folder it
+        // sits in: it also runs elevated, as auto sync's capture mode. Dynamic
+        // loads are covered at run time (`win::capture`).
+        println!("cargo:rustc-link-arg-bin=starfolio=/DEPENDENTLOADFLAG:0x800");
+    }
     tauri_build::build();
 }
 

@@ -8,8 +8,10 @@ import { Notice } from "@/components/Notice"
 import { StatusDot } from "@/components/StatusDot"
 import { useTip } from "@/components/Tip"
 import { ImportButton } from "@/features/overview/ImportButton"
+import { Devices } from "@/features/settings/Devices"
 import { useSyncSide } from "@/features/sync/SyncCard"
 import { text } from "@/i18n"
+import { receiver } from "@/lib/platform"
 import { useAccountStore } from "@/stores/accountStore"
 import { useCaptureStore } from "@/stores/captureStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
@@ -49,6 +51,7 @@ function Welcome() {
           ))}
         </p>
       </div>
+      {receiver && <Devices />}
       <Next />
     </div>
   )

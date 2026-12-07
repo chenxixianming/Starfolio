@@ -18,11 +18,13 @@ import {
 import { Activity, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { RollReset } from "@/components/RollingNumber"
 import { MessageCenter } from "@/features/messages/MessageCenter"
+import { DeviceBadge } from "@/features/settings/Devices"
 import { SyncShade } from "@/features/sync/SyncCard"
 import { text } from "@/i18n"
 import { setWindowTitle } from "@/lib/backend"
 import { cn } from "@/lib/cn"
 import { motionAllowed } from "@/lib/motion"
+import { receiver } from "@/lib/platform"
 import { navigate, type PageKey, usePage } from "@/lib/route"
 import { useAccountStore } from "@/stores/accountStore"
 import { useUpdateStore } from "@/stores/updateStore"
@@ -104,6 +106,7 @@ export function AppShell({ pages }: Props) {
         >
           <SideMenu page={page} />
           <span className="min-h-4 flex-1" />
+          {receiver && <DeviceBadge />}
           <SidePanel />
         </nav>
         {/* Each page scrolls on its own and main clips, so a page sliding in
@@ -136,7 +139,7 @@ export function AppShell({ pages }: Props) {
               ) : null,
             )}
           </RollReset>
-          <SyncShade />
+          {!receiver && <SyncShade />}
         </main>
       </div>
     </div>

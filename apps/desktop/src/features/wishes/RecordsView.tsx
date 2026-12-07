@@ -12,6 +12,7 @@ import { type Snapshot, toBackendError } from "@/lib/backend"
 import { revealFile } from "@/lib/backend/wishes"
 import { cn } from "@/lib/cn"
 import { formatDateTime, maskUid } from "@/lib/format"
+import { receiver } from "@/lib/platform"
 import { navigate } from "@/lib/route"
 import { useWishStore, type WishNotice } from "@/stores/wishStore"
 import { FullRecords } from "./FullRecords"
@@ -43,10 +44,10 @@ export function RecordsView({ uid, name, records, pools, snapshot, account }: Pr
   return (
     <>
       <div className="flex items-center gap-4">
-        <div className="min-w-0 flex-1">{snapshot && <AutoReadLine uid={uid} />}</div>
+        <div className="min-w-0 flex-1">{!receiver && snapshot && <AutoReadLine uid={uid} />}</div>
         <div className="flex flex-none items-center gap-2">
           <PoolDisplay pools={pools} uid={uid} name={name} records={records} />
-          <ReadMenu uid={uid} />
+          {!receiver && <ReadMenu uid={uid} />}
         </div>
       </div>
       <NoticeBar uid={uid} />

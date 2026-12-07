@@ -854,7 +854,25 @@ impl Supervisor {
                 self.on_settled(exported);
             }
             Output::Ended(exported) => self.store(exported, true),
-            Output::Batch(exported) => self.on_batch(exported),
+            Output::Preview(exported) => {
+                if let Some(chain) = &self.chain
+                    && let Some(session) = chain.session
+                    && let Some((export, json)) = parse(exported.json, &chain.carry)
+                    && taken_at(&export) > chain.last_at
+                {
+                    let storage = self.app.state::<snapshots::Storage>();
+                    if let Some(head) = storage.preview(session, &export, json) {
+                        let _ = self.app.emit(HEAD_EVENT, head);
+                    }
+                }
+            }
+            Output::Batch(exported) => {
+                let preview = self.app.state::<snapshots::Storage>().clear_preview();
+                self.on_batch(exported);
+                if preview {
+                    let _ = self.app.emit(SAVED_EVENT, ());
+                }
+            }
             Output::ExportFailed => tracing::error!("an export failed"),
             Output::Wish(events, uid) => self.wishes.forward(events, uid),
         }

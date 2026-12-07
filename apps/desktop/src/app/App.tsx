@@ -18,11 +18,13 @@ import { ReminderTimer } from "@/features/reminders/ReminderTimer"
 import { IconPrefetch } from "@/features/settings/IconPrefetch"
 import { SettingsPage } from "@/features/settings/SettingsPage"
 import { AutoStartDialog } from "@/features/sync/AutoStartDialog"
+import { ReceiverEvents } from "@/features/sync/ReceiverEvents"
 import { SyncEvents } from "@/features/sync/SyncEvents"
 import { WeaponsPage } from "@/features/weapons/WeaponsPage"
 import { WelcomeGuide } from "@/features/welcome/WelcomeGuide"
 import { WishEvents } from "@/features/wishes/WishEvents"
 import { WishesPage } from "@/features/wishes/WishesPage"
+import { receiver } from "@/lib/platform"
 import { useAppearanceStore } from "@/stores/appearanceStore"
 import { AppShell } from "./AppShell"
 import { RestartDialog } from "./RestartDialog"
@@ -50,13 +52,13 @@ export function App() {
       <ToastProvider placement="bottom end" width={360} gap={8} maxVisibleToasts={3} isExpanded />
       <UpdateToasts />
       <RestartDialog />
-      <AutoStartDialog />
-      <WhatsNewDialog />
-      <WelcomeGuide />
-      <ReminderTimer />
-      <BackgroundEvents />
+      {!receiver && <AutoStartDialog />}
+      {!receiver && <WhatsNewDialog />}
+      {!receiver && <WelcomeGuide />}
+      {!receiver && <ReminderTimer />}
+      {!receiver && <BackgroundEvents />}
       <SyncEvents />
-      <WishEvents />
+      {receiver ? <ReceiverEvents /> : <WishEvents />}
       <IconPrefetch />
       <LogoWarmUp />
     </>

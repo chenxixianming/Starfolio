@@ -15,11 +15,13 @@ import {
   toBackendError,
 } from "@/lib/backend"
 import type { NumberStyle } from "@/lib/format"
+import { receiver } from "@/lib/platform"
 import { type ThemeMode, useAppearanceStore } from "@/stores/appearanceStore"
 import { useCaptureStore } from "@/stores/captureStore"
 import { useRestartStore } from "@/stores/restartStore"
 import { useWishStore } from "@/stores/wishStore"
 import { CaptureMethodRows } from "./CaptureMethod"
+import { Devices } from "./Devices"
 import { HutaoImportRow } from "./HutaoImport"
 import { ROW_BUTTON, Row, Section, Segments } from "./parts"
 import {
@@ -48,10 +50,17 @@ export function SettingsPage() {
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4.5 p-6">
       <h1 className="font-semibold text-[20px] leading-[1.3]">{text.settings.title}</h1>
-      <SyncSection />
+      <Devices />
+      {!receiver && <SyncSection />}
       <WishSection />
-      <NotificationsPanel />
-      <DataPanel />
+      {!receiver && <NotificationsPanel />}
+      {receiver ? (
+        <Section title={text.settings.data}>
+          <IconPrefetchRow />
+        </Section>
+      ) : (
+        <DataPanel />
+      )}
       <AppearancePanel />
     </div>
   )
@@ -65,7 +74,7 @@ function WishSection() {
   const t = text.wishes
   return (
     <Section title={t.settings.title}>
-      <WishAutoReadRow />
+      {!receiver && <WishAutoReadRow />}
       <WishFilesRow />
       <Row title={t.display.hideEmpty} hint={t.settings.hideEmptyHint}>
         <Switch checked={hideEmpty} label={t.display.hideEmpty} onChange={store().setHideEmpty} />
@@ -221,7 +230,7 @@ function AppearancePanel() {
         onPick={picked => store().setNumbers(picked)}
         disabledHint={lang === "en" ? text.settings.numbersEnglish : undefined}
       />
-      <CloseWindowRow />
+      {!receiver && <CloseWindowRow />}
       <Row title={text.settings.glass} hint={text.settings.glassHint}>
         <Switch checked={glass} label={text.settings.glass} onChange={on => store().setGlass(on)} />
       </Row>

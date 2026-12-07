@@ -13,7 +13,9 @@ use storage::Wish;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
+#[cfg(windows)]
 use crate::capture::service::AutoSync;
+#[cfg(windows)]
 use crate::capture::{ItemIds, Refresh};
 use crate::snapshots::{SnapshotError, Storage};
 
@@ -87,6 +89,7 @@ pub fn read_at_key(uid: u64) -> String {
 /// reader filled them in, or from a file without them.
 fn stored_wishes(storage: &Storage, uid: u64) -> Result<Vec<Wish>, SnapshotError> {
     storage.with_db(|db| {
+        #[cfg(windows)]
         if let Some(ids) = ItemIds::built_in() {
             let filled = db.fill_item_ids(uid, |item_type, name| ids.id(item_type, name))?;
             if filled > 0 {
@@ -132,6 +135,7 @@ pub async fn refile_wishes(
 }
 
 /// Reads the game's wish history with the key held, every page with `all`.
+#[cfg(windows)]
 #[tauri::command]
 pub async fn refresh_wishes(
     sync: State<'_, AutoSync>,
@@ -142,12 +146,14 @@ pub async fn refresh_wishes(
 
 /// Reads the wish history with the key of a link from elsewhere; false when
 /// it has none.
+#[cfg(windows)]
 #[tauri::command]
 pub async fn read_wish_link(sync: State<'_, AutoSync>, url: String) -> Result<bool, SnapshotError> {
     Ok(sync.read_wish_link(url))
 }
 
 /// The wish history link of the key held, to copy; `None` without one.
+#[cfg(windows)]
 #[tauri::command]
 pub async fn wish_link(sync: State<'_, AutoSync>) -> Result<Option<String>, SnapshotError> {
     Ok(sync.wish_link())
@@ -209,10 +215,12 @@ pub async fn import_wish_file(
     uids: Vec<u64>,
 ) -> Result<Vec<Imported>, WishFileError> {
     let mut results = Vec::new();
+    #[allow(unused_mut, reason = "only Windows fills in item ids")]
     for mut account in parse(&text)? {
         if !uids.contains(&account.uid) {
             continue;
         }
+        #[cfg(windows)]
         if let Some(ids) = ItemIds::built_in() {
             ids.fill(&mut account.wishes);
         }
