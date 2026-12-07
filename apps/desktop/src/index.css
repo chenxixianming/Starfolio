@@ -366,6 +366,13 @@ body::after {
   background: radial-gradient(760px 480px at 16.2% 85.4%, var(--glow-b), transparent 65%);
 }
 
+/* The mini shell draws its own top drag area and must not be covered by
+ * decorum's fixed 32 px strip. */
+html[data-mini] [data-tauri-decorum-tb] {
+  /* biome-ignore lint/complexity/noImportantStyles: decorum sets display inline */
+  display: none !important;
+}
+
 /*
  * Window buttons injected by tauri-plugin-decorum. Its own stylesheet comes
  * later, so the element-qualified selectors are what win here.

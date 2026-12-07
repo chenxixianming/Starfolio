@@ -71,8 +71,8 @@ Windows 10/11 (64-bit) · Free · English and Simplified Chinese interface · Ea
 - **Wishes** (祈愿): wish history by banner with pity and past banners, UIGF import and export, and what the wishes you have are likely to bring.
 - **Planner** (规划): set goals for characters and weapons, and see the missing materials and what to craft first.
 - **Multiple accounts**, switched automatically when you log in to the game.
-- **Mini window** (Windows): shrink Starfolio to 529×300 and keep it above a borderless game;
-  the rail keeps icons and the account avatar only.
+- **Mini window** (Windows): shrink Starfolio to 690×400 and keep it above a borderless game;
+  a 50 px icon rail sits beside the current 1280×800 page scaled to 640×400.
 - Planned: artifact optimizer.
 
 </details>

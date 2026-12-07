@@ -11,8 +11,8 @@ use tauri::{
 use windows_sys::Win32::Foundation::RECT;
 use windows_sys::Win32::UI::WindowsAndMessaging::{SPI_GETWORKAREA, SystemParametersInfoW};
 
-const MINI_WIDTH: f64 = 529.0;
-const MINI_HEIGHT: f64 = 300.0;
+const MINI_WIDTH: f64 = 690.0;
+const MINI_HEIGHT: f64 = 400.0;
 const NORMAL_MIN_WIDTH: f64 = 900.0;
 const NORMAL_MIN_HEIGHT: f64 = 600.0;
 

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 chenxixianming
 
 import { Maximize2, UserRound } from "lucide-react"
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect } from "react"
 import { ProfileAvatar } from "@/components/ProfileAvatar"
 import type { Tone } from "@/components/StatusDot"
 import { useShownAccount } from "@/features/accounts/AccountSwitcher"
@@ -15,10 +15,10 @@ import { useMiniStore } from "@/stores/miniStore"
 import { NAV_ICONS } from "./AppShell"
 import { PAGES } from "./route"
 
-/** The right side is the 1920×1080 main window's content area, scaled down. */
-const VIRTUAL_WIDTH = 1744
-const VIRTUAL_HEIGHT = 1080
-const MINI_HEIGHT = 300
+/** The right side is the 1280×800 layout, scaled to 640×400. */
+const VIRTUAL_WIDTH = 1280
+const VIRTUAL_HEIGHT = 800
+const MINI_HEIGHT = 400
 const SCALE = MINI_HEIGHT / VIRTUAL_HEIGHT
 
 const DOT: Record<Tone, string> = {
@@ -37,6 +37,15 @@ type Props = { pages: Record<PageKey, ReactNode> }
  */
 export function MiniShell({ pages }: Props) {
   const page = usePage()
+  // Decorum's fixed drag strip is 32 px tall and above the page. In the
+  // normal window the title bar covers it; here the rail's first icon must
+  // stay clickable, so hide it while the small shell is mounted.
+  useEffect(() => {
+    document.documentElement.dataset.mini = ""
+    return () => {
+      delete document.documentElement.dataset.mini
+    }
+  }, [])
   return (
     <div className="flex h-full min-h-0 overflow-hidden bg-background">
       <MiniRail page={page} />
@@ -76,7 +85,7 @@ function MiniRail({ page }: { page: PageKey }) {
   return (
     <nav
       aria-label={text.nav.label}
-      className="flex w-11 flex-none flex-col items-center gap-0.5 overflow-y-auto border-border border-r bg-surface px-1 py-1"
+      className="flex w-[50px] flex-none flex-col items-center gap-0.5 overflow-hidden border-border border-r bg-surface px-1 py-1"
     >
       {PAGES.map(p => {
         const Icon = NAV_ICONS[p.key]

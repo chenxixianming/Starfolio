@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
+### Fixed
+
+- The transparent drag strip at the top of the mini window covered the Home icon and made it
+  unclickable.
+
+### Changed
+
+- The mini window is now 690×400: a 50 px icon rail plus a 640×400 page scaled from the
+  1280×800 layout.
+- The mini rail no longer needs a scrollbar; icon sizes are unchanged.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added
@@ -547,7 +560,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...v0.6.2

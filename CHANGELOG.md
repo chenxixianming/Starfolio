@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
+### 修复
+
+- 小窗模式下顶部透明拖拽条遮住首页图标、导致无法点击的问题。
+
+### 变更
+
+- 小窗改为 690×400：50px 图标边栏 + 640×400 主页面，主页面按 1280×800 布局等比缩放。
+- 小窗边栏不再需要滚动条，图标大小保持不变。
+
 ## [0.7.0] - 2026-12-08
 
 ### 新增
@@ -421,7 +432,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/chenxixianming/Starfolio/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/chenxixianming/Starfolio/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/chenxixianming/Starfolio/compare/v0.6.1...v0.6.2
