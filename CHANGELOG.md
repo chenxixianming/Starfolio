@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-08
+
+### 变更
+
+- 小窗规划页缩小材料格间距，每行可显示 5 个材料。
+- 小窗规划页隐藏副标题（快照时间、目标数量和账号说明）。
+
 ## [0.7.3] - 2026-12-08
 
 ### 变更
@@ -446,7 +453,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/chenxixianming/Starfolio/compare/v0.7.0...v0.7.1

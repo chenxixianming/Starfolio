@@ -187,7 +187,7 @@ export function GoalCard({ card, compact, flash, totals, day, drag, onEdit, onRe
             <span className="w-8 flex-none whitespace-nowrap pt-4 pl-[2.5px] text-[12px] text-muted">
               {label}
             </span>
-            <ul className="flex flex-wrap gap-x-1 gap-y-2">
+            <ul className={cn("flex flex-wrap gap-y-2", compact ? "gap-x-0.5" : "gap-x-1")}>
               {list.map(line => (
                 <MaterialCell
                   key={line.key}

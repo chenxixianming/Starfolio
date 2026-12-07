@@ -305,7 +305,10 @@ export function MaterialCell({ line, goals, note, compact }: CellProps) {
     materialTip(view.name, amount, [about, recipe ? undefined : held, note], goals, recipe),
   )
   return (
-    <li {...tip.props} className="flex w-[52px] flex-col items-center gap-1">
+    <li
+      {...tip.props}
+      className={cn("flex flex-col items-center", compact ? "w-[44px] gap-0.5" : "w-[52px] gap-1")}
+    >
       <span className={cn("relative", met && "opacity-40")}>
         <MaterialIcon
           view={view}

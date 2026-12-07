@@ -78,8 +78,8 @@ export function PlannerPage() {
           <h1 className={cn("font-semibold leading-[1.3]", mini ? "text-[12pt]" : "text-[20px]")}>
             {t.title}
           </h1>
-          {account && ready && when && (
-            <span className={cn("text-muted tabular", mini ? "text-[10pt]" : "text-[12px]")}>
+          {!mini && account && ready && when && (
+            <span className="text-[12px] text-muted tabular">
               {t.subtitle(when, plan.goals.length, plan.goals.filter(goal => goal.off).length)}
             </span>
           )}
