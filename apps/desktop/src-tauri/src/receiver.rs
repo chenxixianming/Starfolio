@@ -27,6 +27,13 @@ async fn challenge_history(
     storage.with_db(|db| db.challenge_history(uid, &kind))
 }
 
+/// The game tables last received from Windows, if any. The page falls back
+/// to its bundled tables when this is missing or unreadable.
+#[tauri::command]
+fn game_data_pack(storage: State<'_, Storage>) -> Result<Option<String>, String> {
+    sharing::stored_pack(&storage).map_err(|err| format!("{err:#}"))
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -56,6 +63,7 @@ pub fn run() {
             app_info,
             set_language,
             challenge_history,
+            game_data_pack,
             sharing::link_status,
             sharing::start_link,
             sharing::stop_link,

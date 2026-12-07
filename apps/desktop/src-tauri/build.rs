@@ -9,6 +9,7 @@ fn main() {
     // `cargo xtask icons` would otherwise keep the old ones in local builds.
     println!("cargo:rerun-if-changed=icons");
     println!("cargo::rustc-check-cfg=cfg(capture_pack)");
+    game_data();
     if std::env::var_os("CARGO_CFG_WINDOWS").is_some() {
         upstream_source();
         capture_pack();
@@ -18,6 +19,44 @@ fn main() {
         println!("cargo:rustc-link-arg-bin=starfolio=/DEPENDENTLOADFLAG:0x800");
     }
     tauri_build::build();
+}
+
+/// Embeds the generated game tables Windows shares with a Debian receiver.
+/// `cargo xtask gen-data` writes them before a release build; a build without
+/// them simply has no pack to share.
+fn game_data() {
+    let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("Cargo sets CARGO_MANIFEST_DIR");
+    let generated = Path::new(&manifest).join("../src/generated");
+    let files = [
+        ("names", "names.json"),
+        ("en/names", "en/names.json"),
+        ("overview", "overview.json"),
+        ("en/overview", "en/overview.json"),
+        ("collection", "collection.json"),
+        ("en/collection", "en/collection.json"),
+        ("activities", "activities.json"),
+        ("en/activities", "en/activities.json"),
+        ("wishes", "wishes.json"),
+        ("en/wishes", "en/wishes.json"),
+        ("builds", "builds.json"),
+        ("planner", "planner.json"),
+    ];
+    println!("cargo:rerun-if-changed={}", generated.display());
+    let mut code = String::from("pub const FILES: &[(&str, &[u8])] = &[\n");
+    for (key, file) in files {
+        let path = generated.join(file);
+        println!("cargo:rerun-if-changed={}", path.display());
+        if path.is_file() {
+            code.push_str(&format!(
+                "    ({key:?}, include_bytes!({:?})),\n",
+                path.to_string_lossy()
+            ));
+        }
+    }
+    code.push_str("];\n");
+    let out = Path::new(&std::env::var("OUT_DIR").expect("Cargo sets OUT_DIR"))
+        .join("game_data_files.rs");
+    std::fs::write(out, code).expect("writing the game data file list");
 }
 
 /// Passes on which upstream source the capture module is linked against: the

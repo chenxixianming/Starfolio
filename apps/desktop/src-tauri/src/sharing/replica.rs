@@ -13,7 +13,7 @@ use serde_json::Value;
 use storage::{Session, Wish};
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::{Connection, wire::Channel};
+use super::{Connection, data, wire::Channel};
 use crate::snapshots::{self, Storage};
 
 #[derive(Serialize, Deserialize)]
@@ -33,6 +33,12 @@ enum Frame {
     Documents {
         plan: Option<String>,
         tasks: Option<String>,
+    },
+    /// The generated game tables, gzipped and base64 encoded.
+    GameData {
+        schema: u32,
+        hash: String,
+        payload: String,
     },
 }
 
@@ -127,6 +133,18 @@ pub(super) fn publish(
     channel: &mut Channel,
 ) -> Result<()> {
     let store = app.state::<Storage>();
+    // Before the account: a receiver that has never seen a pack can use the
+    // new tables from its next start, and one already up to date ignores it.
+    #[cfg(windows)]
+    if let Some((schema, hash, payload)) = data::encode() {
+        channel.send(serde_json::to_vec(&Frame::GameData {
+            schema,
+            hash: hash.clone(),
+            payload,
+        })?)?;
+        link.updated();
+        tracing::info!(schema, hash, "game data pack sent");
+    }
     let mut previous = None;
     let mut revision = None;
     let mut last_id = None;
@@ -269,6 +287,19 @@ pub(super) fn receive(
             continue;
         }
         match serde_json::from_slice::<Frame>(&bytes)? {
+            Frame::GameData {
+                schema,
+                hash,
+                payload,
+            } => match data::accept(&store, schema, &hash, &payload) {
+                Ok(true) => {
+                    app.emit("game-data-changed", hash)?;
+                }
+                Ok(false) => {}
+                Err(err) => {
+                    tracing::warn!(error = %format!("{err:#}"), "game data pack refused")
+                }
+            },
             Frame::Wishes(rows) => {
                 ensure!(previous.is_some() && rows.len() <= 1000);
                 let added = store

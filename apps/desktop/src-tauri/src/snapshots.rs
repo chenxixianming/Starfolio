@@ -53,6 +53,11 @@ impl Storage {
         storage
     }
 
+    /// Where the database, settings and the game data pack live.
+    pub fn dir(&self) -> &std::path::Path {
+        &self.dir
+    }
+
     fn lock(&self) -> MutexGuard<'_, Result<Db, String>> {
         self.db.lock().unwrap_or_else(|e| e.into_inner())
     }

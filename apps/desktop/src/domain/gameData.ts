@@ -1,37 +1,79 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import builds from "@/generated/builds.json"
-import planner from "@/generated/planner.json"
+import bundledBuilds from "@/generated/builds.json"
+import bundledPlanner from "@/generated/planner.json"
 import { lang } from "@/i18n"
+import { call, isRecord } from "@/lib/backend/shared"
+import { receiver } from "@/lib/platform"
 
 /**
  * The generated game data in the UI's language. Each file with text has an
  * English twin under generated/en/ with the same entries, ids and numbers;
  * only the text differs, and only the language in use is loaded. Builds and
  * the planner's costs have no text.
+ *
+ * The Debian receiver first asks for the tables Windows sent over the device
+ * link; those let new characters and materials show without a new Debian
+ * build. The bundled tables remain the fallback when no pack has arrived yet
+ * or when its schema is not one this page knows.
  */
 
-export { builds, planner }
+type Files = Record<string, string>
+
+async function packedFiles(): Promise<Files | null> {
+  if (!receiver) return null
+  try {
+    const value = await call("game_data_pack")
+    if (typeof value !== "string") return null
+    const pack: unknown = JSON.parse(value)
+    if (!isRecord(pack) || pack.schema !== 1 || !isRecord(pack.files)) return null
+    return pack.files as Files
+  } catch {
+    // No pack, an unreadable one, or a newer schema: use the bundled tables.
+    return null
+  }
+}
+
+const packed = await packedFiles()
+
+function pick<T>(key: string, fallback: T): T {
+  const text = packed?.[key]
+  if (typeof text !== "string") return fallback
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    return fallback
+  }
+}
 
 const en = lang === "en"
+const local = (name: string) => (en ? `en/${name}` : name)
 
-export const names: typeof import("@/generated/names.json") = (
+const bundledNames: typeof import("@/generated/names.json") = (
   en ? await import("@/generated/en/names.json") : await import("@/generated/names.json")
 ).default
 
-export const overview: typeof import("@/generated/overview.json") = (
+const bundledOverview: typeof import("@/generated/overview.json") = (
   en ? await import("@/generated/en/overview.json") : await import("@/generated/overview.json")
 ).default
 
-export const collection: typeof import("@/generated/collection.json") = (
+const bundledCollection: typeof import("@/generated/collection.json") = (
   en ? await import("@/generated/en/collection.json") : await import("@/generated/collection.json")
 ).default
 
-export const activities: typeof import("@/generated/activities.json") = (
+const bundledActivities: typeof import("@/generated/activities.json") = (
   en ? await import("@/generated/en/activities.json") : await import("@/generated/activities.json")
 ).default
 
-export const wishes: typeof import("@/generated/wishes.json") = (
+const bundledWishes: typeof import("@/generated/wishes.json") = (
   en ? await import("@/generated/en/wishes.json") : await import("@/generated/wishes.json")
 ).default
+
+export const builds = pick<typeof bundledBuilds>("builds", bundledBuilds)
+export const planner = pick<typeof bundledPlanner>("planner", bundledPlanner)
+export const names = pick<typeof bundledNames>(local("names"), bundledNames)
+export const overview = pick<typeof bundledOverview>(local("overview"), bundledOverview)
+export const collection = pick<typeof bundledCollection>(local("collection"), bundledCollection)
+export const activities = pick<typeof bundledActivities>(local("activities"), bundledActivities)
+export const wishes = pick<typeof bundledWishes>(local("wishes"), bundledWishes)

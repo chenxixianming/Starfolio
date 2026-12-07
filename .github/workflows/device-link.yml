@@ -54,8 +54,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: "cargo test --locked -p starfolio sharing::"
       - run: cargo xtask gen-data
+      - run: "cargo test --locked -p starfolio sharing::"
       - run: pnpm --filter @starfolio/desktop typecheck
       - run: pnpm --filter @starfolio/desktop test
       - if: runner.os == 'Windows'

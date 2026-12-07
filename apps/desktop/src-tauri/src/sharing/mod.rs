@@ -5,6 +5,7 @@
 mod address;
 #[cfg_attr(not(windows), allow(dead_code, reason = "the decoder is Windows only"))]
 pub mod cadence;
+mod data;
 mod replica;
 mod wire;
 
@@ -188,6 +189,12 @@ pub fn start_link(
     };
     launch(&app, config, true)?;
     Ok(result)
+}
+
+/// The game data pack last received from Windows, as JSON, for the page.
+#[cfg(target_os = "linux")]
+pub fn stored_pack(storage: &Storage) -> anyhow::Result<Option<String>> {
+    data::read(storage)
 }
 
 pub fn init(app: &AppHandle) {

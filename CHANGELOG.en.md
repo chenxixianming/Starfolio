@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   planner and tasks over an encrypted LAN connection; Debian can view the data offline.
 - Auto sync's refresh interval can be 1, 5 or 15 seconds, 15 by default; history still batches
   every 15 seconds.
+- Windows sends its game data pack to Debian; new characters and materials only need a Windows
+  update and a Debian restart.
+- Windows auto update is back: installs and portable builds check GitHub Releases for signed
+  updates.
 
 ### Fixed
 

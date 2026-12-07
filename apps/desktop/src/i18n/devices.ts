@@ -37,6 +37,8 @@ const en = {
   copyButton: "Copy invitation",
   copied: "Copied",
   manual: "Reveal and select the invitation to copy it manually.",
+  dataUpdated: "Game data updated",
+  dataUpdatedBody: "New game data arrived from Windows. Restart Starfolio to use it.",
 }
 
 const zh = {
@@ -73,6 +75,8 @@ const zh = {
   copyButton: "复制配对信息",
   copied: "已复制",
   manual: "请点击显示配对信息，选中后手动复制。",
+  dataUpdated: "游戏数据已更新",
+  dataUpdatedBody: "已从 Windows 收到新的游戏数据，重启星笺后生效。",
 }
 
 export const devices = lang === "en" ? en : zh
