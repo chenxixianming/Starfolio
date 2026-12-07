@@ -8,11 +8,13 @@ import { Notice } from "@/components/Notice"
 import { moveGoal, replaceCustom, replaceCustomWeapon } from "@/domain/planEdits"
 import { domainDay } from "@/domain/planner"
 import { text } from "@/i18n"
+import { cn } from "@/lib/cn"
 import { formatDateTime } from "@/lib/format"
 import { motionAllowed } from "@/lib/motion"
 import { useRoute } from "@/lib/route"
 import { useDragOrder } from "@/lib/useDragOrder"
 import { useNow } from "@/lib/useNow"
+import { useMiniStore } from "@/stores/miniStore"
 import { usePlannerStore } from "@/stores/plannerStore"
 import { AddGoal, type Adding } from "./AddGoal"
 import { GoalCard } from "./GoalCard"
@@ -57,6 +59,7 @@ function useJump(ready: boolean) {
 
 /** Goals for raising characters and weapons, against the current account's bag. */
 export function PlannerPage() {
+  const mini = useMiniStore(s => s.mini)
   const { snapshot, account, uid, plan, ready, failed, cards, totals } = usePlannerCards()
   const day = domainDay(useNow())
   const error = usePlannerStore(s => s.error)
@@ -69,7 +72,7 @@ export function PlannerPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const when = snapshot && (snapshot.live ? t.live : formatDateTime(snapshot.takenAt))
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className={cn("flex flex-col gap-4", mini ? "p-2" : "p-6")}>
       <header className="flex flex-wrap items-end gap-3">
         <div className="flex flex-1 flex-col">
           <h1 className="font-semibold text-[20px] leading-[1.3]">{t.title}</h1>
@@ -98,21 +101,38 @@ export function PlannerPage() {
       {failed && <Notice tone="err" title={t.loadFailed} detail={error ?? ""} />}
       {saveError && <Notice tone="err" title={t.saveFailed} detail={saveError} />}
       {account && ready && (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[304px_1fr]">
+        <div
+          className={cn(
+            "items-start gap-4",
+            mini ? "flex flex-col" : "grid grid-cols-1 lg:grid-cols-[304px_1fr]",
+          )}
+        >
           {/* Under the cards in a narrow window, where they would push the cards out of view. */}
-          <div className="order-last flex flex-col gap-4 lg:order-first">
-            {cards.length > 0 && <UpgradePanel cards={cards} />}
-            <TodayPanel totals={totals} day={day} />
-            <SummaryPanel totals={totals} order={plan.summaryOrder} />
-          </div>
+          {!mini && (
+            <div className="order-last flex flex-col gap-4 lg:order-first">
+              {cards.length > 0 && <UpgradePanel cards={cards} />}
+              <TodayPanel totals={totals} day={day} />
+              <SummaryPanel totals={totals} order={plan.summaryOrder} />
+            </div>
+          )}
           {cards.length === 0 ? (
             <Notice title={t.empty} detail={t.emptyDetail} />
           ) : (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-4">
+            <div
+              className={cn(
+                "grid gap-4",
+                mini
+                  ? cards.length === 1
+                    ? "grid-cols-1"
+                    : "grid-cols-2"
+                  : "grid-cols-[repeat(auto-fill,minmax(360px,1fr))]",
+              )}
+            >
               {cards.map((card, index) => (
                 <GoalCard
                   key={card.goal.id}
                   card={card}
+                  compact={mini}
                   flash={card.goal.id === flash}
                   totals={totals}
                   day={day}

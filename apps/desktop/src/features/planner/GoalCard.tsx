@@ -75,6 +75,8 @@ export function moraNote(card: Card) {
 
 type Props = {
   card: Card
+  /** The planner's small-window layout: a narrower card with wrapping rows. */
+  compact?: boolean
   /** Outlined a moment, as the upgrade panel jumped to it. */
   flash?: boolean
   /** Every card's materials, for who else needs each. */
@@ -91,7 +93,7 @@ type Props = {
  * any part but its controls; the row of goals, which opens the editor on a
  * click, counts as a part.
  */
-export function GoalCard({ card, flash, totals, day, drag, onEdit, onReplace }: Props) {
+export function GoalCard({ card, compact, flash, totals, day, drag, onEdit, onReplace }: Props) {
   const { goal, from, caps, lines, stageKeys, off } = card
   const toStage = isWeaponGoal(goal) ? goal.to : goal.to.stage
   const halvedBy = moraNote(card)
@@ -117,16 +119,22 @@ export function GoalCard({ card, flash, totals, day, drag, onEdit, onReplace }: 
       // Focused by the upgrade panel's jump, so the keyboard carries on from the card.
       tabIndex={-1}
       aria-labelledby={goalTitleId(goal.id)}
-      className="glass flex flex-col outline-none gap-3 rounded-[16px] border border-border bg-surface px-4.5 py-4"
+      className={cn(
+        "glass flex flex-col outline-none gap-3 rounded-[16px] border border-border bg-surface",
+        compact ? "gap-2 rounded-[14px] px-3 py-3" : "px-4.5 py-4",
+      )}
     >
       <GoalHeader card={card} drag={drag} onReplace={onReplace} />
-      <div className={cn("flex items-center gap-3", dimmed(off))}>
+      <div className={cn("flex items-center gap-3", compact && "flex-wrap", dimmed(off))}>
         <Avatar card={card} />
         <button
           type="button"
           data-drag-handle
           onClick={onEdit}
-          className="flex min-w-0 flex-1 cursor-pointer items-stretch gap-3 rounded-[10px] px-1 py-0.5 text-left transition-colors duration-150 hover:bg-default/40 motion-reduce:transition-none"
+          className={cn(
+            "flex min-w-0 flex-1 cursor-pointer items-stretch gap-3 rounded-[10px] px-1 py-0.5 text-left transition-colors duration-150 hover:bg-default/40 motion-reduce:transition-none",
+            compact && "flex-wrap gap-2",
+          )}
         >
           <Target
             label={t.level}

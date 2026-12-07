@@ -50,16 +50,21 @@ export function MiniShell({ pages }: Props) {
     <div className="flex h-full min-h-0 overflow-hidden bg-background">
       <MiniRail page={page} />
       <div className="relative min-w-0 flex-1 overflow-hidden">
-        <div
-          className="absolute top-0 left-0 origin-top-left"
-          style={{
-            width: VIRTUAL_WIDTH,
-            height: VIRTUAL_HEIGHT,
-            transform: `scale(${SCALE})`,
-          }}
-        >
+        {page === "planner" ? (
+          // The planner has its own 640×400 mini layout and normal-sized type.
           <section className="h-full overflow-auto">{pages[page]}</section>
-        </div>
+        ) : (
+          <div
+            className="absolute top-0 left-0 origin-top-left"
+            style={{
+              width: VIRTUAL_WIDTH,
+              height: VIRTUAL_HEIGHT,
+              transform: `scale(${SCALE})`,
+            }}
+          >
+            <section className="h-full overflow-auto">{pages[page]}</section>
+          </div>
+        )}
         {/* A narrow strip for dragging; the page stays clickable below it. */}
         <span data-tauri-drag-region="" aria-hidden className="absolute inset-x-0 top-0 z-10 h-4" />
         <button
