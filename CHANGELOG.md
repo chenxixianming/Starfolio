@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.8.4-alpha1] - 2026-12-08
+
 ### 变更
 
 - 小窗模式的拖动按钮和还原按钮统一到右下角，攻略首页、搜索页、观看页和其他标签页使用同一组半透明控件。
@@ -493,7 +495,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-alpha1...HEAD
+[0.8.4-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.3...v0.8.4-alpha1
 [0.8.3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...v0.8.1
