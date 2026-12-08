@@ -70,7 +70,7 @@ function pageIndex(page: PageKey) {
  */
 export function AppShell({ pages }: Props) {
   const page = usePage()
-  const fullscreen = useVideoStore(state => state.fullscreen)
+  const fullscreen = useVideoStore(state => state.fullscreen) && page === "video"
   const index = pageIndex(page)
   // Mounted during render, not in an effect, so a first visit shows in the
   // same frame as the switch.

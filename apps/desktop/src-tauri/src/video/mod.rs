@@ -1,599 +1,377 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Capybara_sea
+// Copyright (c) 2026 chenxixianming
 
-//! Bilibili guide viewer. Rust owns the child webview, navigation policy,
-//! account scope, playback samples and local history; React owns the local
-//! shell, search box, history lists and controls. The remote page owns the
-//! credentials, video delivery and verification.
-//!
-//! The module is registered only on Windows. Tests compile it on other hosts
-//! so the URL, history and adapter checks stay runnable without a Windows VM.
-
+//! The main renderer owns the guide UI. The isolated site view can never invoke guide commands.
 #![cfg_attr(not(windows), allow(dead_code))]
 
 mod history;
-mod host;
-mod navigation;
-mod player;
-mod session;
 
-use serde::Serialize;
-use tauri::{AppHandle, Manager, State, Webview};
-
-use crate::events;
-pub use session::Video;
-use session::{
-    Current, HISTORY_EVENT, Identity, PendingResume, Rect, STATUS_EVENT, Search, Status, View,
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::{
+    path::PathBuf,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
+    time::Duration,
+};
+use tauri::{
+    AppHandle, LogicalPosition, LogicalSize, Manager, Rect, Url, Webview, WebviewBuilder,
+    WebviewUrl, webview::NewWindowResponse,
 };
 
-pub use history::Row;
+const CHILD: &str = "guide-site";
+const SITE: &str = "https://www.bilibili.com/";
+const PAUSE: &str = "document.querySelectorAll('video,audio').forEach(v=>v.pause())";
+type Reply = Result<Value, &'static str>;
 
-/// A stable error code; the Chinese wording lives in the frontend dictionary.
-#[derive(Debug, Serialize)]
-pub struct VideoError {
-    kind: &'static str,
-    message: &'static str,
+#[derive(Default)]
+pub struct Guides {
+    gate: tokio::sync::Mutex<()>,
+    minimized: AtomicBool,
 }
-
-impl VideoError {
-    pub fn new(kind: &'static str) -> Self {
-        Self {
-            kind,
-            message: kind,
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "camelCase")]
+pub enum Request {
+    Profile,
+    Login,
+    Logout,
+    Search {
+        keyword: String,
+        page: u32,
+    },
+    Watch {
+        bvid: String,
+        page: u32,
+        start: u32,
+    },
+    Sample,
+    Bounds {
+        x: f64,
+        y: f64,
+        w: f64,
+        h: f64,
+    },
+    Hide,
+    Stop,
+    Full {
+        enabled: bool,
+    },
+    Control {
+        action: String,
+        value: f64,
+    },
+    List {
+        offset: u32,
+    },
+    Save {
+        owner: String,
+        entry: history::Entry,
+    },
+    Remove {
+        owner: String,
+        entry: Option<history::Entry>,
+    },
+}
+fn bv(s: &str) -> bool {
+    s.len() == 12 && s.starts_with("BV") && s.bytes().all(|b| b.is_ascii_alphanumeric())
+}
+fn video_id(u: &Url) -> Option<&str> {
+    let id = u.path().strip_prefix("/video/")?.trim_end_matches('/');
+    (u.host_str() == Some("www.bilibili.com") && bv(id)).then_some(id)
+}
+fn allowed(u: &Url) -> bool {
+    if u.scheme() != "https"
+        || u.port().is_some()
+        || u.password().is_some()
+        || !u.username().is_empty()
+    {
+        return false;
+    }
+    let p = u.path().trim_end_matches('/');
+    match u.host_str() {
+        Some("www.bilibili.com") => {
+            p.is_empty() || video_id(u).is_some() || p.starts_with("/blackboard/")
         }
-    }
-
-    pub fn kind(&self) -> &'static str {
-        self.kind
-    }
-}
-
-impl std::fmt::Display for VideoError {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.kind)
-    }
-}
-
-impl std::error::Error for VideoError {}
-
-/// Only the trusted main renderer may drive the viewer. The caller comes from
-/// Tauri, never from the payload.
-fn trusted(webview: &Webview) -> Result<(), VideoError> {
-    if webview.label() != "main" || webview.window().label() != "main" {
-        return Err(VideoError::new("UNTRUSTED_CALLER"));
-    }
-    let url = webview
-        .url()
-        .map_err(|_| VideoError::new("UNTRUSTED_CALLER"))?;
-    let host = url.host_str().unwrap_or_default();
-    let local = match url.scheme() {
-        "tauri" => host == "localhost",
-        "http" | "https" => {
-            host == "tauri.localhost" || (cfg!(debug_assertions) && host == "localhost")
+        Some("passport.bilibili.com") => {
+            p == "/login"
+                || p.starts_with("/login/")
+                || p.starts_with("/account/")
+                || p.starts_with("/web/")
         }
+        Some("search.bilibili.com") => p == "/video",
+        Some("security.bilibili.com") => p.starts_with("/verify/"),
         _ => false,
-    };
-    if !local {
-        return Err(VideoError::new("UNTRUSTED_CALLER"));
     }
-    Ok(())
 }
-
-fn emit_status(app: &AppHandle, video: &Video) {
-    let _ = events::emit_main(app, STATUS_EVENT, video.status());
-}
-
-fn emit_history(app: &AppHandle) {
-    let _ = events::emit_main(app, HISTORY_EVENT, ());
-}
-
-fn apply_layout(app: &AppHandle, video: &Video) -> Result<(), VideoError> {
-    let (rect, visible) = {
-        let inner = video.lock();
-        (inner.layout.unwrap_or_default(), inner.visible)
-    };
-    host::apply(app, rect, visible)
-}
-
-#[tauri::command]
-pub fn video_status(webview: Webview, video: State<'_, Video>) -> Result<Status, VideoError> {
-    trusted(&webview)?;
-    Ok(video.status())
-}
-
-#[tauri::command]
-pub async fn video_search(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-    keyword: String,
-    page: Option<u32>,
-) -> Result<Status, VideoError> {
-    trusted(&webview)?;
-    let page = page.unwrap_or(1).clamp(1, 50);
-    let url = navigation::search_url(&keyword, page)?;
-    let was_watch = video.lock().view == View::Watch;
-    if was_watch {
-        video.save_current(true);
+fn search_url(keyword: &str, page: u32) -> Result<Url, &'static str> {
+    let term = keyword.trim();
+    if term.is_empty() || term.chars().count() > 200 || !(1..=50).contains(&page) {
+        return Err("input");
     }
-    {
-        let mut inner = video.lock();
-        inner.generation = inner.generation.wrapping_add(1);
-        inner.view = View::Results;
-        inner.search = Some(Search {
-            query: keyword.trim().to_owned(),
-            page,
-        });
-        inner.current = None;
-        inner.parts.clear();
-        inner.last = None;
-        inner.pending_resume = None;
-        inner.resume_blocked = None;
-        inner.started = false;
-        inner.active = true;
-        inner.last_error = None;
-        inner.login_return = None;
-        inner.suppress_all = false;
-        inner.suppressed.clear();
-    }
-    let child = host::ensure(&app, &video, url.clone(), false)?;
-    if child.url().ok().as_ref() != Some(&url) {
-        host::navigate(&app, url)?;
-    }
-    apply_layout(&app, &video)?;
-    player::start(app.clone());
-    emit_status(&app, &video);
-    Ok(video.status())
-}
-
-#[tauri::command]
-pub async fn video_open(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-    bvid: String,
-    part: Option<u32>,
-) -> Result<Status, VideoError> {
-    trusted(&webview)?;
-    if !navigation::valid_bvid(&bvid) {
-        return Err(VideoError::new("INVALID_INPUT"));
-    }
-    let was_watch = video.lock().view == View::Watch;
-    if was_watch {
-        video.save_current(true);
-    }
-    let latest = video.latest(&bvid).ok().flatten();
-    let page = part
-        .or_else(|| latest.as_ref().map(|row| row.page_no))
-        .unwrap_or(1)
-        .clamp(1, 2000);
-    let resume_row = video
-        .for_page(&bvid, page)
-        .ok()
-        .flatten()
-        .or_else(|| video.get(&bvid, &format!("p:{page}")).ok().flatten())
-        .or_else(|| latest.filter(|row| row.page_no == page));
-    let resume = resume_row.as_ref().map(|row| {
-        (
-            row.cid.clone(),
-            row.title.clone(),
-            row.author.clone(),
-            row.cover_url.clone(),
-            row.duration_ms,
-            row.completed,
-            row.position_ms,
-        )
-    });
-    let url = navigation::watch_url(&bvid, page)?;
-    {
-        let mut inner = video.lock();
-        inner.generation = inner.generation.wrapping_add(1);
-        inner.view = View::Watch;
-        inner.current = Some(Current {
-            bvid: bvid.clone(),
-            part: page,
-            cid: resume.as_ref().and_then(|row| row.0.clone()),
-            title: resume.as_ref().map(|row| row.1.clone()).unwrap_or_default(),
-            author: resume.as_ref().map(|row| row.2.clone()).unwrap_or_default(),
-            cover: resume.as_ref().and_then(|row| row.3.clone()),
-            duration_ms: resume.as_ref().and_then(|row| row.4),
-            completed: false,
-        });
-        inner.parts.clear();
-        inner.last = None;
-        inner.started = false;
-        inner.active = true;
-        inner.resume_blocked = None;
-        inner.login_return = None;
-        inner.suppress_all = false;
-        if let Some((cid, _, _, _, _, completed, position)) = resume {
-            let target = if completed {
-                0.0
-            } else {
-                position as f64 / 1000.0
-            };
-            inner.pending_resume = (target > 1.0).then(|| PendingResume {
-                position: target,
-                part: page,
-                cid,
-                attempts: 0,
-                verified_after: None,
-            });
-        } else {
-            inner.pending_resume = None;
-        }
-        inner.last_error = None;
-        let part_key = format!("p:{page}");
-        inner.suppressed.remove(&(bvid.clone(), part_key));
-        if let Some(cid) = inner
-            .current
-            .as_ref()
-            .and_then(|current| current.cid.clone())
-        {
-            inner
-                .suppressed
-                .remove(&(bvid.clone(), format!("cid:{cid}")));
-        }
-    }
-    let child = host::ensure(&app, &video, url.clone(), true)?;
-    if child.url().ok().as_ref() != Some(&url) {
-        host::navigate(&app, url)?;
-    }
-    apply_layout(&app, &video)?;
-    player::start(app.clone());
-    emit_status(&app, &video);
-    Ok(video.status())
-}
-
-#[tauri::command]
-pub async fn video_login(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-) -> Result<Status, VideoError> {
-    trusted(&webview)?;
-    let (view, current, search) = {
-        let inner = video.lock();
-        (inner.view, inner.current.clone(), inner.search.clone())
-    };
-    let had_child = app.get_webview(session::VIDEO_LABEL).is_some();
-    if view == View::Login && had_child {
-        return Ok(video.status());
-    }
-    let retry = if view == View::Login {
-        let inner = video.lock();
-        inner
-            .login_return
-            .clone()
-            .map(|return_to| (inner.login_view, return_to))
-    } else {
-        None
-    };
-    if view == View::Watch {
-        video.save_current(true);
-    }
-    let return_to = if let Some(current) = current {
-        navigation::watch_url(&current.bvid, current.part)
-            .ok()
-            .map(|url| url.to_string())
-    } else if let Some(search) = search {
-        navigation::search_url(&search.query, search.page)
-            .ok()
-            .map(|url| url.to_string())
-    } else {
-        None
-    }
-    .or_else(|| Some(navigation::HOME.to_owned()));
-    {
-        let mut inner = video.lock();
-        if let Some((login_view, login_return)) = retry {
-            inner.login_view = login_view;
-            inner.login_return = Some(login_return);
-        } else {
-            inner.login_view = view;
-            inner.login_return = return_to;
-        }
-        inner.login_had_child = false;
-        inner.view = View::Login;
-        inner.active = true;
-        inner.last_error = None;
-    }
-    let url = tauri::Url::parse(navigation::LOGIN).map_err(|_| VideoError::new("INVALID_INPUT"))?;
-    let child = host::ensure(&app, &video, url.clone(), true)?;
-    if child.url().ok().as_ref() != Some(&url) {
-        host::navigate(&app, url)?;
-    }
-    apply_layout(&app, &video)?;
-    player::start(app.clone());
-    emit_status(&app, &video);
-    Ok(video.status())
-}
-
-#[tauri::command]
-pub async fn video_logout(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-) -> Result<Status, VideoError> {
-    trusted(&webview)?;
-    video.save_current(true);
-    host::close(&app);
-    video.next_poll_epoch();
-    if let Some(dir) = video.profile_dir.clone() {
-        let mut removed = false;
-        for _ in 0..3 {
-            if std::fs::remove_dir_all(&dir).is_ok() {
-                removed = true;
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(300));
-        }
-        if !removed && dir.exists() {
-            tracing::warn!("could not clear the video web profile");
-            return Err(VideoError::new("LOGOUT_FAILED"));
-        }
-    }
-    {
-        let mut inner = video.lock();
-        inner.generation = inner.generation.wrapping_add(1);
-        inner.view = View::Home;
-        inner.identity = Identity::guest();
-        inner.account_key = "guest".to_owned();
-        inner.current = None;
-        inner.parts.clear();
-        inner.last = None;
-        inner.pending_resume = None;
-        inner.resume_blocked = None;
-        inner.started = false;
-        inner.active = false;
-        inner.visible = false;
-        inner.login_return = None;
-        inner.history_epoch = inner.history_epoch.wrapping_add(1);
-        inner.suppress_all = false;
-        inner.suppressed.clear();
-        inner.last_error = None;
-    }
-    emit_history(&app);
-    emit_status(&app, &video);
-    Ok(video.status())
-}
-
-#[tauri::command]
-pub fn video_layout(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-    generation: u64,
-    revision: u64,
-    visible: bool,
-    rect: Option<Rect>,
-) -> Result<(), VideoError> {
-    trusted(&webview)?;
-    {
-        let mut inner = video.lock();
-        if generation != inner.generation {
-            return Ok(());
-        }
-        if revision <= inner.last_layout_revision {
-            return Ok(());
-        }
-        inner.last_layout_revision = revision;
-        inner.layout = rect;
-        inner.visible = visible && rect.is_some();
-        inner.active = inner.visible;
-    }
-    apply_layout(&app, &video)
-}
-
-#[tauri::command]
-pub fn video_control(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-    generation: u64,
-    action: player::Action,
-) -> Result<(), VideoError> {
-    trusted(&webview)?;
-    let action = action.checked()?;
-    {
-        let inner = video.lock();
-        if generation != inner.generation {
-            return Err(VideoError::new("STALE_GENERATION"));
-        }
-    }
-    {
-        let mut inner = video.lock();
-        inner.active = true;
-        if matches!(&action, player::Action::Play) {
-            inner.pending_resume = None;
-            inner.resume_blocked = None;
-            inner.suppress_all = false;
-            let key = inner.current.as_ref().map(|current| {
-                (
-                    current.bvid.clone(),
-                    match &current.cid {
-                        Some(cid) => format!("cid:{cid}"),
-                        None => format!("p:{}", current.part),
-                    },
-                )
-            });
-            if let Some(key) = key {
-                inner.suppressed.remove(&key);
-            }
-        }
-        if matches!(
-            &action,
-            player::Action::SeekBy { .. } | player::Action::SeekTo { .. }
-        ) {
-            inner.pending_resume = None;
-            inner.resume_blocked = None;
-        }
-    }
-    host::eval(&app, action.script())?;
-    emit_status(&app, &video);
-    Ok(())
-}
-
-#[tauri::command]
-pub async fn video_leave(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-    generation: u64,
-    reason: String,
-) -> Result<(), VideoError> {
-    trusted(&webview)?;
-    {
-        let inner = video.lock();
-        if generation != inner.generation {
-            return Ok(());
-        }
-    }
-    let exit = reason == "exit";
-    {
-        let mut inner = video.lock();
-        inner.active = false;
-        inner.visible = false;
-    }
-    let _ = host::eval(&app, player::Action::Pause.script());
-    video.save_current(true);
-    emit_history(&app);
-    host::hide(&app);
-    if exit {
-        host::close(&app);
-        video.next_poll_epoch();
-    }
-    emit_status(&app, &video);
-    Ok(())
-}
-
-#[tauri::command]
-pub async fn video_back(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-    generation: u64,
-) -> Result<(), VideoError> {
-    trusted(&webview)?;
-    {
-        let inner = video.lock();
-        if generation != inner.generation {
-            return Err(VideoError::new("STALE_GENERATION"));
-        }
-    }
-    video.save_current(true);
-    let _ = host::eval(&app, player::Action::Pause.script());
-    let (return_to, back) = {
-        let mut inner = video.lock();
-        let login = inner.login_return.take();
-        inner.view = if login.is_some() {
-            inner.login_view
-        } else if inner.search.is_some() {
-            View::Results
-        } else {
-            View::Home
-        };
-        let back = login.is_none() || inner.login_had_child;
-        inner.active = true;
-        inner.pending_resume = None;
-        inner.resume_blocked = None;
-        inner.login_had_child = false;
-        (login, back)
-    };
-    if back {
-        let _ = host::eval(&app, "history.back()".to_owned());
-    } else if let Some(return_to) = return_to
-        && let Ok(url) = tauri::Url::parse(&return_to)
-    {
-        let _ = host::replace(&app, url);
-    }
-    emit_history(&app);
-    emit_status(&app, &video);
-    Ok(())
-}
-
-#[tauri::command]
-pub async fn video_history_list(
-    webview: Webview,
-    video: State<'_, Video>,
-    cursor: Option<i64>,
-    limit: Option<u32>,
-    unfinished: Option<bool>,
-) -> Result<Vec<Row>, VideoError> {
-    trusted(&webview)?;
-    video.list(
-        limit.unwrap_or(50).clamp(1, 50),
-        unfinished.unwrap_or(false),
-        cursor,
+    Url::parse_with_params(
+        "https://search.bilibili.com/video",
+        [("keyword", term), ("page", &page.to_string())],
     )
+    .map_err(|_| "input")
+}
+fn root(app: &AppHandle) -> Result<PathBuf, &'static str> {
+    let path = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|_| "storage")?
+        .with_file_name(format!("{}-video", app.config().identifier));
+    std::fs::create_dir_all(&path).map_err(|_| "storage")?;
+    Ok(path)
 }
 
-#[tauri::command]
-pub async fn video_history_remove(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-    bvid: String,
-    part_key: String,
-) -> Result<(), VideoError> {
-    trusted(&webview)?;
-    let valid_part = part_key
-        .strip_prefix("cid:")
-        .or_else(|| part_key.strip_prefix("p:"))
-        .is_some_and(|value| {
-            !value.is_empty()
-                && value.len() <= 24
-                && value.bytes().all(|byte| byte.is_ascii_digit())
-        });
-    if !navigation::valid_bvid(&bvid) || part_key.len() > 64 || !valid_part {
-        return Err(VideoError::new("INVALID_INPUT"));
+fn site(app: &AppHandle) -> Result<Webview, &'static str> {
+    if let Some(child) = app.get_webview(CHILD) {
+        return Ok(child);
     }
-    video.remove(&bvid, &part_key)?;
-    emit_history(&app);
-    emit_status(&app, &video);
-    Ok(())
+    let win = app.get_window("main").ok_or("host")?;
+    let handle = app.clone();
+    let builder = WebviewBuilder::new(
+        CHILD,
+        WebviewUrl::External(Url::parse("about:blank").unwrap()),
+    )
+    .data_directory(root(app)?.join("webview"))
+    .focused(false)
+    .initialization_script(include_str!("site.js"))
+    .on_navigation(|url| url.as_str() == "about:blank" || allowed(url))
+    .on_download(|_, _| false)
+    .on_new_window(move |url, _| {
+        if allowed(&url)
+            && let Some(id) = video_id(&url)
+        {
+            let _ = crate::events::emit_main(&handle, "guide-open", id.to_owned());
+        }
+        NewWindowResponse::Deny
+    });
+    let child = win
+        .add_child(
+            builder,
+            LogicalPosition::new(0., 0.),
+            LogicalSize::new(1., 1.),
+        )
+        .map_err(|_| "host")?;
+    child.hide().map_err(|_| "host")?;
+    Ok(child)
+}
+
+// Only the public account number crosses the WebView boundary. No cookies go to React or logs.
+fn identity(view: &Webview) -> Result<String, &'static str> {
+    let cookies = view
+        .cookies_for_url(Url::parse(SITE).unwrap())
+        .map_err(|_| "profile")?;
+    Ok(cookies
+        .iter()
+        .find(|c| {
+            c.name() == "DedeUserID"
+                && !c.value().is_empty()
+                && c.value().len() <= 24
+                && c.value().bytes().all(|b| b.is_ascii_digit())
+        })
+        .map_or_else(|| "guest".to_owned(), |c| format!("mid:{}", c.value())))
+}
+fn navigate(view: &Webview, url: Url) -> Reply {
+    view.hide().map_err(|_| "host")?;
+    let _ = view.eval(PAUSE);
+    view.navigate(url).map_err(|_| "host")?;
+    Ok(Value::Null)
+}
+fn evaluate(view: &Webview) -> Reply {
+    let u = view.url().map_err(|_| "host")?;
+    if !allowed(&u) {
+        return Ok(Value::Null);
+    }
+    if u.host_str() == Some("passport.bilibili.com") {
+        return Ok(json!({"kind":"login"}));
+    }
+    let (send, recv) = mpsc::sync_channel(1);
+    view.eval_with_callback("window.__guideRead?.() ?? null".to_owned(), move |result| {
+        let _ = send.try_send(result);
+    })
+    .map_err(|_| "host")?;
+    let raw = recv
+        .recv_timeout(Duration::from_millis(1800))
+        .map_err(|_| "busy")?;
+    if raw.len() > 1_500_000 {
+        return Err("input");
+    }
+    let value: Value = serde_json::from_str(&raw).map_err(|_| "busy")?;
+    if value["kind"] == "watch"
+        && (video_id(&u).is_none() || value["bvid"].as_str() != video_id(&u))
+    {
+        return Ok(Value::Null);
+    }
+    Ok(value)
+}
+fn execute(app: &AppHandle, request: Request) -> Reply {
+    let view = site(app)?;
+    let done = Ok(Value::Null);
+    match request {
+        Request::Profile => Ok(json!(identity(&view)?)),
+        Request::Login => navigate(
+            &view,
+            Url::parse("https://passport.bilibili.com/login").unwrap(),
+        ),
+        Request::Logout => {
+            navigate(&view, Url::parse("about:blank").unwrap())?;
+            view.clear_all_browsing_data().map_err(|_| "profile")?;
+            done
+        }
+        Request::Search { keyword, page } => navigate(&view, search_url(&keyword, page)?),
+        Request::Watch { bvid, page, start } => {
+            if !bv(&bvid) || !(1..=10000).contains(&page) || start > 604800 {
+                return Err("input");
+            }
+            navigate(
+                &view,
+                Url::parse(&format!("{SITE}video/{bvid}/?p={page}&t={start}"))
+                    .map_err(|_| "input")?,
+            )
+        }
+        Request::Sample => evaluate(&view),
+        Request::Bounds { x, y, w, h } => {
+            if app.state::<Guides>().minimized.load(Ordering::Relaxed) {
+                return done;
+            }
+            let win = view.window();
+            let size = win
+                .inner_size()
+                .map_err(|_| "host")?
+                .to_logical::<f64>(win.scale_factor().map_err(|_| "host")?);
+            if ![x, y, w, h].iter().all(|v| v.is_finite())
+                || x < 0.
+                || y < 0.
+                || w < 1.
+                || h < 1.
+                || x >= size.width
+                || y >= size.height
+            {
+                return Err("input");
+            }
+            view.set_bounds(Rect {
+                position: LogicalPosition::new(x, y).into(),
+                size: LogicalSize::new(w.min(size.width - x), h.min(size.height - y)).into(),
+            })
+            .map_err(|_| "host")?;
+            view.show().map_err(|_| "host")?;
+            done
+        }
+        Request::Hide => {
+            view.hide().map_err(|_| "host")?;
+            done
+        }
+        Request::Stop => navigate(&view, Url::parse("about:blank").unwrap()),
+        Request::Full { enabled } => {
+            view.window().set_fullscreen(enabled).map_err(|_| "host")?;
+            done
+        }
+        Request::Control { action, value } => {
+            if !matches!(
+                action.as_str(),
+                "play" | "skip" | "speed" | "seek" | "pause" | "resume"
+            ) || !value.is_finite()
+            {
+                return Err("input");
+            }
+            view.eval(format!("window.__guideControl?.('{}',{})", action, value))
+                .map_err(|_| "host")?;
+            done
+        }
+        Request::List { offset } => {
+            let account = identity(&view)?;
+            let db = history::open(&root(app)?).map_err(|_| "storage")?;
+            let items = history::recent(&db, &account, offset).map_err(|_| "storage")?;
+            Ok(json!({"owner":account,"items":items}))
+        }
+        Request::Save { owner, entry } => {
+            if identity(&view)? != owner {
+                return Err("profile");
+            }
+            let mut db = history::open(&root(app)?).map_err(|_| "storage")?;
+            history::save(&mut db, &owner, &entry).map_err(|_| "storage")?;
+            done
+        }
+        Request::Remove { owner, entry } => {
+            if identity(&view)? != owner {
+                return Err("profile");
+            }
+            let db = history::open(&root(app)?).map_err(|_| "storage")?;
+            history::remove(&db, &owner, entry.as_ref()).map_err(|_| "storage")?;
+            done
+        }
+    }
 }
 
 #[tauri::command]
-pub async fn video_history_clear(
-    app: AppHandle,
-    webview: Webview,
-    video: State<'_, Video>,
-) -> Result<(), VideoError> {
-    trusted(&webview)?;
-    video.clear()?;
-    emit_history(&app);
-    emit_status(&app, &video);
-    Ok(())
+pub async fn guide(webview: Webview, request: Request) -> Result<Value, &'static str> {
+    if webview.label() != "main" || webview.window().label() != "main" {
+        return Err("denied");
+    }
+    let source = webview.url().map_err(|_| "denied")?;
+    if !matches!(
+        source.origin().ascii_serialization().as_str(),
+        "http://tauri.localhost" | "https://tauri.localhost"
+    ) && !(cfg!(debug_assertions)
+        && source.origin().ascii_serialization() == "http://localhost:5173")
+    {
+        return Err("denied");
+    }
+    let app = webview.app_handle().clone();
+    let state = app.state::<Guides>();
+    let _serial = state.gate.lock().await;
+    let handle = app.clone();
+    tauri::async_runtime::spawn_blocking(move || execute(&handle, request))
+        .await
+        .map_err(|_| "host")?
 }
 
-/// Called from the tray/minimize path; never from ordinary focus loss.
 pub fn on_main_hidden(app: &AppHandle) {
-    player::pause_for_hidden(app);
-}
-
-/// The window is visible again: put the still-paused child back at its slot.
-pub fn on_main_shown(app: &AppHandle) {
-    let Some(video) = app.try_state::<Video>() else {
-        return;
-    };
-    let (rect, visible) = {
-        let mut inner = video.lock();
-        let visible = inner.visible;
-        inner.active = visible;
-        (inner.layout.unwrap_or_default(), visible)
-    };
-    if visible {
-        let _ = host::apply(app, rect, true);
+    app.state::<Guides>()
+        .minimized
+        .store(true, Ordering::Relaxed);
+    if let Some(v) = app.get_webview(CHILD) {
+        let _ = v.eval(PAUSE);
+        let _ = v.hide();
     }
 }
+pub fn on_main_shown(app: &AppHandle) {
+    app.state::<Guides>()
+        .minimized
+        .store(false, Ordering::Relaxed);
+    let _ = crate::events::emit_main(app, "guide-reflow", ());
+}
 
-/// Bounded flush on app exit, then the child goes away.
-pub fn shutdown(app: &AppHandle) {
-    let Some(video) = app.try_state::<Video>() else {
-        return;
-    };
-    video.save_current(true);
-    host::close(app);
-    video.next_poll_epoch();
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn restrict_destinations() {
+        for bad in [
+            "https://www.bilibili.com.evil.org/video/BV1234567890",
+            "http://www.bilibili.com/",
+            "https://search.bilibili.com/all",
+            "https://live.bilibili.com/123",
+            "https://www.bilibili.com:444/",
+            "file:///tmp/test",
+            "https://x@passport.bilibili.com/login",
+        ] {
+            assert!(!allowed(&Url::parse(bad).unwrap()));
+        }
+        assert!(allowed(
+            &Url::parse("https://www.bilibili.com/video/BV1234567890/?p=3").unwrap()
+        ));
+    }
+    #[test]
+    fn scoped_search() {
+        let u = search_url("a&b=#12", 2).unwrap();
+        assert!(allowed(&u));
+        assert_eq!(u.query_pairs().next().unwrap().1, "a&b=#12");
+        assert!(search_url("", 1).is_err());
+        assert!(search_url("a", 51).is_err());
+    }
 }

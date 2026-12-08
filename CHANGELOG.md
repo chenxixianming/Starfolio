@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-08
+
+### 变更
+
+- Windows 测试版重做攻略页。搜索结果、分 P 和本机历史由 Starfolio 展示，登录和播放使用 B 站官方网页。搜索接口不可用时可切换到站内视频搜索页。
+- 保留关于页的正式版和测试版更新通道。请重点验证登录、续播和小窗切换。
+
 ## [0.8.0] - 2026-12-08
 
 ### 新增
@@ -464,7 +471,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3

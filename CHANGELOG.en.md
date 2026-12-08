@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-08
+
+### Changed
+
+- Windows preview of the rebuilt guide viewer with native search cards, episode selection and local history. Sign-in and playback use Bilibili pages, with video-only web search as a fallback.
+- Keeps the existing Stable and Test update channels. Please test sign-in, resume and the mini window.
+
 ## [0.8.0] - 2026-12-08
 
 ### Added
@@ -594,7 +601,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3

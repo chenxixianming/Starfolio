@@ -1,88 +1,106 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Capybara_sea
+// Copyright (c) 2026 chenxixianming
 
-import type { UnlistenFn } from "@tauri-apps/api/event"
-import { useEffect, useRef } from "react"
-import {
-  listenVideoError,
-  listenVideoEscape,
-  listenVideoHistory,
-  listenVideoPlayback,
-  listenVideoStatus,
-  videoErrorCode,
-  videoLeave,
-  videoStatus,
-} from "@/lib/backend/video"
+import { listen } from "@tauri-apps/api/event"
+import { useEffect, useLayoutEffect, useRef } from "react"
+import { videoText as t } from "@/i18n/zh/video"
+import { send } from "@/lib/backend/video"
 import { receiver } from "@/lib/platform"
 import { usePage } from "@/lib/route"
-import { useMiniStore } from "@/stores/miniStore"
-import { useVideoStore } from "@/stores/videoStore"
+import { back, enter, leave, patch, play, tick, useVideoStore } from "@/stores/videoStore"
 
-/**
- * One coordinator above AppShell/MiniShell. It keeps the event subscriptions,
- * the status snapshot on mount, and the route-leave pause; the page itself
- * only measures its slot and renders local controls.
- */
+// The coordinator is outside both shells. A layout switch must not navigate the WebView.
 export function VideoSession() {
   const page = usePage()
-  const mini = useMiniStore(state => state.mini)
-  const previousPage = useRef(page)
-
   useEffect(() => {
-    if (receiver) return
-    let alive = true
-    const unlisten: UnlistenFn[] = []
-
-    const start = async () => {
-      const store = useVideoStore.getState()
-      try {
-        store.setStatus(await videoStatus())
-      } catch (error) {
-        store.setError(videoErrorCode(error))
-      }
-      try {
-        const listeners = await Promise.all([
-          listenVideoStatus(status => useVideoStore.getState().setStatus(status)),
-          listenVideoPlayback(playback => useVideoStore.getState().setPlayback(playback)),
-          listenVideoHistory(() => void useVideoStore.getState().loadHistory()),
-          listenVideoError(code => useVideoStore.getState().setError(code)),
-          listenVideoEscape(() => useVideoStore.getState().setFullscreen(false)),
-        ])
-        if (alive) unlisten.push(...listeners)
-        else for (const stop of listeners) stop()
-      } catch {
-        useVideoStore.getState().setError("generic")
-      }
+    if (receiver || page !== "video") return
+    enter()
+    const timer = setInterval(() => void tick(), 650)
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key === "Escape" &&
+        (useVideoStore.getState().fullscreen || useVideoStore.getState().drawer)
+      )
+        back()
     }
-    void start()
-
+    window.addEventListener("keydown", onKey)
+    const off = listen<string>("guide-open", e => {
+      if (useVideoStore.getState().screen === "web") play(e.payload)
+    })
     return () => {
-      alive = false
-      for (const stop of unlisten) stop()
+      clearInterval(timer)
+      window.removeEventListener("keydown", onKey)
+      void off.then(f => f())
+      leave()
     }
-  }, [])
-
-  useEffect(() => {
-    if (receiver) return
-    if (previousPage.current === "video" && page !== "video") {
-      const status = useVideoStore.getState().status
-      if (status) void videoLeave(status.generation, "route")
-    }
-    previousPage.current = page
   }, [page])
-
-  useEffect(() => {
-    if (mini) useVideoStore.getState().setFullscreen(false)
-  }, [mini])
-
-  useEffect(() => {
-    if (receiver) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") useVideoStore.getState().setFullscreen(false)
-    }
-    addEventListener("keydown", onKey)
-    return () => removeEventListener("keydown", onKey)
-  }, [])
-
   return null
+}
+
+export function SiteSlot() {
+  const ref = useRef<HTMLDivElement>(null)
+  const page = usePage()
+  const generation = useVideoStore(s => s.generation)
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node || page !== "video") return
+    let running = true,
+      last = "",
+      frame = 0
+    const measure = () => {
+      if (!running || generation !== useVideoStore.getState().generation) return
+      const box = node.getBoundingClientRect()
+      const x = Math.max(0, Math.round(box.left)),
+        y = Math.max(0, Math.round(box.top))
+      const w = Math.min(innerWidth, Math.round(box.right)) - x,
+        h = Math.min(innerHeight, Math.round(box.bottom)) - y
+      const blocked =
+        document.hidden ||
+        document.querySelector(
+          '[role="dialog"][aria-modal="true"], dialog[open], [data-overlay-container] [role="alertdialog"]',
+        )
+      const key = blocked || w < 2 || h < 2 ? "hide" : [x, y, w, h].join("/")
+      if (key === last) return
+      last = key
+      void send(key === "hide" ? { op: "hide" } : { op: "bounds", x, y, w, h }).catch(() => {
+        if (running) patch({ error: t.host })
+      })
+    }
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+    const restore = () => {
+      last = ""
+      schedule()
+    }
+    const observe = new ResizeObserver(schedule)
+    observe.observe(node)
+    const modals = new MutationObserver(schedule)
+    modals.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-modal", "open"],
+    })
+    const off = listen("guide-reflow", restore)
+    window.addEventListener("resize", schedule)
+    document.addEventListener("visibilitychange", restore)
+    window.addEventListener("scroll", schedule, true)
+    const settled = setTimeout(restore, 480)
+    schedule()
+    return () => {
+      running = false
+      clearTimeout(settled)
+      cancelAnimationFrame(frame)
+      observe.disconnect()
+      modals.disconnect()
+      void off.then(f => f())
+      window.removeEventListener("resize", schedule)
+      document.removeEventListener("visibilitychange", restore)
+      window.removeEventListener("scroll", schedule, true)
+      void send({ op: "hide" }).catch(() => {})
+    }
+  }, [generation, page])
+  return <div className="h-full w-full" ref={ref} />
 }

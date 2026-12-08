@@ -1,0 +1,303 @@
+/* SPDX-License-Identifier: MIT */
+/* Copyright (c) 2026 chenxixianming */
+
+.gv {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 14px;
+}
+.gv button {
+  cursor: pointer;
+}
+.gv button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.gv-tools,
+.gv-controls,
+.gv-row,
+.gv-button,
+.gv-tools form,
+.gv h2,
+.gv-grip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gv-tools {
+  padding: 14px 20px;
+  gap: 14px;
+  border-bottom: 1px solid var(--separator);
+  background: var(--surface);
+}
+.gv h1 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.gv h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.gv h2 svg,
+.gv-button svg {
+  width: 17px;
+  height: 17px;
+}
+.gv h2 svg {
+  color: var(--accent-text);
+}
+.gv-tools form {
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  min-width: 0;
+  flex: 1;
+  background: var(--field-background);
+  padding-left: 12px;
+  color: var(--muted);
+  overflow: hidden;
+}
+.gv-tools form:focus-within {
+  border-color: var(--accent);
+}
+.gv-tools input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  color: var(--foreground);
+}
+.gv-tools form button {
+  background: var(--accent);
+  color: white;
+  padding: 8px 17px;
+  font-weight: 550;
+}
+.gv-button {
+  flex: none;
+  border-radius: 8px;
+  justify-content: center;
+  padding: 7px;
+  font-weight: 500;
+}
+.gv-button:enabled:hover,
+.gv-episode:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.gv-row {
+  justify-content: space-between;
+}
+.gv-catalog {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 20px 22px;
+  scrollbar-gutter: stable;
+}
+.gv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(215px, 100%), 1fr));
+  gap: 20px 16px;
+  margin: 12px 0 24px;
+}
+.gv-tile {
+  position: relative;
+  min-width: 0;
+}
+.gv-open {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gv-tile > .gv-button {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  background: #101828c9;
+  color: white;
+}
+.gv-tile > .gv-button:hover {
+  background: var(--surface);
+}
+.gv-pic {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+  border-radius: 10px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.gv-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gv-pic span {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: white;
+  background: #0c1225c9;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.gv-pic i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--accent);
+}
+.gv-tile strong {
+  font-weight: 600;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.gv-open:hover strong {
+  color: var(--accent-text);
+}
+.gv-caption,
+.gv-muted,
+.gv-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.gv-caption {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.gv-caption span {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.gv-note {
+  padding: 7px 16px;
+  background: var(--accent-soft);
+}
+.gv-empty {
+  display: flex;
+  flex: 1;
+  min-height: 65%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.gv-empty h2 {
+  color: var(--foreground);
+}
+.gv-watch {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+.gv-center {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  background: #000;
+}
+.gv-frame {
+  flex: 1;
+  min-height: 0;
+}
+.gv-controls {
+  flex: none;
+  height: 46px;
+  padding: 0 10px;
+  font-size: 12px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+  color: var(--surface-foreground);
+}
+.gv-controls,
+.gv-center .gv-parts {
+  background: var(--background);
+}
+.gv-controls input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.gv-parts {
+  width: clamp(200px, 23%, 300px);
+  padding: 16px 10px;
+  overflow: auto;
+  background: var(--surface);
+}
+.gv-parts h2 {
+  margin: 0 6px 14px;
+}
+.gv-episode {
+  display: flex;
+  gap: 8px;
+  text-align: left;
+  line-height: 1.5;
+  width: 100%;
+  padding: 9px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.gv-episode span {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.gv-episode[aria-current="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.gv-mini .gv-tools,
+.gv-mini .gv-controls {
+  gap: 4px;
+  padding: 0 5px;
+  height: 40px;
+  flex: none;
+}
+.gv-mini .gv-tools form button {
+  padding: 5px 10px;
+}
+.gv-mini .gv-button {
+  padding: 6px;
+}
+.gv-mini .gv-grip {
+  cursor: move;
+  justify-content: center;
+  width: 35px;
+  height: 30px;
+}
+.gv-mini .gv-parts {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.gv-mini .gv-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.gv-mini .gv-catalog {
+  padding: 12px;
+}
+.gv-mini .gv-tile strong {
+  font-size: 13px;
+}

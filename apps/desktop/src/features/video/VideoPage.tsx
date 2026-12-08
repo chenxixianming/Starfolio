@@ -1,445 +1,476 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Capybara_sea
+// Copyright (c) 2026 chenxixianming
 
 import {
   ArrowLeft,
-  Clock3,
-  LogIn,
-  LogOut,
+  ChevronLeft,
+  ChevronRight,
+  CirclePlay,
+  Clapperboard,
+  CornerUpLeft,
+  FastForward,
+  GripHorizontal,
+  History,
+  ListVideo,
+  Maximize,
   Maximize2,
-  Minimize2,
+  Minimize,
+  MonitorPlay,
+  Pause,
+  PictureInPicture2,
+  Play,
   RefreshCw,
+  Rewind,
+  Search,
+  Trash2,
   UserRound,
+  X,
 } from "lucide-react"
-import { useEffect } from "react"
-import { videoText } from "@/i18n/zh/video"
-import { videoControl, videoErrorCode, videoLeave } from "@/lib/backend/video"
-import { cn } from "@/lib/cn"
-import { receiver } from "@/lib/platform"
-import { usePage } from "@/lib/route"
+import { type ReactNode, useLayoutEffect, useRef } from "react"
+import { videoText as t } from "@/i18n/zh/video"
+import { clock, type Entry, type Hit, poster } from "@/lib/backend/video"
 import { useMiniStore } from "@/stores/miniStore"
-import { useVideoStore } from "@/stores/videoStore"
-import { videoErrorText } from "./errorText"
-import { formatClock, progressPercent } from "./format"
-import { MiniPlayer } from "./MiniPlayer"
-import { PlayerSlot } from "./PlayerSlot"
-import { VideoControls } from "./VideoControls"
-import { VideoHistory } from "./VideoHistory"
-import { VideoHome } from "./VideoHome"
-import { VideoSearchBox } from "./VideoSearchBox"
+import {
+  back,
+  control,
+  full,
+  home,
+  login,
+  logout,
+  manualResume,
+  patch,
+  play,
+  refresh,
+  remove,
+  retry,
+  search,
+  useVideoStore,
+} from "@/stores/videoStore"
+import { SiteSlot } from "./VideoSession"
+import "./guide.css"
 
-/** The Guides page: local search, history and controls around the native child. */
-export function VideoPage() {
-  const page = usePage()
-  const mini = useMiniStore(state => state.mini)
-  const view = useVideoStore(state => state.view)
-  const status = useVideoStore(state => state.status)
-  const fullscreen = useVideoStore(state => state.fullscreen)
-  const pending = useVideoStore(state => state.pendingSearch)
-  const consumePending = useVideoStore(state => state.consumePending)
-  const statusView = status?.view
-
-  useEffect(() => {
-    if (pending) void consumePending()
-  }, [pending, consumePending])
-
-  useEffect(() => {
-    if (page !== "video") return
-    if ((view === "home" || view === "history") && statusView === "watch") {
-      const generation = useVideoStore.getState().status?.generation ?? 0
-      void videoLeave(generation, "view")
-    }
-  }, [view, statusView, page])
-
-  if (receiver) return null
-  if (mini) return <MiniPage />
-  if (fullscreen && view === "watch") return <FullscreenView />
-
+function Button({
+  children,
+  label,
+  action,
+  disabled = false,
+}: {
+  children: ReactNode
+  label: string
+  action: () => void
+  disabled?: boolean
+}) {
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <Header />
-      <ErrorBanner />
-      <div className="flex min-h-0 flex-1 flex-col">
-        {view === "home" && <VideoHome />}
-        {view === "results" && <ResultsView />}
-        {view === "watch" && <WatchView />}
-        {view === "history" && (
-          <div className="min-h-0 flex-1 overflow-auto p-3">
-            <VideoHistory />
-          </div>
-        )}
-        {view === "login" && <LoginView />}
-      </div>
-    </div>
+    <button
+      type="button"
+      className="gv-button"
+      aria-label={label}
+      title={label}
+      onClick={action}
+      disabled={disabled}
+    >
+      {children}
+    </button>
   )
 }
-
-function Header() {
-  const view = useVideoStore(state => state.view)
-  const status = useVideoStore(state => state.status)
-  const query = useVideoStore(state => state.query)
-  const busy = useVideoStore(state => state.busy)
-  const search = useVideoStore(state => state.search)
-  const back = useVideoStore(state => state.back)
-  const showHistory = useVideoStore(state => state.showHistory)
-  const login = useVideoStore(state => state.login)
-  const logout = useVideoStore(state => state.logout)
-  const identity = status?.identity
-
+function Restore() {
   return (
-    <header className="flex h-12 flex-none items-center gap-2 border-border border-b bg-surface px-3">
-      {view !== "home" && (
-        <button
-          type="button"
-          onClick={() => void back()}
-          title={videoText.back}
-          aria-label={videoText.back}
-          className="flex size-8 flex-none cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60 hover:text-foreground"
-        >
-          <ArrowLeft size={17} aria-hidden />
-        </button>
+    <>
+      <span className="gv-grip" data-tauri-drag-region="" title={t.drag}>
+        <GripHorizontal size={15} className="pointer-events-none" />
+      </span>
+      <Button label={t.restore} action={() => void useMiniStore.getState().setMini(false)}>
+        <Maximize2 />
+      </Button>
+    </>
+  )
+}
+function Toolbar({ mini }: { mini: boolean }) {
+  const s = useVideoStore()
+  const signed = s.owner.startsWith("mid:")
+  return (
+    <header className="gv-tools">
+      {s.screen !== "home" && (
+        <Button label={t.back} action={back}>
+          <ArrowLeft />
+        </Button>
       )}
-      <span className="flex-none font-semibold text-sm">{videoText.title}</span>
-      <div className="min-w-0 flex-1">
-        <VideoSearchBox initial={query} busy={busy} onSearch={search} />
-      </div>
-      <button
-        type="button"
-        onClick={() => void showHistory()}
-        title={videoText.history}
-        aria-label={videoText.history}
-        className={cn(
-          "flex size-8 flex-none cursor-pointer items-center justify-center rounded-[6px] hover:bg-default/60 hover:text-foreground",
-          view === "history" ? "text-foreground" : "text-muted",
-        )}
+      {!mini && <h1>{t.nav}</h1>}
+      <form
+        onSubmit={e => {
+          e.preventDefault()
+          search(s.query)
+        }}
       >
-        <Clock3 size={17} aria-hidden />
-      </button>
-      {identity?.state === "signedIn" ? (
-        <div className="flex flex-none items-center gap-1">
-          <span className="flex items-center gap-1 rounded-[6px] bg-default/50 px-1.5 py-1 text-[12px] text-muted">
-            <UserRound size={13} aria-hidden />
-            <span className="max-w-28 truncate">
-              {videoText.signedIn(identity.name ?? videoText.official)}
-            </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            title={videoText.logout}
-            aria-label={videoText.logout}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60 hover:text-foreground"
-          >
-            <LogOut size={16} aria-hidden />
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => void login()}
-          title={videoText.login}
-          className="flex h-8 flex-none cursor-pointer items-center gap-1 rounded-[6px] border border-border px-2 text-[12px] text-muted hover:text-foreground"
-        >
-          <LogIn size={14} aria-hidden />
-          {videoText.login}
-        </button>
-      )}
+        <Search size={17} />
+        <input
+          aria-label={t.placeholder}
+          placeholder={t.placeholder}
+          value={s.query}
+          maxLength={200}
+          onKeyDown={e => {
+            if (e.key === "Enter" && e.nativeEvent.isComposing) e.preventDefault()
+          }}
+          onChange={e => patch({ query: e.target.value })}
+        />
+        <button type="submit">{t.search}</button>
+      </form>
+      <Button label={t.history} action={() => home("history")}>
+        <History />
+        {!mini && t.history}
+      </Button>
+      <Button label={signed ? t.logout : t.login} action={() => (signed ? void logout() : login())}>
+        <UserRound />
+        {!mini && (signed ? s.owner.slice(4) : t.login)}
+      </Button>
+      {mini && <Restore />}
     </header>
   )
 }
-
-function ErrorBanner() {
-  const error = useVideoStore(state => state.error)
-  const retry = useVideoStore(state => state.retry)
-  const setError = useVideoStore(state => state.setError)
-  if (!error) return null
+function Tile({ entry, erase = false }: { entry: Entry | Hit; erase?: boolean }) {
+  const local = "position" in entry
+  const url = poster(entry.cover)
+  const resume = local ? entry : undefined
+  const played = local
+    ? null
+    : entry.plays >= 10000
+      ? (entry.plays / 10000).toFixed(1) + t.tenK
+      : entry.plays
   return (
-    <div className="flex flex-none items-center gap-2 border-(--err)/30 border-b bg-(--err)/10 px-3 py-1.5 text-[12px] text-(--err)">
-      <span className="min-w-0 flex-1 truncate">{videoErrorText(error)}</span>
+    <article className="gv-tile">
       <button
         type="button"
-        onClick={() => void retry()}
-        className="flex flex-none cursor-pointer items-center gap-1 rounded-[5px] px-1.5 py-0.5 hover:bg-(--err)/10"
+        className="gv-open"
+        onClick={() => play(entry.bvid, resume?.page ?? 1, resume)}
       >
-        <RefreshCw size={12} aria-hidden />
-        {videoText.retry}
-      </button>
-      <button
-        type="button"
-        onClick={() => setError(null)}
-        className="flex-none cursor-pointer rounded-[5px] px-1.5 py-0.5 hover:bg-(--err)/10"
-      >
-        {videoText.cancel}
-      </button>
-    </div>
-  )
-}
-
-function ResultsView() {
-  const query = useVideoStore(state => state.query)
-  const error = useVideoStore(state => state.error)
-  const failed = error === "SEARCH_UNAVAILABLE" || error === "HOST_UNSUPPORTED"
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-8 flex-none items-center gap-2 border-border border-b px-3 text-[11px] text-muted">
-        <span className="min-w-0 flex-1 truncate">{videoText.resultsFor(query)}</span>
-        <span className="hidden flex-none sm:inline">{videoText.sourceNote}</span>
-      </div>
-      <PlayerSlot active={!failed} className="min-h-0 flex-1" />
-    </div>
-  )
-}
-
-function WatchView() {
-  const status = useVideoStore(state => state.status)
-  const open = useVideoStore(state => state.open)
-  const setError = useVideoStore(state => state.setError)
-  const current = status?.current
-  const playback = status?.playback ?? null
-  const generation = status?.generation ?? 0
-  const resumeBlocked = status?.resumeBlocked
-  if (!current) {
-    return <p className="p-4 text-sm text-muted">{videoText.loading}</p>
-  }
-  const percent = progressPercent(playback?.position ?? 0, playback?.duration ?? 0)
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3 lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="relative aspect-video w-full overflow-hidden rounded-[10px] border border-border bg-black">
-          <PlayerSlot active className="absolute inset-0" />
-        </div>
-        <div className="flex items-center gap-2">
-          <VideoControls playback={playback} generation={generation} />
-          <span className="ml-auto flex-none tabular text-[12px] text-muted">
-            {formatClock(playback?.position ?? 0)} / {formatClock(playback?.duration ?? 0)}
-          </span>
-        </div>
-        {status?.historyError && (
-          <p className="text-[11px] text-(--err)">{videoErrorText(status.historyError)}</p>
-        )}
-        {resumeBlocked != null && (
-          <button
-            type="button"
-            onClick={() => {
-              videoControl(generation, { type: "seekTo", seconds: resumeBlocked }).catch(
-                (error: unknown) => setError(videoErrorCode(error)),
-              )
-            }}
-            className="flex cursor-pointer items-center gap-1 self-start rounded-[6px] border border-border px-2 py-1 text-[12px] text-(--accent-text) hover:bg-default/40"
-          >
-            {videoText.resumeBlocked(formatClock(resumeBlocked))} · {videoText.resumeNow}
-          </button>
-        )}
-        <p className="text-[11px] text-muted">{videoText.playerNote}</p>
-      </div>
-      <aside className="flex w-full flex-none flex-col gap-3 overflow-visible lg:w-[290px] lg:overflow-auto">
-        <div>
-          <h2 className="font-semibold text-[15px] leading-snug">
-            {current.title || current.bvid}
-          </h2>
-          <p className="mt-0.5 text-[12px] text-muted">{current.author || videoText.official}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-default">
-            <span
-              className="block h-full rounded-full bg-accent"
-              style={{ width: `${percent}%` }}
+        <div className="gv-pic">
+          <MonitorPlay size={30} />
+          {url && (
+            <img
+              src={url}
+              loading="lazy"
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={e => {
+                e.currentTarget.hidden = true
+              }}
             />
+          )}
+          <span>
+            {local
+              ? entry.ended
+                ? t.completed
+                : clock(entry.position) + " / " + clock(entry.duration)
+              : entry.duration}
           </span>
-          <span className="flex-none tabular text-[11px] text-muted">
-            {formatClock(playback?.position ?? 0)}
-          </span>
-        </div>
-        <div>
-          <p className="mb-1 text-[12px] text-muted">{videoText.parts}</p>
-          {status.parts.length === 0 ? (
-            <p className="text-[11px] text-muted">{videoText.loading}</p>
-          ) : (
-            <div className="flex flex-col gap-0.5">
-              {status.parts.map(part => (
-                <button
-                  key={part.page}
-                  type="button"
-                  onClick={() => void open(current.bvid, part.page)}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-[5px] px-1.5 py-1 text-left text-[12px] transition-colors",
-                    part.page === current.part
-                      ? "bg-(--accent-soft) text-foreground"
-                      : "text-muted hover:bg-default/50 hover:text-foreground",
-                  )}
-                >
-                  <span className="flex-none tabular">{videoText.part(part.page)}</span>
-                  <span className="min-w-0 flex-1 truncate">{part.title}</span>
-                  {part.durationMs > 0 && (
-                    <span className="flex-none tabular text-[10px]">
-                      {formatClock(part.durationMs / 1000)}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
+          {local && entry.duration > 0 && (
+            <i style={{ width: Math.min(100, (100 * entry.position) / entry.duration) + "%" }} />
           )}
         </div>
-        {current.completed && <p className="text-[12px] text-(--ok)">{videoText.completed}</p>}
-        <p className="text-[11px] text-muted">{videoText.localOnly}</p>
-      </aside>
-    </div>
-  )
-}
-
-function LoginView() {
-  const back = useVideoStore(state => state.back)
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-none items-start gap-3 border-border border-b p-3">
-        <div className="min-w-0 flex-1">
-          <p className="font-medium text-sm">{videoText.loginTitle}</p>
-          <p className="mt-1 max-w-2xl text-[12px] text-muted">{videoText.loginNote}</p>
-          <p className="mt-1 text-[11px] text-muted">{videoText.loginOfficial}</p>
+        <strong title={entry.title}>{entry.title}</strong>
+        <div className="gv-caption">
+          {local ? (
+            <>
+              <span>P{entry.page}</span> {entry.part || entry.author}
+            </>
+          ) : (
+            <>
+              {entry.author} · {played} {t.watch}
+            </>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={() => void back()}
-          className="flex-none cursor-pointer rounded-[6px] border border-border px-2 py-1 text-[12px] text-muted hover:text-foreground"
-        >
-          {videoText.loginCancel}
-        </button>
-      </div>
-      <PlayerSlot active className="min-h-0 flex-1" />
-    </div>
-  )
-}
-
-function FullscreenView() {
-  const status = useVideoStore(state => state.status)
-  const setFullscreen = useVideoStore(state => state.setFullscreen)
-  const current = status?.current
-  return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      <PlayerSlot active className="min-h-0 flex-1" />
-      <div className="flex h-10 flex-none items-center gap-2 border-border border-t bg-surface px-2">
-        <VideoControls
-          playback={status?.playback ?? null}
-          generation={status?.generation ?? 0}
-          fullscreen
-        />
-        <span className="min-w-0 flex-1 truncate text-[12px] text-muted">
-          {current?.title ?? videoText.title}
-        </span>
-        <button
-          type="button"
-          onClick={() => setFullscreen(false)}
-          className="flex flex-none cursor-pointer items-center gap-1 rounded-[6px] border border-border px-2 py-1 text-[12px] text-muted hover:text-foreground"
-        >
-          <Minimize2 size={13} aria-hidden />
-          {videoText.exitFullscreen}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function MiniPage() {
-  const view = useVideoStore(state => state.view)
-  if (view === "watch") return <MiniPlayer />
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <MiniHeader />
-      {view === "home" ? (
-        <div className="min-h-0 flex-1 overflow-auto">
-          <VideoHome compact />
-        </div>
-      ) : view === "history" ? (
-        <div className="min-h-0 flex-1 overflow-auto p-2">
-          <VideoHistory compact />
-        </div>
-      ) : (
-        <PlayerSlot active className="h-[360px] w-full flex-none" />
-      )}
-    </div>
-  )
-}
-
-function MiniHeader() {
-  const view = useVideoStore(state => state.view)
-  const status = useVideoStore(state => state.status)
-  const query = useVideoStore(state => state.query)
-  const busy = useVideoStore(state => state.busy)
-  const search = useVideoStore(state => state.search)
-  const back = useVideoStore(state => state.back)
-  const showHistory = useVideoStore(state => state.showHistory)
-  const login = useVideoStore(state => state.login)
-  const logout = useVideoStore(state => state.logout)
-  const hide = useMiniStore(state => state.setMini)
-  const identity = status?.identity
-
-  return (
-    <div className="flex h-10 w-full flex-none items-center gap-1 border-border border-b bg-surface px-1">
-      {view !== "home" && (
-        <button
-          type="button"
-          onClick={() => void back()}
-          title={videoText.back}
-          aria-label={videoText.back}
-          className="flex size-7 flex-none cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60 hover:text-foreground"
-        >
-          <ArrowLeft size={15} aria-hidden />
-        </button>
-      )}
-      {view === "results" ? (
-        <VideoSearchBox initial={query} busy={busy} compact onSearch={search} />
-      ) : (
-        <span className="min-w-0 flex-1 truncate px-1 font-medium text-[13px]">
-          {view === "history"
-            ? videoText.history
-            : view === "login"
-              ? videoText.loginTitle
-              : videoText.title}
-        </span>
-      )}
-      {view !== "history" && view !== "login" && (
-        <button
-          type="button"
-          onClick={() => void showHistory()}
-          title={videoText.history}
-          aria-label={videoText.history}
-          className="flex size-7 flex-none cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60 hover:text-foreground"
-        >
-          <Clock3 size={14} aria-hidden />
-        </button>
-      )}
-      {identity?.state === "signedIn" ? (
-        <button
-          type="button"
-          onClick={() => void logout()}
-          title={videoText.logout}
-          aria-label={videoText.logout}
-          className="flex size-7 flex-none cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60 hover:text-foreground"
-        >
-          <LogOut size={14} aria-hidden />
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => void login()}
-          title={videoText.login}
-          aria-label={videoText.login}
-          className="flex size-7 flex-none cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60 hover:text-foreground"
-        >
-          <LogIn size={14} aria-hidden />
-        </button>
-      )}
-      <span data-tauri-drag-region="" aria-hidden className="min-w-1 flex-1 self-stretch" />
-      <button
-        type="button"
-        onClick={() => void hide(false)}
-        title={videoText.controls.restore}
-        aria-label={videoText.controls.restore}
-        className="flex size-7 flex-none cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60 hover:text-foreground"
-      >
-        <Maximize2 size={14} aria-hidden />
       </button>
+      {erase && resume && (
+        <Button label={t.remove} action={() => void remove(resume)}>
+          <X />
+        </Button>
+      )}
+    </article>
+  )
+}
+function Catalog() {
+  const s = useVideoStore()
+  const ref = useRef<HTMLDivElement>(null)
+  const results = s.screen === "results",
+    archive = s.screen === "history"
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node || s.generation !== useVideoStore.getState().generation) return
+    node.scrollTop = useVideoStore.getState().scroll
+  }, [s.generation])
+  const latest = [...new Set(s.history.map(row => row.bvid))]
+    .map(id => s.history.find(row => row.bvid === id))
+    .filter((row): row is Entry => !!row && !row.ended)
+    .slice(0, 4)
+  const rows = results
+    ? s.cards
+    : archive
+      ? s.history
+      : s.history.filter(row => !latest.includes(row)).slice(0, 12)
+  return (
+    <div
+      className="gv-catalog"
+      ref={ref}
+      onScroll={e => {
+        patch({ scroll: e.currentTarget.scrollTop })
+      }}
+    >
+      {s.screen === "home" && latest.length > 0 && (
+        <>
+          <h2>
+            <CirclePlay />
+            {t.continue}
+          </h2>
+          <div className="gv-grid">
+            {latest.map(row => (
+              <Tile key={row.bvid} entry={row} />
+            ))}
+          </div>
+        </>
+      )}
+      {(results || archive || rows.length > 0) && (
+        <div className="gv-row">
+          <h2>{results ? t.searchResult : archive ? t.history : t.recent}</h2>
+          {results && (
+            <Button label={t.web} action={() => search(s.term, s.page, true)}>
+              {t.web}
+            </Button>
+          )}
+          {archive && rows.length > 0 && (
+            <Button
+              label={t.clear}
+              action={() => {
+                if (window.confirm(t.confirm)) void remove(null)
+              }}
+            >
+              <Trash2 />
+              {t.clear}
+            </Button>
+          )}
+        </div>
+      )}
+      {archive && <p className="gv-muted">{t.private}</p>}
+      {s.loading ? (
+        <div className="gv-empty">{t.load}</div>
+      ) : rows.length ? (
+        <div className="gv-grid">
+          {rows.map(row => (
+            <Tile
+              key={row.bvid + ("page" in row ? row.cid + "-" + row.page : "")}
+              entry={row}
+              erase={archive}
+            />
+          ))}
+        </div>
+      ) : (
+        (results || archive || !latest.length) && (
+          <div className="gv-empty">
+            <Clapperboard size={38} />
+            <h2>{results ? t.noResults : archive ? t.empty : t.emptySearch}</h2>
+            {!results && <p>{t.emptyHint}</p>}
+          </div>
+        )
+      )}
+      {results && !s.loading && (
+        <footer className="gv-row">
+          <Button
+            label={t.previous}
+            disabled={s.page <= 1}
+            action={() => search(s.term, s.page - 1)}
+          >
+            <ChevronLeft />
+            {t.previous}
+          </Button>
+          <span>
+            {s.page} / {s.pages}
+          </span>
+          <Button
+            label={t.next}
+            disabled={s.page >= s.pages}
+            action={() => search(s.term, s.page + 1)}
+          >
+            {t.next}
+            <ChevronRight />
+          </Button>
+        </footer>
+      )}
+      {archive && s.more && (
+        <Button label={t.more} action={() => void refresh(true)}>
+          {t.more}
+        </Button>
+      )}
+    </div>
+  )
+}
+function Parts() {
+  const { media, selected } = useVideoStore()
+  return (
+    <aside className="gv-parts">
+      <h2>
+        <ListVideo />
+        {t.parts} {media?.parts.length || 1}
+      </h2>
+      {media?.parts.length ? (
+        media.parts.map(p => (
+          <button
+            key={p.page}
+            type="button"
+            className="gv-episode"
+            aria-current={media.page === p.page}
+            onClick={() => play(selected, p.page)}
+          >
+            <span>P{p.page}</span>
+            {p.part}
+          </button>
+        ))
+      ) : (
+        <p className="gv-muted">{t.single}</p>
+      )}
+    </aside>
+  )
+}
+function Controls({ mini }: { mini: boolean }) {
+  const { media: v, fullscreen, drawer } = useVideoStore()
+  const speeds = [1, 1.25, 1.5, 1.75, 2, 0.75]
+  return (
+    <div className="gv-controls">
+      {mini && (
+        <Button label={t.back} action={back}>
+          <ArrowLeft />
+        </Button>
+      )}
+      <Button label={t.rewind} action={() => control("skip", -10)}>
+        <Rewind />
+      </Button>
+      <Button label={v?.paused ? t.play : t.pause} action={() => control("play")}>
+        {v?.paused ? <Play /> : <Pause />}
+      </Button>
+      <Button label={t.forward} action={() => control("skip", 10)}>
+        <FastForward />
+      </Button>
+      <span>{clock(v?.position ?? 0)}</span>
+      <input
+        className="min-w-0 flex-1"
+        aria-label={t.timeline}
+        type="range"
+        min={0}
+        max={v?.duration || 1}
+        step={1}
+        value={v?.position ?? 0}
+        onChange={e => control("seek", Number(e.target.value))}
+      />
+      <span>{clock(v?.duration ?? 0)}</span>
+      <Button
+        label={t.rate}
+        action={() =>
+          control("speed", speeds[(speeds.indexOf(v?.rate ?? 1) + 1) % speeds.length] ?? 1)
+        }
+      >
+        {v?.rate ?? 1}×
+      </Button>
+      {!fullscreen && (
+        <Button label={t.parts} action={() => patch({ drawer: !drawer })}>
+          <ListVideo />
+        </Button>
+      )}
+      {mini ? (
+        <Restore />
+      ) : (
+        <>
+          {!fullscreen && (
+            <Button label={t.mini} action={() => void useMiniStore.getState().setMini(true)}>
+              <PictureInPicture2 />
+            </Button>
+          )}
+          <Button label={fullscreen ? t.exitFull : t.fullscreen} action={() => full(!fullscreen)}>
+            {fullscreen ? <Minimize /> : <Maximize />}
+          </Button>
+        </>
+      )}
+    </div>
+  )
+}
+function Watch({ mini }: { mini: boolean }) {
+  const s = useVideoStore()
+  return (
+    <>
+      {!mini && !s.fullscreen && (
+        <header className="gv-tools">
+          <Button label={t.back} action={back}>
+            <ArrowLeft />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate">{s.media?.title || s.selected}</h1>
+            <p className="gv-caption">
+              {s.media?.author} {s.media?.part}
+            </p>
+          </div>
+          <Button label={t.history} action={() => home("history")}>
+            <History />
+            {t.history}
+          </Button>
+        </header>
+      )}
+      <div className="gv-watch">
+        <div className="gv-center">
+          {mini && s.drawer ? (
+            <Parts />
+          ) : (
+            <div className="gv-frame">
+              <SiteSlot />
+            </div>
+          )}
+          <Controls mini={mini} />
+        </div>
+        {!mini && !s.fullscreen && !s.drawer && (s.media?.parts.length ?? 0) > 1 && <Parts />}
+      </div>
+    </>
+  )
+}
+export function VideoPage() {
+  const s = useVideoStore()
+  const mini = useMiniStore(m => m.mini)
+  return (
+    <div className={mini ? "gv gv-mini" : "gv"}>
+      {s.screen !== "watch" && <Toolbar mini={mini} />}
+      {s.notice && (
+        <div role="status" className="gv-note">
+          {s.notice === t.resume ? (
+            <Button action={manualResume} label={t.resume}>
+              {t.resume}
+            </Button>
+          ) : (
+            s.notice
+          )}
+        </div>
+      )}
+      {s.error ? (
+        <div role="alert" className="gv-empty">
+          <p>{s.error}</p>
+          <div className="gv-row">
+            <Button label={t.back} action={back}>
+              <CornerUpLeft />
+              {t.back}
+            </Button>
+            <Button label={t.retry} action={retry}>
+              <RefreshCw />
+              {t.retry}
+            </Button>
+            {mini && s.screen === "watch" && <Restore />}
+          </div>
+        </div>
+      ) : s.screen === "watch" ? (
+        <Watch mini={mini} />
+      ) : s.screen === "login" || s.screen === "web" ? (
+        <>
+          <p className="gv-note">{s.screen === "login" ? t.loginHint : t.fallback}</p>
+          <div className="min-h-0 flex-1">
+            <SiteSlot />
+          </div>
+        </>
+      ) : (
+        <Catalog />
+      )}
     </div>
   )
 }
