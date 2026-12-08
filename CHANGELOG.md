@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-09
+
+### 新增
+
+- 攻略视频支持全局快捷键：仅在游戏连接状态为绿色且攻略页在前台时生效。默认 Caps Lock 暂停/继续，← 快退 5 秒，→ 快进 15 秒，↓ 下一集；可在设置中改键。快捷键由已提权的同步助手捕获，游戏以管理员权限运行时也能生效。
+
+### 变更
+
+- 小窗模式的拖动按钮和还原按钮统一到右下角，攻略首页、搜索页、观看页和其他标签页使用同一组半透明控件。
+- 测试版更新通道同时检查测试通道和正式版最新版本；正式版比最后一个测试版新时，测试版也能升级到正式版。
+- 测试版版本号使用 `-alphaN`、`-betaN` 后缀，正式版每次只增加补丁号。
+
 ## [0.8.4-beta1] - 2026-12-09
 
 ### 新增
@@ -501,7 +513,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-beta1...v0.8.4
 [0.8.4-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-alpha1...v0.8.4-beta1
 [0.8.4-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.3...v0.8.4-alpha1
 [0.8.3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...v0.8.3
