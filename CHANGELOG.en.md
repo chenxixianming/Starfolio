@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.4-beta1] - 2026-12-09
+
 ### Added
 
 - Global shortcuts for guide videos, active only while the game connection is green and the guide page is in front: Caps Lock pauses or resumes, ← rewinds 5 seconds, → forwards 15 seconds and ↓ goes to the next episode by default. They can be rebound in Settings. The elevated sync helper captures them, so they also work when the game runs as administrator.
@@ -629,7 +631,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-beta1...HEAD
+[0.8.4-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-alpha1...v0.8.4-beta1
 [0.8.4-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.3...v0.8.4-alpha1
 [0.8.3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...v0.8.2
