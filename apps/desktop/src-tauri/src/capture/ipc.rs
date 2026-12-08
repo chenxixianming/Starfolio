@@ -112,9 +112,10 @@ impl Command {
             (1, []) => Self::Bye,
             (2, body) if body.len() == 17 => {
                 let mut keys = [0; 4];
-                for (key, chunk) in keys.iter_mut().zip(body[..16].chunks_exact(4)) {
+                for (index, key) in keys.iter_mut().enumerate() {
+                    let start = index * 4;
                     *key = u32::from_le_bytes(
-                        chunk
+                        body[start..start + 4]
                             .try_into()
                             .map_err(|_| invalid("a key of the wrong size"))?,
                     );
