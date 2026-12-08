@@ -20,6 +20,9 @@ const GITHUB_ENDPOINT: &str =
 /// The mirror marks a release its latest only once its files check out.
 const CNB_ENDPOINT: &str =
     "https://cnb.cool/chenxixianming/Starfolio/-/releases/latest/download/latest.json";
+/// The mutable pre-release asset updated by every test build.
+const TEST_ENDPOINT: &str =
+    "https://github.com/chenxixianming/Starfolio/releases/download/test-latest/latest.json";
 /// The installer's entry in latest.json, which the connection test samples.
 const INSTALLER_TARGET: &str = "windows-x86_64";
 /// How long each source's check may take when there are two, and each request
@@ -44,6 +47,14 @@ pub enum Route {
     Cnb,
 }
 
+/// Stable releases or the test channel; picked on the About page.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Channel {
+    Stable,
+    Test,
+}
+
 pub fn endpoint(source: Source) -> Url {
     let url = match source {
         Source::Github => GITHUB_ENDPOINT,
@@ -54,12 +65,18 @@ pub fn endpoint(source: Source) -> Url {
 
 /// The addresses to check. A build whose tauri.conf.json lists other
 /// addresses than GitHub's (a test build's local server) keeps them.
-pub fn endpoints(configured: &[String], route: Route) -> Vec<Url> {
-    if configured != [GITHUB_ENDPOINT] {
+pub fn endpoints(configured: &[String], route: Route, channel: Channel) -> Vec<Url> {
+    let standard = configured == [GITHUB_ENDPOINT]
+        || configured == [TEST_ENDPOINT, GITHUB_ENDPOINT]
+        || configured == [GITHUB_ENDPOINT, TEST_ENDPOINT];
+    if !standard {
         return configured
             .iter()
             .filter_map(|url| url.parse().ok())
             .collect();
+    }
+    if channel == Channel::Test {
+        return vec![TEST_ENDPOINT.parse().expect("the test endpoint is valid")];
     }
     match route {
         Route::Auto => vec![endpoint(Source::Github), endpoint(Source::Cnb)],
@@ -154,22 +171,36 @@ pub struct Probe {
 /// Tries both sources at once: reads each one's latest.json, then the start
 /// of its installer, for how fast an update would come from it.
 #[tauri::command]
-pub async fn probe_update_sources() -> Vec<Probe> {
+pub async fn probe_update_sources(channel: Channel) -> Vec<Probe> {
     let client = client();
-    let tasks = [Source::Github, Source::Cnb].map(|source| {
-        let client = client.clone();
-        tauri::async_runtime::spawn(async move {
-            match client {
-                Ok(client) => probe(&client, source).await,
-                Err(error) => Probe::failed(source, None, error),
-            }
+    let targets: Vec<(Source, Url)> = if channel == Channel::Test {
+        vec![(
+            Source::Github,
+            TEST_ENDPOINT.parse().expect("the test endpoint is valid"),
+        )]
+    } else {
+        vec![
+            (Source::Github, endpoint(Source::Github)),
+            (Source::Cnb, endpoint(Source::Cnb)),
+        ]
+    };
+    let tasks: Vec<_> = targets
+        .into_iter()
+        .map(|(source, address)| {
+            let client = client.clone();
+            tauri::async_runtime::spawn(async move {
+                match client {
+                    Ok(client) => probe(&client, source, address).await,
+                    Err(error) => Probe::failed(source, None, error),
+                }
+            })
         })
-    });
+        .collect();
     let mut probes = Vec::with_capacity(tasks.len());
-    for (task, source) in tasks.into_iter().zip([Source::Github, Source::Cnb]) {
+    for task in tasks {
         probes.push(
             task.await
-                .unwrap_or_else(|err| Probe::failed(source, None, err.to_string())),
+                .unwrap_or_else(|err| Probe::failed(Source::Github, None, err.to_string())),
         );
     }
     tracing::info!(
@@ -191,9 +222,9 @@ impl Probe {
     }
 }
 
-async fn probe(client: &Client, source: Source) -> Probe {
+async fn probe(client: &Client, source: Source, address: Url) -> Probe {
     let started = Instant::now();
-    let (version, installer) = match manifest(client, source).await {
+    let (version, installer) = match manifest(client, address).await {
         Ok(found) => found,
         Err(error) => return Probe::failed(source, None, error),
     };
@@ -220,9 +251,9 @@ fn describe(err: reqwest::Error) -> String {
 }
 
 /// The version latest.json names and its installer's address.
-async fn manifest(client: &Client, source: Source) -> Result<(String, Url), String> {
+async fn manifest(client: &Client, address: Url) -> Result<(String, Url), String> {
     let json: serde_json::Value = client
-        .get(endpoint(source))
+        .get(address)
         .send()
         .await
         .and_then(reqwest::Response::error_for_status)
@@ -290,10 +321,13 @@ mod tests {
     #[test]
     fn the_release_checks_the_picked_sources() {
         let release = [GITHUB_ENDPOINT.to_owned()];
-        let both = endpoints(&release, Route::Auto);
+        let both = endpoints(&release, Route::Auto, Channel::Stable);
         assert_eq!(both, [endpoint(Source::Github), endpoint(Source::Cnb)]);
-        assert_eq!(endpoints(&release, Route::Cnb), [endpoint(Source::Cnb)]);
-        assert!(endpoints(&[], Route::Auto).is_empty());
+        assert_eq!(
+            endpoints(&release, Route::Cnb, Channel::Stable),
+            [endpoint(Source::Cnb)]
+        );
+        assert!(endpoints(&[], Route::Auto, Channel::Stable).is_empty());
     }
 
     #[test]
@@ -304,6 +338,23 @@ mod tests {
         assert_eq!(fastest(&[None, Some(1)]), Some(1));
         assert_eq!(fastest(&[Some(5), Some(5)]), Some(0));
         assert_eq!(fastest(&[None, None]), None);
+    }
+
+    #[test]
+    fn the_test_channel_uses_the_test_asset() {
+        let release = [GITHUB_ENDPOINT.to_owned()];
+        let test = endpoints(&release, Route::Cnb, Channel::Test);
+        assert_eq!(test.len(), 1);
+        assert_eq!(test[0].as_str(), TEST_ENDPOINT);
+        let pair = [TEST_ENDPOINT.to_owned(), GITHUB_ENDPOINT.to_owned()];
+        assert_eq!(
+            endpoints(&pair, Route::Auto, Channel::Stable),
+            [endpoint(Source::Github), endpoint(Source::Cnb)]
+        );
+        assert_eq!(
+            endpoints(&pair, Route::Auto, Channel::Test)[0].as_str(),
+            TEST_ENDPOINT
+        );
     }
 
     #[test]
@@ -323,7 +374,7 @@ mod tests {
     #[test]
     fn a_build_with_its_own_address_keeps_it() {
         let local = ["http://127.0.0.1:8000/latest.json".to_owned()];
-        let picked = endpoints(&local, Route::Cnb);
+        let picked = endpoints(&local, Route::Cnb, Channel::Stable);
         assert_eq!(picked.len(), 1);
         assert_eq!(picked[0].as_str(), local[0]);
         assert_eq!(source_of(&picked[0]), Source::Github);

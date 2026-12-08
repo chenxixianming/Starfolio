@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
+### Added
+
+- A Windows-only built-in Bilibili guide player: search and watch Bilibili videos in the main window, with official QR/password sign-in, part resume, the mini layout, fullscreen and local viewing history.
+- The About page's update card now has a Stable / Test channel: Stable uses normal releases; Test checks the `test-latest` pre-release channel for early acceptance.
+
+### Changed
+
+- Stable version tags now publish the release directly; test builds use GitHub pre-releases and a separate test update channel, so the two do not overwrite each other.
+
 ## [0.7.4] - 2026-12-08
 
 ### Changed
@@ -583,7 +594,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2

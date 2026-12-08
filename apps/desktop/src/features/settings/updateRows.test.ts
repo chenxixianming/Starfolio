@@ -16,10 +16,10 @@ const t = text.settings
 
 describe("update sources", () => {
   it("checks the route picked, whatever the interface language", async () => {
-    useUpdateStore.setState({ route: "auto", status: "idle" })
+    useUpdateStore.setState({ route: "auto", channel: "stable", status: "idle" })
     vi.mocked(checkUpdate).mockResolvedValueOnce(null)
     await useUpdateStore.getState().check()
-    expect(checkUpdate).toHaveBeenLastCalledWith("auto")
+    expect(checkUpdate).toHaveBeenLastCalledWith("auto", false, "stable")
     expect(useUpdateStore.getState().status).toBe("upToDate")
   })
 })

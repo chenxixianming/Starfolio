@@ -3,7 +3,7 @@
 
 import { Button } from "@heroui/react"
 import { text } from "@/i18n"
-import { type SourceProbe, UPDATE_ROUTES } from "@/lib/backend"
+import { type SourceProbe, UPDATE_CHANNELS, UPDATE_ROUTES } from "@/lib/backend"
 import { cn } from "@/lib/cn"
 import { formatNumber } from "@/lib/format"
 import { useUpdateStore } from "@/stores/updateStore"
@@ -12,14 +12,34 @@ import { ROW_BUTTON, Segments } from "./parts"
 const t = text.settings
 
 const ROUTES = UPDATE_ROUTES.map(route => ({ value: route, label: t.updateRoutes[route] }))
+const CHANNELS = UPDATE_CHANNELS.map(channel => ({
+  value: channel,
+  label: t.updateChannels[channel],
+}))
+
+/** Stable releases or the test channel; the About page's update card shows it. */
+export function UpdateChannelRow() {
+  const channel = useUpdateStore(s => s.channel)
+  return (
+    <Segments
+      label={t.updateChannel}
+      hint={t.updateChannelHint}
+      value={channel}
+      options={CHANNELS}
+      onPick={picked => useUpdateStore.getState().setChannel(picked)}
+    />
+  )
+}
 
 /** Where updates come from; the About page's update card and the welcome guide both show it. */
 export function UpdateRouteRow() {
   const route = useUpdateStore(s => s.route)
+  const channel = useUpdateStore(s => s.channel)
   return (
     <Segments
       label={t.updateRoute}
       hint={t.updateRouteHint}
+      disabledHint={channel === "test" ? t.updateRouteTestHint : undefined}
       value={route}
       options={ROUTES}
       onPick={picked => useUpdateStore.getState().setRoute(picked)}
@@ -45,11 +65,14 @@ export function probeLine(probe: SourceProbe) {
 /** Tries both sources on demand: whether each answers, and how fast it downloads. */
 export function UpdateProbeRow() {
   const { running, probes, error } = useUpdateStore(s => s.test)
+  const channel = useUpdateStore(s => s.channel)
   return (
     <div className="flex items-center justify-between gap-6 border-(--separator) border-t py-3.5">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-medium text-sm">{t.probe}</span>
-        <span className="text-[12px] text-muted">{t.probeHint}</span>
+        <span className="text-[12px] text-muted">
+          {channel === "test" ? t.probeHintTest : t.probeHint}
+        </span>
         {probes?.map(p => (
           <span
             key={p.source}

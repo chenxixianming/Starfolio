@@ -13,7 +13,9 @@ import {
   probeUpdateSources,
   type SourceProbe,
   toBackendError,
+  UPDATE_CHANNELS,
   UPDATE_ROUTES,
+  type UpdateChannel,
   type UpdateInfo,
   type UpdateProgress,
   type UpdateRoute,
@@ -49,6 +51,7 @@ type UpdateState = {
   error: string | null
   autoCheck: boolean
   route: UpdateRoute
+  channel: UpdateChannel
   test: SourceTest
   load: () => Promise<void>
   check: (manual?: boolean) => Promise<void>
@@ -56,6 +59,7 @@ type UpdateState = {
   install: (always?: boolean) => Promise<void>
   setAutoCheck: (on: boolean) => void
   setRoute: (route: UpdateRoute) => void
+  setChannel: (channel: UpdateChannel) => void
   testSources: () => Promise<void>
 }
 
@@ -63,10 +67,16 @@ type UpdateState = {
 type SourceTest = { running: boolean; probes: SourceProbe[] | null; error: string | null }
 
 const ROUTE_KEY = "starfolio:update:route"
+const CHANNEL_KEY = "starfolio:update:channel"
 
 function readRoute(): UpdateRoute {
   const stored = readStored(ROUTE_KEY)
   return isOneOf(UPDATE_ROUTES, stored) ? stored : "auto"
+}
+
+function readChannel(): UpdateChannel {
+  const stored = readStored(CHANNEL_KEY)
+  return isOneOf(UPDATE_CHANNELS, stored) ? stored : "stable"
 }
 
 const AUTO_CHECK_KEY = "starfolio:update:autoCheck"
@@ -83,10 +93,10 @@ let timer: ReturnType<typeof setTimeout> | undefined
  * the check just before installing, which must not wait long.
  */
 async function refreshReady(quick: boolean) {
-  const { route, update: kept } = useUpdateStore.getState()
+  const { route, channel, update: kept } = useUpdateStore.getState()
   let found: UpdateInfo | null
   try {
-    found = await checkUpdate(route, quick)
+    found = await checkUpdate(route, quick, channel)
   } catch {
     // The version downloaded still installs; the next check may reach a newer one.
     return true
@@ -118,6 +128,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   error: null,
   autoCheck: readStored(AUTO_CHECK_KEY) !== "off",
   route: readRoute(),
+  channel: readChannel(),
   test: { running: false, probes: null, error: null },
 
   async load() {
@@ -132,7 +143,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
 
   /** Automatic checks (manual = false) fail quietly; the next one may work. */
   async check(manual = true) {
-    const { status: before, failed, error, route } = get()
+    const { status: before, failed, error, route, channel } = get()
     if (["checking", "downloading", "restarting"].includes(before)) return
     if (before === "ready") {
       await refreshReady(false)
@@ -140,7 +151,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     }
     set({ status: "checking", failed: null, error: null })
     try {
-      const update = await checkUpdate(route)
+      const update = await checkUpdate(route, false, channel)
       if (!update) {
         set({ update: null, status: "upToDate" })
         return
@@ -153,7 +164,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
         if (get().status === "ready") await get().install(true)
       } else set({ status: "available" })
     } catch (e) {
-      const moved = get().route !== route
+      const moved = get().route !== route || get().channel !== channel
       if (manual && !moved)
         set({ status: "error", failed: "check", error: toBackendError(e).message })
       // A failure on a route left behind, this one or an earlier one, says
@@ -207,11 +218,33 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     else set({ route })
   },
 
+  setChannel(channel) {
+    if (channel === get().channel) return
+    if (["checking", "downloading", "restarting"].includes(get().status)) return
+    writeStored(CHANNEL_KEY, channel)
+    set({
+      channel,
+      status: "idle",
+      update: null,
+      progress: null,
+      failed: null,
+      error: null,
+      test: { running: false, probes: null, error: null },
+    })
+    void get().check()
+  },
+
   async testSources() {
     if (get().test.running) return
     set({ test: { running: true, probes: null, error: null } })
     try {
-      set({ test: { running: false, probes: await probeUpdateSources(), error: null } })
+      set({
+        test: {
+          running: false,
+          probes: await probeUpdateSources(get().channel),
+          error: null,
+        },
+      })
     } catch (error) {
       set({ test: { running: false, probes: null, error: toBackendError(error).message } })
     }

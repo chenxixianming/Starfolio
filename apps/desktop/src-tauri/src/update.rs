@@ -19,7 +19,7 @@ use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::portable;
-use crate::update_route::{self, Route};
+use crate::update_route::{self, Channel, Route};
 
 /// The portable zip's entry in `latest.json`.
 const PORTABLE_TARGET: &str = "windows-x86_64-portable";
@@ -126,8 +126,9 @@ pub async fn check_update(
     pending: State<'_, Pending>,
     route: Route,
     quick: bool,
+    channel: Channel,
 ) -> Result<Option<UpdateInfo>, UpdateError> {
-    let endpoints = update_route::endpoints(&configured_endpoints(&app), route);
+    let endpoints = update_route::endpoints(&configured_endpoints(&app), route, channel);
     let found = match endpoints.as_slice() {
         [] => return Err(UpdateError::Check("no update source".to_owned())),
         // One alone has no time limit unless asked: there is nothing to give way to.

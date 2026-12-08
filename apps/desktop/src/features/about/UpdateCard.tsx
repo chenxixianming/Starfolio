@@ -7,7 +7,7 @@ import { Panel } from "@/components/Panel"
 import { StatusDot, type Tone } from "@/components/StatusDot"
 import { Switch } from "@/components/Switch"
 import { Row } from "@/features/settings/parts"
-import { UpdateProbeRow, UpdateRouteRow } from "@/features/settings/updateRows"
+import { UpdateChannelRow, UpdateProbeRow, UpdateRouteRow } from "@/features/settings/updateRows"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { type UpdateStatus, useUpdateStore } from "@/stores/updateStore"
@@ -110,6 +110,7 @@ export function UpdateCard() {
             onChange={on => useUpdateStore.getState().setAutoCheck(on)}
           />
         </Row>
+        <UpdateChannelRow />
         <UpdateRouteRow />
         <UpdateProbeRow />
       </div>

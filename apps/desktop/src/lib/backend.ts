@@ -38,6 +38,9 @@ export type UpdateSource = (typeof UPDATE_SOURCES)[number]
 /** The source picked on the About page; auto checks both and takes the faster. */
 export const UPDATE_ROUTES = ["auto", ...UPDATE_SOURCES] as const
 export type UpdateRoute = (typeof UPDATE_ROUTES)[number]
+/** Stable releases, or the test channel's pre-releases. */
+export const UPDATE_CHANNELS = ["stable", "test"] as const
+export type UpdateChannel = (typeof UPDATE_CHANNELS)[number]
 /** How a source answered the connection test; speed in bytes a second. */
 export type SourceProbe = {
   source: UpdateSource
@@ -278,8 +281,8 @@ export async function getAppInfo() {
  * version and, when both have it, the one that downloads faster.
  */
 /** `quick`: a time limit even with one source, for the check just before installing. */
-export async function checkUpdate(route: UpdateRoute, quick = false) {
-  return parseUpdate(await call("check_update", { route, quick }))
+export async function checkUpdate(route: UpdateRoute, quick: boolean, channel: UpdateChannel) {
+  return parseUpdate(await call("check_update", { route, quick, channel }))
 }
 
 export function parseProbes(value: unknown): SourceProbe[] {
@@ -301,8 +304,8 @@ export function parseProbes(value: unknown): SourceProbe[] {
 }
 
 /** Reads each source's latest version and the start of its installer, both at once. */
-export async function probeUpdateSources() {
-  return parseProbes(await call("probe_update_sources"))
+export async function probeUpdateSources(channel: UpdateChannel) {
+  return parseProbes(await call("probe_update_sources", { channel }))
 }
 
 export async function downloadUpdate() {

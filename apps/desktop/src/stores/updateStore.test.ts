@@ -27,7 +27,14 @@ const v8 = { version: "0.4.8", notes: null }
 beforeEach(() => {
   vi.clearAllMocks()
   useRestartStore.setState({ pending: null })
-  useUpdateStore.setState({ info, route: "github", status: "ready", update: v7, failed: null })
+  useUpdateStore.setState({
+    info,
+    route: "github",
+    channel: "stable",
+    status: "ready",
+    update: v7,
+    failed: null,
+  })
 })
 
 describe("a downloaded update", () => {
@@ -54,7 +61,7 @@ describe("a downloaded update", () => {
   it("is swapped for a newer one found just before installing", async () => {
     vi.mocked(checkUpdate).mockResolvedValueOnce(v8)
     await useUpdateStore.getState().install()
-    expect(checkUpdate).toHaveBeenLastCalledWith("github", true)
+    expect(checkUpdate).toHaveBeenLastCalledWith("github", true, "stable")
     expect(downloadUpdate).toHaveBeenCalledOnce()
     expect(installUpdate).toHaveBeenCalledOnce()
     expect(useUpdateStore.getState().update).toEqual(v8)
@@ -67,6 +74,16 @@ describe("a downloaded update", () => {
     expect(useUpdateStore.getState()).toMatchObject({ status: "ready", update: v8 })
     expect(useRestartStore.getState().pending?.title).toBeTruthy()
     expect(installUpdate).not.toHaveBeenCalled()
+  })
+
+  it("switches to the test channel and checks it", async () => {
+    useUpdateStore.setState({ status: "idle", update: null, channel: "stable" })
+    vi.mocked(checkUpdate).mockResolvedValueOnce(null)
+    useUpdateStore.getState().setChannel("test")
+    await vi.waitFor(() => {
+      expect(checkUpdate).toHaveBeenLastCalledWith("github", false, "test")
+    })
+    expect(useUpdateStore.getState().channel).toBe("test")
   })
 
   it("is not installed when the newer one fails to download", async () => {

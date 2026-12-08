@@ -3,8 +3,8 @@
 
 # Runs on version tags: checks the tag, builds the installer and the portable
 # zip in a job without the signing key, signs them in a job that runs nothing
-# else while it has the key, and uploads everything with a build provenance
-# attestation to a draft release for a manual look before publishing.
+# else while it has the key, and publishes everything with a build provenance
+# attestation.
 
 name: Release
 
@@ -141,12 +141,12 @@ jobs:
         with:
           # Every file of the release.
           subject-checksums: ${{ runner.temp }}/dist/SHA256SUMS.txt
-      - name: Upload to a draft release
+      - name: Upload the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           "$RUNNER_TEMP/xtask/xtask" changelog "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" \
             "$RUNNER_TEMP/dist"/*
       - run: |
