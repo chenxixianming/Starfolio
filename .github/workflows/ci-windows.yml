@@ -41,6 +41,19 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo xtask ci clippy
+      - name: Clippy
+        run: |
+          set -o pipefail
+          if ! cargo xtask ci clippy 2>&1 | tee "$RUNNER_TEMP/clippy.log"; then
+            {
+              echo "### Clippy failure"
+              echo '```'
+              tail -200 "$RUNNER_TEMP/clippy.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^error(\[|:)|^warning' "$RUNNER_TEMP/clippy.log" | head -20 |
+              while IFS= read -r line; do echo "::error title=Clippy::$line"; done
+            exit 1
+          fi
       - run: cargo xtask ci test
       - run: cargo xtask ci no-nightly
