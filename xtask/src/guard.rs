@@ -47,12 +47,14 @@ const ASSET_DIRS: &[&str] = &[
     "apps/desktop/src-tauri/icons/",
 ];
 /// Where CJK text may appear: the Chinese README (and the English one, for the
-/// link to it) and the Chinese changelog, both the default `.md` files, the
-/// Chinese UI strings, the installer hooks' message and the game names the
-/// data generator adds by hand. Entries ending in `/` cover a whole directory.
+/// link to it), the Chinese changelog and the project TODO, the default `.md`
+/// files, the Chinese UI strings, the installer hooks' message and the game
+/// names the data generator adds by hand. Entries ending in `/` cover a whole
+/// directory.
 const CJK_ALLOWLIST: &[&str] = &[
     "README.md",
     "README.en.md",
+    "TODO.md",
     changelog::FILE_ZH,
     "apps/desktop/src/i18n/",
     "apps/desktop/src-tauri/src/text.rs",
