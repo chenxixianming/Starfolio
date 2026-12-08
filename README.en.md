@@ -6,7 +6,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/banner-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/banner-light.webp">
-  <img src="assets/screenshots/en/banner-light.webp" alt="Starfolio: The sea of stars is vast and boundless, and we are not alone. Sync your Genshin Impact account, and every change is on record.">
+  <img src="assets/screenshots/en/banner-light.webp" alt="Starfolio: Live Genshin Impact account sync, built-in Bilibili guide mini window with global hotkeys, and Windows to Debian LAN link">
 </picture>
 </a>
 
@@ -14,11 +14,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/download-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/download-light.webp">
-  <img src="assets/screenshots/en/download-light.webp" width="200" alt="Download the latest version">
+  <img src="assets/screenshots/en/download-light.webp" width="220" alt="Download Starfolio">
 </picture>
 </a>
 
-Windows 10/11 (64-bit) · Free · English and Simplified Chinese interface · Early development
+Windows 10/11 (64-bit) · Debian LAN Receiver · Free & MIT Open Source · English / 简体中文
 
 </div>
 
@@ -27,7 +27,7 @@ Windows 10/11 (64-bit) · Free · English and Simplified Chinese interface · Ea
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/steps-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/steps-light.webp">
-  <img src="assets/screenshots/en/steps-light.webp" alt="Three steps: download and install; turn on auto sync at the bottom left, then enter the game; characters, inventory, achievements and more update as you play.">
+  <img src="assets/screenshots/en/steps-light.webp" alt="Three steps: install or extract portable; start auto sync or link Debian over LAN; track snapshots, wishes, and plans with the always-on-top mini guide overlay.">
 </picture>
 
 ## Features
@@ -35,188 +35,195 @@ Windows 10/11 (64-bit) · Free · English and Simplified Chinese interface · Ea
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/features-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/features-light.webp">
-  <img src="assets/screenshots/en/features-light.webp" alt="Features at a glance: auto sync, overview, change history, characters and inventory, planner, wish records, collection, reminders, multiple accounts">
+  <img src="assets/screenshots/en/features-light.webp" alt="Features overview: live auto sync, home and change log, characters and inventory, planner with mini grid, wishes and forecast, collection hub, Bilibili guide player, mini mode hotkeys, Windows to Debian link">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-sync-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-sync-light.webp">
-  <img src="assets/screenshots/en/feature-sync-light.webp" alt="Auto sync and overview: live sync, recent changes, to-do list">
+  <img src="assets/screenshots/en/feature-sync-light.webp" alt="Auto Sync and Home: configurable 1s, 5s, 15s intervals, reset countdowns, resource tiles, playtime and snapshot diffs">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-guide-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-guide-light.webp">
+  <img src="assets/screenshots/en/feature-guide-light.webp" alt="Built-in Bilibili Guide Player and Mini Mode: 690x400 always-on-top overlay, per-video resume, and helper-captured global hotkeys">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-wishes-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-wishes-light.webp">
-  <img src="assets/screenshots/en/feature-wishes-light.webp" alt="Wish records: pity and Radiance, 5-star pulls, wish forecast">
+  <img src="assets/screenshots/en/feature-wishes-light.webp" alt="Wish Records and Forecast: banner pity and Capturing Radiance tracking, UIGF v4.2 and Snap Hutao import">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-planner-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-planner-light.webp">
-  <img src="assets/screenshots/en/feature-planner-light.webp" alt="Planner: goals, missing materials, craft first">
+  <img src="assets/screenshots/en/feature-planner-light.webp" alt="Progression Planner: missing material totals, craft-first steps, and compact 5-per-row Mini Mode layout">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-collection-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-collection-light.webp">
-  <img src="assets/screenshots/en/feature-collection-light.webp" alt="Collection: achievement progress, Travelers' Tales, furnishing sets">
+  <img src="assets/screenshots/en/feature-collection-light.webp" alt="Collection Hub: searchable tracking for achievements, Travelers' Tales, furnishing sets, spincrystals and recipes">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-link-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-link-light.webp">
+  <img src="assets/screenshots/en/feature-link-light.webp" alt="Windows to Debian encrypted LAN link and Stable / Test dual update channels">
 </picture>
 
 <details>
 <summary>All features in detail</summary>
 
-- **Home** (首页): daily tasks (Original Resin, Daily Commissions, Realm Currency and more), Spiral Abyss and other challenge progress, the changes from each login, time played and the event calendar.
-- **Characters, weapons, artifacts and inventory**: synced automatically, with filters.
-- **Collection** (收集): achievements, Travelers' Tales, furnishing sets, spincrystals and cooking.
-- **Wishes** (祈愿): wish history by banner with pity and past banners, UIGF import and export, and what the wishes you have are likely to bring.
-- **Planner** (规划): set goals for characters and weapons, and see the missing materials and what to craft first.
-- **Multiple accounts**, switched automatically when you log in to the game.
-- **Mini window** (Windows): shrink Starfolio to 690×400 and keep it above a borderless game;
-  a 50 px icon rail sits beside the current 1280×800 page scaled to 640×400.
-- Planned: artifact optimizer.
+- **Home & Overview**: Daily/weekly/patch reset countdowns, today and all-time playtime, event calendar bars, Original Resin / Commissions / Realm Currency tracking, Spiral Abyss & Imaginarium Theater / Stygian Onslaught status, to-do board, and per-login snapshot change logs; Mora displays three significant digits and count tiles highlight Intertwined and Acquaint Fates.
+- **Auto Sync (Windows)**: Selectable `1s`, `5s`, or `15s` live refresh intervals (history still batches at 15s), with `Auto`, `pktmon`, `Compatible`, and `Npcap` capture modes plus automatic multi-account switching.
+- **Characters, Weapons, Artifacts & Inventory**: Keeps full data for the latest 100 snapshots per account, with live search filters and one-click reset, plus imports from Leyline `.json`, **Snap Hutao**, and **Hutao Passport**.
+- **Planner**: Configure character ascension, weapon, and talent goals with EXP books and Mora broken down by purpose; priority-ordered allocation of combinable materials, ready-to-upgrade indicators, and Today's Domains.
+- **Wishes & Forecast**: Pity and Capturing Radiance per banner, past banner history (including Chronicled Wish 5-stars), manual or full record updates (and wish URL copy/paste), UIGF v2 / v3 / v4.2 import and export, and pull probability simulation.
+- **Collection**: 1,909 achievements (unfinished hidden achievements excluded by default), Travelers' Tales (with refresh rules and prerequisites), Serenitea Pot furnishing sets (filter claimable Primogems, click furnishing names to copy, check crafting materials), searchable spincrystals, and cooking recipes.
+- **Windows Bilibili Guide Player**: Direct Bilibili video search inside the app, official QR/password login, clean video player without danmaku input, per-account per-video episode/timestamp resume, auto-pause when switching tabs (and auto-resume on return), `-5s` rewind, `+15s` forward, next episode, and speed controls.
+- **Windows Mini Mode (`690×400`)**: Always-on-top compact window sitting over a borderless game with a `50 px` icon rail and scaled content; unified translucent bottom-right drag and restore controls across all tabs; auto-collapses the episode drawer on entry and uses a compact 2-column, 5-materials-per-row planner layout.
+- **In-Game Global Video Shortcuts (Windows)**: Active only while the game connection is green and the guide page is in front (`Caps Lock` pause/resume, `←` rewind 5s, `→` forward 15s, `↓` next episode by default; rebindable in Settings → Video shortcuts). Captured by the elevated sync helper so hotkeys still work when Genshin runs as administrator.
+- **Windows ↔ Debian LAN Device Link**: Encrypted TCP link syncing live snapshots, wishes, planner goals, tasks, and updated game data packs over a trusted LAN to an offline-capable Debian viewer.
+- **Dual Update Channels (Stable & Test)**: Switch between Stable releases and the `test-latest` pre-release channel on the About page; Test builds also check Stable and upgrade automatically whenever a newer Stable release ships.
 
 </details>
 
 ## Before you start
 
-- Requires 64-bit Windows 10 or 11, with the PC version of Genshin Impact running on the same computer. Mobile, cloud and console versions cannot be synced. Auto sync has so far been tested only with the Chinese (mainland) PC client.
-- No HoYoLAB, miHoYo or other login is required. Account data is stored only on this computer; Starfolio goes online only to check for updates, to download game icons and, once "read wish history automatically" is on, to read the wish history.
-- When auto sync records a change, it also keeps the game messages that caused it, to help track
-  down problems; they are deleted after 30 days.
-- Auto sync requires administrator rights. Windows asks for confirmation the first time it starts; after that, Starfolio copies itself into Program Files and adds a scheduled task that runs the sync helper with the highest privileges, so later starts no longer ask (after Starfolio updates, it asks once more). Once allowed, other programs running as this account can also start the sync helper without asking; turning off "Do not ask for administrator permission again" in Settings deletes the task and the copy. Auto sync only reads the game's network traffic; it never sends anything to the game and never modifies game files. Starfolio is an unofficial tool, used at your own risk.
+- **Platforms**: Live capture, the built-in guide player, Mini Mode, and global hotkeys require **64-bit Windows 10 or 11** running on the same PC as the Genshin Impact PC client (auto sync has so far been tested primarily on the mainland China PC client; mobile, cloud, and console versions cannot be synced directly). The **Debian client** runs as a LAN viewer and does not need the game installed.
+- **Local storage & privacy**: No HoYoLAB or miHoYo account login is required. Account snapshots, wishes, and plans remain on your computer (and your paired LAN Debian receiver if enabled). Network access is used only for update checks, downloading game icons on demand, manual wish updates, and Bilibili guide playback.
+- **Troubleshooting logs**: When auto sync records a change, it retains the triggering game messages for **30 days** for diagnostics and removes them afterward; application logs do not record UIDs.
+- **Administrator permission**: Auto sync (and capturing guide hotkeys while the game runs elevated) uses Starfolio's separate sync helper process. Confirming once copies Starfolio into `Program Files` and registers a scheduled task so future launches do not re-prompt until the app updates; other programs under the same Windows account could also invoke the helper while authorized, and you can disable "Do not ask for administrator permission again" in Settings at any time to remove the task and copy. Auto sync only reads network traffic without sending data to or modifying game files. Starfolio is an unofficial tool, used at your own risk.
 
 ## Download and installation
 
-1. Open the [download page](https://github.com/chenxixianming/Starfolio/releases/latest) (no GitHub account required). Do not use the green **Code** button on the repository's front page: it downloads the source code, which cannot be run directly.
-2. Scroll down to **Assets** and download one of the two versions. Both have the same features; if unsure, choose the installer.
+1. Visit the [Releases page](https://github.com/chenxixianming/Starfolio/releases/latest) (no GitHub account required; to try preview builds, switch to the **Test** channel on the About page or look for `test-latest`). Do not download the repository's green **Code** zip button, which only contains source files.
+2. Scroll to **Assets** and pick either package (both include identical features; pick the Installer if unsure):
 
-   |               | Installer (recommended)                                | Portable                                                       |
-   | ------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
-   | File          | Name ends in `setup.exe`                               | Name ends in `portable.zip`                                    |
-   | How to start  | Run the installer; no administrator rights required    | Extract, then run `Starfolio.exe`                              |
-   | Data location | Your user's AppData folder; can be changed in Settings | The `app-data` folder next to the program                      |
-   | Updates       | Automatic                                              | Automatic (the folder must be writable)                        |
-   | Uninstalling  | Through Apps in Windows Settings                       | Delete the whole folder, data included                         |
-   | Suitable for  | Most users                                             | Using without installing, or from another drive or a USB stick |
+   |               | Installer (recommended)                     | Portable                                                 |
+   | ------------- | ------------------------------------------- | -------------------------------------------------------- |
+   | File          | Ends in `setup.exe`                         | Ends in `portable.zip`                                   |
+   | How to start  | Run the installer; no admin rights needed   | Extract all files, then run `Starfolio.exe`              |
+   | Data location | User `AppData` folder (movable in Settings) | `app-data` folder beside `Starfolio.exe`                 |
+   | Updates       | Automatic in-app updates                    | Automatic in-app updates (folder must be writable)       |
+   | Uninstalling  | Windows **Settings → Apps**                 | Delete the extracted folder to remove everything         |
+   | Suitable for  | Everyday desktop installations              | Running without installing, or on secondary drives / USB |
 
-   The other files under Assets (`.sig`, `latest.json`, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.txt`, Source code) are not needed. If the page does not load or the download is slow, try again later.
-3. The following warnings may appear while downloading and running it, because Starfolio has no digital signature:
-   - The browser reports that the file is not commonly downloaded: choose **Keep** in the downloads list (Edge asks again; click **Show more** → **Keep anyway**).
-   - Running setup.exe or the extracted `Starfolio.exe` shows a blue "Windows protected your PC" box: after confirming the file came from the download page above, click **More info** → **Run anyway**.
+   Files such as `.sig`, `latest.json`, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.txt`, and Source code are for updater verification and archival; you do not need to download them.
+3. **Unsigned binary notices**:
+   - Without a commercial code-signing certificate, browsers may show an uncommon-download prompt (**Keep / Keep anyway**), and Windows SmartScreen may show "Windows protected your PC" (**More info → Run anyway** after verifying the file came from Releases).
+   - Windows 11 with **Smart App Control** enabled in enforcement mode blocks unsigned binaries without a **Run anyway** option.
+4. **Runtime**: Requires **Microsoft Edge WebView2 Runtime 113 or newer**; older systems receive a prompt at startup with a direct download action.
 
-   Windows 11 with Smart App Control turned on blocks it outright, without a **Run anyway** option, and Starfolio cannot be used. To check whether it is on, search the Start menu for "Smart App Control".
-4. Installer: run setup.exe, choose a language and click **Next** to finish. In the Start menu it is named **Starfolio**.\
-   Portable: right-click the zip file and choose **Extract All**, then run `Starfolio.exe` in the extracted `Starfolio` folder. Do not delete the `portable` file next to it (it keeps the data in the program's folder), and do not place the folder where writing needs administrator rights, such as `C:\Program Files`.
+## First use & guide shortcuts
 
-## First use
+Starfolio follows your Windows language (`English` or `简体中文`), changeable under **Settings → Interface → Language**.
 
-Starfolio starts in English, or in Chinese when Windows is set to Chinese; change it under Settings › Interface › Language. The labels in brackets are the Chinese ones.
+1. **Enable auto sync**: Click the bottom-left account card or **Settings → Auto sync**, turn on sync, and confirm the Windows UAC prompt once for the sync helper.
+2. **Enter Teyvat**: Launch Genshin Impact and enter the world. If you were already in-game when turning on sync, return to the title screen and re-enter once.
+3. **Tray & auto-start**: After first sync, you can opt to start sync automatically when Starfolio opens. Closing the window minimizes Starfolio to the system tray by default (changeable to **Quit Starfolio** in Settings → Interface).
+4. **Guide player & Mini Mode hotkeys (Windows)**:
+   - Open **Guides** in the sidebar to search Bilibili videos and sign in via Bilibili's official QR/password page if desired.
+   - Switch to **Mini window (`690×400`)** to pin Starfolio above a borderless game window, using the translucent bottom-right controls to drag or restore.
+   - While the sync state dot is **green** and **Guides** is the active tab, press single keys in-game without alt-tabbing (configurable under **Settings → Video shortcuts**):
+     - `Caps Lock`: Pause / resume
+     - `←`: Rewind 5 seconds
+     - `→`: Forward 15 seconds
+     - `↓`: Next episode
+5. **Importing existing data**: **Settings → Data** supports importing Leyline `.json` files from [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) as well as wishes, plans, and past challenge seasons from **Snap Hutao** and **Hutao Passport**.
 
-1. Open Starfolio and turn on auto sync in Settings (设置), or click **Auto sync is off** (自动同步未开启) at the bottom left.
-2. Windows asks "Do you want to allow this app from an unknown publisher to make changes to your device?"; click **Yes**. Reading network data requires administrator rights, which only the separate sync helper (同步助手) started by Starfolio uses. The prompt is yellow, again because there is no digital signature. After one yes, sync no longer asks when it starts; after Starfolio updates, it asks once more.
-3. Start Genshin Impact and enter Teyvat. Starfolio reads the account data automatically and records changes during play as they happen.\
-   If you were already in the game when sync started, return to the title screen and enter again.
-4. Before each later session, open Starfolio and start sync: click **Auto sync is off** (自动同步未开启) at the bottom left, then **Start auto sync** (开启自动同步). After sync is first started, Starfolio asks whether to start it whenever Starfolio opens; choose **Turn on** (自动开启) to skip this step. This can be changed later in Settings (设置).
+## Windows and Debian device link
 
-By default, closing the window does not quit Starfolio: it stays in the tray at the bottom right of the taskbar (click the ^ arrow there if the icon is not shown), as sync needs it running. To quit, right-click the tray icon and choose **Quit Starfolio** (退出星笺). To have closing the window quit instead, choose Quit Starfolio under Settings › Interface › When the window is closed. Starfolio does not start with Windows.
+Both ends must run the same Starfolio version. Windows captures live game data and packages updated game tables; Debian runs the native Tauri viewer **without needing Genshin Impact installed**.
 
-As an alternative to auto sync, you can import a Leyline file (.json) exported by [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): click **Import file** (导入文件) under Settings › Data (设置 › 数据). If you have not used Teyvat.me Capture, skip this.
+1. On Windows, select an account that already has a snapshot and open **Settings → Device sharing**. Choose a live refresh interval (`1`, `5`, or `15` seconds; defaults to `15s`, while history continues batching every `15s`).
+2. Confirm the local private IPv4 address and port (for example `192.168.1.100:24880`), click **Start sharing**, and allow inbound TCP only on Private networks if prompted by Windows Firewall.
+3. Copy the full pairing invitation privately to Debian's Home or **Settings → Device sharing** and click **Connect** (never post pairing invitations in screenshots, logs, or Issues).
+4. Over the encrypted mutual-challenge LAN connection, initial connect and reconnects push the latest snapshot, wishes, and Windows-authored plans/tasks; local planner and task edits on Debian stay separate and never write back to Windows.
+5. Whenever new characters or materials arrive in the game, updating and opening the Windows client automatically pushes a compressed game data pack to Debian (restart Debian to apply).
+6. Clicking **Stop sharing** on Windows immediately revokes the pairing key without erasing cached data on Debian.
 
-## Updating
+## Updating and uninstalling
 
-Starfolio checks for new versions and downloads them in the background. When **Restart to update** (重启更新) appears, click it to finish updating. You can also click **Check for updates** (检查更新) on the About (关于) page. After a game update, if Starfolio reports that it needs updating, update Starfolio first.
-
-If an automatic update fails, update manually. Installer: run the new setup.exe and, on the "already installed" page, choose **Do not uninstall**. Portable: quit Starfolio, then replace `Starfolio.exe` with the one from the new zip, keeping the `app-data` folder. Your data is kept either way.
-
-## Uninstalling
-
-- Installer: first right-click the tray icon and choose **Quit Starfolio** (退出星笺), then find **Starfolio** under Apps in Windows Settings and uninstall it. The uninstaller offers a "Delete the application data" option, unticked by default; if it stays unticked, your account data is kept. If auto sync was allowed to start without asking, Windows asks once more during uninstalling, to delete the scheduled task and the copy in Program Files.
-- Portable: if auto sync was allowed to start without asking, first turn off "Do not ask for administrator permission again" in Settings (this deletes the scheduled task and the copy in Program Files); then quit Starfolio and delete the whole folder; the data is deleted with it.
+- **Automatic & manual updates**: Starfolio checks for updates periodically and downloads in the background; switch between **Stable** and **Test** channels or benchmark download routes on the **About** page. If auto-update fails, run the newer `setup.exe` (**Do not uninstall**) or replace `Starfolio.exe` in the portable folder while keeping `app-data`.
+- **Uninstalling**: Quit Starfolio from the tray first. Installer builds uninstall via **Windows Settings → Apps** (leaving "Delete application data" unticked preserves your snapshots). Portable builds: turn off "Do not ask for administrator permission again" in Settings first if enabled, then quit and delete the folder.
 
 ## FAQ
 
-Starfolio's About (关于) page also has a FAQ inside the app.
-
 <details>
-<summary>Auto sync stays at “Waiting to enter Teyvat” (等待进入提瓦特) with an accelerator on?</summary>
+<summary>Auto sync stays at “Waiting to enter Teyvat” while using a game accelerator or VPN?</summary>
 
-Auto sync reads the network data between the game and its server. Some accelerators send the game's data along another path, where Starfolio cannot read it. Try these in turn:
-
-1. Switch the accelerator to another mode (such as routing, process or network adapter mode), then quit the game completely, start it again and log in.
-2. In **Settings → Auto sync → Reading method** (设置 → 自动同步 → 读取方式), pick Npcap and install Npcap as prompted, then return to the title screen and enter again.
-3. Turn the accelerator off for one login, and turn it back on once the account has been read. Changes in the game after that are synced the next time you log in with the accelerator off.
-
-If it still cannot be read, click **Open log folder** (打开日志文件夹) on the About page and attach the newest log file to a GitHub Issue, together with the accelerator and mode you use.
+1. Try switching the accelerator's mode (routing, process, or TUN/adapter mode), then restart the game and log in.
+2. In **Settings → Auto sync → Reading method**, switch to **Npcap**, install the official driver when prompted, and re-enter from the title screen.
+3. Alternatively, log in once with the accelerator paused, or open the log folder from the **About** page and attach the latest log to a GitHub [Issue](https://github.com/chenxixianming/Starfolio/issues).
 
 </details>
 
 <details>
-<summary>Where is the data stored? How do I back it up or move it to a new PC?</summary>
+<summary>Data backup, missing challenge cards, and download verification</summary>
 
-In Starfolio, go to Settings (设置) → Data (数据) and click **Open folder** (打开文件夹). Quit Starfolio and copy the whole folder to make a backup. To move to a new PC, install Starfolio there, open its data folder the same way, quit Starfolio and replace that folder with your backup. The installed version can also change its data location here.
-
-</details>
-
-<details>
-<summary>Why do some cards show no data?</summary>
-
-Auto sync can only read what the game sends. Stygian Onslaught records, for example, are only available after you open its menu in the game.
+- **Backup & migration**: Click **Open folder** under **Settings → Data**, quit Starfolio, and back up or copy the folder to another PC.
+- **Missing cards**: Auto sync can only read packets the game sends; for example, Stygian Onslaught populates after opening its in-game menu.
+- **File verification**: Run `Get-FileHash .\Starfolio*` in PowerShell and match the `sha256` listed on Releases, or run `gh attestation verify file-name --repo chenxixianming/Starfolio` with [GitHub CLI](https://cli.github.com).
 
 </details>
-
-<details>
-<summary>What if my antivirus warns about it or blocks it?</summary>
-
-Starfolio has no digital signature, and its sync helper reads network data with administrator rights, so some antivirus programs may warn about it. Whether to allow it is your decision; you can verify the file first as described below.
-
-</details>
-
-<details>
-<summary>How can I verify that the downloaded file has not been modified? (advanced, optional)</summary>
-
-In the folder containing the file, hold Shift, right-click an empty area and choose **Open in Terminal** (or **Open PowerShell window here**), then run:
-
-```powershell
-Get-FileHash .\Starfolio*
-```
-
-Compare the Hash shown with the value starting with sha256: next to that file on the GitHub download page (the button beside it copies the value; letter case does not matter). If they match, the file is the one released. With the [GitHub CLI](https://cli.github.com) installed and signed in, you can also run `gh attestation verify file-name --repo chenxixianming/Starfolio` to confirm it was built by this repository's GitHub Actions.
-
-</details>
-
-## Community and feedback
-
-Questions and suggestions are welcome in [Issues](https://github.com/chenxixianming/Starfolio/issues) with a GitHub account.
 
 ## Building from source (for developers)
 
-Requirements: Windows 10/11 x64, Rust stable (1.100+), Node.js 24, pnpm (the version in `package.json` is picked up automatically), cargo-deny and 7-Zip (on PATH or in its default folder).
+### Windows client
+
+Requirements: Windows 10/11 x64, Rust stable (`1.100.0`+), Node.js 24, `pnpm` (version pinned in `package.json`), `cargo-deny`, and `7-Zip`.
 
 ```sh
-pnpm install --frozen-lockfile   # also installs the Git hooks
-cargo xtask gen-data             # game data and the UI font the frontend imports (not in git)
-cargo xtask check                # everything CI runs
+pnpm install --frozen-lockfile   # installs dependencies and Git hooks
+cargo xtask gen-data             # generates game data tables and UI font (not in git)
+cargo xtask pack                 # builds Windows auto-sync packet pack
+cargo xtask check                # runs all CI checks
 pnpm --filter @starfolio/desktop tauri dev
 ```
 
+### Debian receiver (`.deb`)
+
+Requirements: Debian with WebKitGTK 4.1, Rust `1.100.0`, Node.js 24, and `pnpm`.
+
+```sh
+sudo apt install build-essential pkg-config libssl-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+pnpm install --frozen-lockfile
+cargo xtask gen-data
+cargo test --locked -p starfolio sharing::
+pnpm --filter @starfolio/desktop typecheck
+pnpm --filter @starfolio/desktop tauri build --bundles deb
+```
+
+Packages are written to `target/release/bundle/deb/`. Windows installer bundles use `pnpm --filter @starfolio/desktop tauri build --bundles nsis`.
+
+## Releases and auto-update (maintainers)
+
+1. Generate a Tauri updater keypair once (never commit the private key or password):
+
+   ```sh
+   pnpm --filter @starfolio/desktop exec tauri signer generate -w ~/.config/starfolio/updater.key
+   ```
+
+2. Place the `.pub` key in `apps/desktop/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`, and add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` to **Settings → Secrets and variables → Actions**.
+3. Push a stable tag (`vX.Y.Z` via `cargo xtask release X.Y.Z`) to run `release.yml`, or push a pre-release tag (`vX.Y.Z-alphaN` / `vX.Y.Z-betaN`) to publish via `release-test.yml` to the `test-latest` channel.
+
 ## Acknowledgments
 
-- [Moongazer](https://github.com/Capybara-sea/moongazer): upstream fork base, whose code is released under the MIT license.
-- [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): the Leyline format and the decoding behind auto sync.
-- [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData): game data.
-- [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata): game data.
-- [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer): the GOOD format, which Leyline builds on. Data generation checks item keys against it; the program includes none of its data.
-- [Snap Hutao](https://github.com/DGP-Studio/Snap.Hutao), [Enka.Network](https://enka.network) and [Project Amber](https://gi.yatta.moe): game icons.
-- [Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic): the UI font, under the SIL Open Font License 1.1.
-- [原神游逸旅闻](https://www.bilibili.com/toy/genshin-travelers-tales) by Bilibili creator 栖霆杨: where each anecdote is met, what brings the hidden ones on and what comes first; drawn on with the author's permission.
-- [Genshin Impact Wiki](https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki): where to obtain the recipes the game data says nothing of, on the cooking page; compiled with reference to it, in our own words.
+- [Moongazer](https://github.com/Capybara-sea/moongazer): upstream fork base under the MIT license.
+- [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): Leyline format and packet capture decoding.
+- [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData) & [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata): game data tables.
+- [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer): GOOD format and data cross-checking.
+- [Snap Hutao](https://github.com/DGP-Studio/Snap.Hutao), [Enka.Network](https://enka.network) & [Project Amber](https://gi.yatta.moe): runtime game icons and import compatibility.
+- [Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic): UI font under the SIL Open Font License 1.1.
+- [原神游逸旅闻](https://www.bilibili.com/toy/genshin-travelers-tales) by Bilibili creator 栖霆杨: anecdote locations and prerequisites, adapted with permission.
+- [Genshin Impact Wiki](https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki): recipe acquisition references.
 
-## License
+## License and disclaimer
 
-The code is released under the [MIT](LICENSE) license (forked from [Capybara-sea/moongazer](https://github.com/Capybara-sea/moongazer)). Starfolio's logo and app icons are not covered by MIT; all rights are reserved. That covers `assets/logo/`, the icons generated from it in `apps/desktop/src-tauri/icons/`, the logo shown inside the app and the logo in the README banner images (all replaced with Starfolio's own artwork).
+Source code is licensed under [MIT](LICENSE) (forked from [Capybara-sea/moongazer](https://github.com/Capybara-sea/moongazer)). **Starfolio's logo, app icons, and newly designed README artwork are excluded from the MIT License with all rights reserved** (`assets/logo/`, `apps/desktop/src-tauri/icons/`, `assets/screenshots/`, and in-app brand graphics/animations). Third-party code and build-time font/data notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the in-app **About → Third-party licenses** page.
 
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) covers the third-party code adapted into this repository, and the font (SIL Open Font License 1.1, not MIT), game keys and game data the released program carries. The full list of what ships inside the program is on the app's About page. The game's keys and data are not covered by the MIT license.
-
-## Disclaimer
-
-Starfolio is an unofficial fan-made tool. It is not affiliated with, endorsed by or sponsored by COGNOSPHERE PTE. LTD. (HoYoverse) or miHoYo. Genshin Impact and the names, images and data from the game are trademarks or copyrights of COGNOSPHERE PTE. LTD. and miHoYo. This repository holds no game art (apart from the game icons in the README screenshots), fonts or game data tables; the released program contains text and numbers taken from the game's data.
+Starfolio is an unofficial fan-made tool not affiliated with or endorsed by miHoYo or COGNOSPHERE PTE. LTD. (HoYoverse). Genshin Impact and all game names, data, and runtime icons remain trademarks/copyrights of miHoYo and COGNOSPHERE PTE. LTD. This repository and its README artwork contain no game art assets, fonts, or game data tables.

@@ -6,7 +6,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/banner-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/banner-light.webp">
-  <img src="assets/screenshots/zh/banner-light.webp" alt="星笺（Starfolio）：星海广阔无垠，我们并不孤单。同步你的原神账号，每一次变化都有记录。">
+  <img src="assets/screenshots/zh/banner-light.webp" alt="星笺（Starfolio）：同步原神账号数据、内置 B 站攻略置顶小窗与全局快捷键、支持 Windows 与 Debian 局域网互联">
 </picture>
 </a>
 
@@ -14,197 +14,186 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/download-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/download-light.webp">
-  <img src="assets/screenshots/zh/download-light.webp" width="200" alt="下载最新版">
+  <img src="assets/screenshots/zh/download-light.webp" width="220" alt="获取 Starfolio 最新版">
 </picture>
 </a>
 
-Windows 10/11（64 位）· 免费 · 简体中文 / English 界面 · 早期开发中
+Windows 10/11（64 位）· Debian 局域网接收端 · 免费开源（MIT）· 简体中文 / English 界面
 
 </div>
 
-## 使用方法
+## 快速上手
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/steps-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/steps-light.webp">
-  <img src="assets/screenshots/zh/steps-light.webp" alt="三步：下载并安装；在左下角开启自动同步，再进入游戏；角色、背包、成就等随游戏实时更新。">
+  <img src="assets/screenshots/zh/steps-light.webp" alt="三步上手：下载安装版或便携版；开启自动同步或局域网配对 Debian；实时留存快照、祈愿与规划，小窗与快捷键伴随游玩。">
 </picture>
 
-## 功能
+## 核心功能
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/features-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/features-light.webp">
-  <img src="assets/screenshots/zh/features-light.webp" alt="功能一览：自动同步、首页、变化记录、角色与背包、养成规划、祈愿记录、收集、多账号">
+  <img src="assets/screenshots/zh/features-light.webp" alt="功能总览：实时自动同步、首页与变化记录、角色与背包、养成规划与小窗排布、祈愿记录与预测、收集图鉴、内置 B 站攻略播放器、置顶小窗与全局快捷键、Windows 与 Debian 互联">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/feature-sync-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/feature-sync-light.webp">
-  <img src="assets/screenshots/zh/feature-sync-light.webp" alt="自动同步与首页：实时同步、刚同步的变化、待办事项">
+  <img src="assets/screenshots/zh/feature-sync-light.webp" alt="自动同步与首页：支持 1/5/15 秒刷新频率，汇总倒计时、资源统计、活动日历与每次登录变化">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/feature-guide-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/feature-guide-light.webp">
+  <img src="assets/screenshots/zh/feature-guide-light.webp" alt="内置 B 站攻略与置顶小窗：支持官方扫码/密码登录、分 P 续播、690×400 置顶小窗与同步助手捕获的全局快捷键">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/feature-wishes-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/feature-wishes-light.webp">
-  <img src="assets/screenshots/zh/feature-wishes-light.webp" alt="祈愿记录：保底与捕获明光、五星出货、祈愿预测">
+  <img src="assets/screenshots/zh/feature-wishes-light.webp" alt="祈愿记录与预测：分卡池统计保底与捕获明光，兼容 UIGF v4.2 与 Snap Hutao 导入">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/feature-planner-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/feature-planner-light.webp">
-  <img src="assets/screenshots/zh/feature-planner-light.webp" alt="养成规划：培养目标、材料缺口、先合成">
+  <img src="assets/screenshots/zh/feature-planner-light.webp" alt="养成规划：计算缺口与先合成路径，小窗模式自动切换双列卡片与每行 5 枚材料紧凑布局">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/feature-collection-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/feature-collection-light.webp">
-  <img src="assets/screenshots/zh/feature-collection-light.webp" alt="收集：成就进度、游逸旅闻、摆设套装">
+  <img src="assets/screenshots/zh/feature-collection-light.webp" alt="收集图鉴：成就、游逸旅闻、摆设套装、旋曜玉帛与料理进度追踪">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/zh/feature-link-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/zh/feature-link-light.webp">
+  <img src="assets/screenshots/zh/feature-link-light.webp" alt="Windows 与 Debian 局域网设备互联及正式版/测试版双更新通道">
 </picture>
 
 <details>
-<summary>功能详细说明</summary>
+<summary>功能详细清单</summary>
 
-- **首页**：每日任务（原粹树脂、每日委托、洞天宝钱等）、深境螺旋等挑战的进度、每次登录后的变化、游戏时长和活动日历。
-- **角色、武器、圣遗物、背包**：自动同步，支持筛选。
-- **收集**：成就、游逸旅闻、摆设套装、旋曜玉帛与料理。
-- **祈愿**：按卡池查看祈愿记录、保底和往期卡池，导入导出 UIGF 文件，估算现有资源能抽到什么。
-- **规划**：为角色和武器设定培养目标，计算所缺材料及需先合成的材料。
-- **多账号**：登录游戏时自动切换。
-- **小窗模式**（Windows）：把星笺缩成 690×400 并置顶在无边框游戏上，左侧是图标栏，右侧按 1280×800 布局缩放。
-- 计划中：圣遗物优化。
+- **首页与总览**：每日 / 每周 / 版本更新倒计时、今日与累计游戏时长、版本活动日历、原粹树脂 / 委托 / 洞天宝钱等日常状态、深境螺旋等挑战进度、待办事项及每次登录后的资源与物品变化记录；摩拉固定保留三位有效数字，数量卡片直接显示纠缠之缘与相遇之缘。
+- **自动同步（Windows）**：支持 `1 秒` / `5 秒` / `15 秒` 三档实时刷新频率（历史变化仍按 15 秒汇总），提供 `自动 / pktmon / 兼容模式 / Npcap` 四种读取方式，支持多账号登录自动切换。
+- **角色、武器、圣遗物与背包**：自动同步并保留最近 100 份完整快照；支持关键字筛选搜索、一键清除筛选，以及从 Leyline 文件、Snap Hutao 和胡桃通行证导入数据。
+- **养成规划**：为角色突破、武器与天赋设定目标，分拆经验书与摩拉需求，按优先顺序分配可合成与可转换材料；支持“可升级”提示、今日秘境与盛材移涌 / 首周全天开放规则。
+- **祈愿记录与预测**：按卡池统计保底、捕获明光与往期 UP 历史（含集录祈愿），支持在游戏内打开祈愿历史后手动/全量更新或通过抽卡链接读取，兼容 UIGF v2 / v3 / v4.2 导入导出，并提供基于当前原石、结晶与返还资源的抽卡概率预测。
+- **收集图鉴**：涵盖成就（1,909 项，默认过滤未完成隐藏成就）、游逸旅闻（附机制说明与前置提示）、摆设套装（可领原石筛选、一键复制摆设名与所需原料核对）、旋曜玉帛与料理图鉴（全图鉴可搜索）。
+- **Windows 内置 B 站攻略播放器**：直接打开 B 站视频搜索与官方扫码/密码登录，隐藏弹幕发送栏；同一账号下按 BV 号合并最后观看的分 P 与进度；切换功能页时自动保存当前播放状态并暂停、返回后继续播放；支持快退 5 秒、快进 15 秒、下一集与倍速切换。
+- **Windows 置顶小窗（`690×400`）**：置顶在无边框游戏窗口上方，由 `50px` 图标边栏与等比缩放视图组成，右下角提供统一的半透明拖动与还原按钮；进入小窗时攻略默认收起分集栏，规划页自动切换双列卡片与每行 5 枚材料的紧凑排布。
+- **攻略全局快捷键（Windows）**：仅在游戏连接状态为绿色且攻略页在前台时生效，默认 `Caps Lock` 暂停/继续、`←` 快退 5 秒、`→` 快进 15 秒、`↓` 下一集，可在「设置 → 视频快捷键」中改键或恢复默认；由已提权的同步助手捕获，游戏以管理员权限运行时也能正常触发。
+- **Windows ↔ Debian 局域网设备互联**：通过加密 TCP 长连接实时把 Windows 账号快照、祈愿、规划、待办以及最新的游戏数据包同步给 Debian 接收端，Debian 无需安装游戏即可离线查看并独立维护本地规划与待办。
+- **正式版 / 测试版双更新通道**：在「关于」页支持切换「正式版」或「测试版（`test-latest` 预发布通道）」；测试版通道也会同时检查正式版最新版本，正式版更晚发布时可直接升级回正式版。
 
 </details>
 
 ## 使用前须知
 
-- 需要 64 位 Windows 10 或 11，且原神电脑版须在同一台电脑上运行。手机、云原神和主机平台无法同步。自动同步目前仅在国服电脑版上测试过。
-- 无需登录米游社或其他账号。账号数据仅保存在本机，星笺仅在检查更新、下载游戏图标，以及开启“自动读取祈愿记录”后读取祈愿记录时联网。
-- 自动同步记录每次变化时，会一并保存引起该变化的游戏消息，便于排查问题，30 天后自动删除。
-- 自动同步需要管理员权限。第一次开启时 Windows 会请求确认，确认后星笺将自身复制一份到 Program Files，并添加一个以最高权限运行同步助手的计划任务，之后开启不再询问（更新星笺后需再确认一次）。授权后，以当前账户运行的其他程序也能不经确认启动同步助手；可在设置中关闭“开启时不再确认管理员权限”，关闭时将删除该计划任务和副本。自动同步仅读取原神的网络数据，不向游戏发送任何数据，也不修改游戏文件。星笺为非官方工具，使用风险由用户自行承担。
+- **运行平台**：自动同步、内置攻略播放器、小窗模式与全局快捷键需要 **64 位 Windows 10 或 11**，且原神电脑版须在同一台电脑上运行（自动同步目前主要在国服电脑版测试过，暂不支持手机、云原神和主机平台）。**Debian 客户端**作为局域网接收端运行，无需安装游戏。
+- **本地存储与隐私**：无需登录米游社或其他游戏外账号。账号快照、祈愿和规划数据均保存在本机（或经你手动配对的局域网 Debian 接收端）。软件仅在检查更新、按需下载游戏图标、你手动更新祈愿记录，或使用内置 B 站攻略播放器时联网。
+- **问题排查日志**：自动同步记录每次变化时，会保存引起该变化的游戏消息以便排查问题，并在 **30 天后自动清理**；应用日志不记录 UID。
+- **管理员权限说明**：自动同步（以及在游戏以管理员运行时捕获攻略快捷键）由单独的“同步助手”进程通过 Windows 管理员权限完成。首次开启并同意确认后，星笺会将自身复制一份到 Program Files 并创建计划任务以便后续免重复弹窗（每次更新星笺后需再确认一次）。授权后同账户下的其他程序也可启动该助手；你随时可在「设置 → 自动同步」中关闭“开启时不再确认管理员权限”以删除副本与计划任务。自动同步仅读取网络数据，不会向游戏发送任何数据，也不修改游戏文件。星笺为非官方开源工具，使用风险由用户自行承担。
 
 ## 下载与安装
 
-1. 打开[下载页](https://github.com/chenxixianming/Starfolio/releases/latest)（无需注册 GitHub 账号）。请勿点击仓库首页绿色的 **Code** 按钮，该按钮下载的是源代码，无法直接运行。
-2. 在下载页向下滚动至 **Assets**，下载以下两个版本之一。两个版本功能相同，不确定时请选择安装版。
+1. 前往 [Releases 下载页](https://github.com/chenxixianming/Starfolio/releases/latest)（无需登录 GitHub；若想提前体验测试版本，可在「关于」页切换到测试版通道，或查看仓库中的预发布标签 `test-latest`）。请勿下载仓库首页绿色的 **Code** 源码压缩包，源码无法直接双击运行。
+2. 展开页面底部的 **Assets**，选择以下两种打包形式之一（功能完全一致，不确定时建议选安装版）：
 
-   | 对比项   | 安装版（推荐）                            | 便携版                                   |
-   | -------- | ----------------------------------------- | ---------------------------------------- |
-   | 下载文件 | 文件名以 `setup.exe` 结尾                 | 文件名以 `portable.zip` 结尾             |
-   | 使用方式 | 运行安装程序，无需管理员权限              | 解压后运行其中的 `Starfolio.exe`         |
-   | 数据位置 | 当前用户的 AppData 文件夹，可在设置中更改 | 程序所在文件夹中的 `app-data`            |
-   | 更新方式 | 自动更新                                  | 自动更新（所在文件夹需可写入）           |
-   | 卸载方式 | 在 Windows 设置的“应用”中卸载             | 删除整个文件夹，数据一并删除             |
-   | 适用场景 | 大多数用户                                | 不希望安装，或需放在其他磁盘、U 盘中使用 |
+   | 对比项   | 安装版（推荐）                          | 便携版                                 |
+   | -------- | --------------------------------------- | -------------------------------------- |
+   | 下载文件 | 文件名以 `setup.exe` 结尾               | 文件名以 `portable.zip` 结尾           |
+   | 启动方式 | 运行安装程序，无需管理员权限            | 完整解压后运行其中的 `Starfolio.exe`   |
+   | 数据位置 | 当前用户 `AppData` 目录，可在设置中迁移 | 程序所在文件夹内的 `app-data` 目录     |
+   | 更新方式 | 支持应用内自动更新                      | 支持应用内自动更新（所在目录需可写入） |
+   | 卸载方式 | 在 Windows「设置 → 应用」中卸载         | 直接删除整个文件夹即可一并清理数据     |
+   | 适用场景 | 日常固定在一台电脑使用                  | 希望免安装、放移动硬盘或自定义位置     |
 
-   Assets 中的其他文件（`.sig`、`latest.json`、`SHA256SUMS.txt`、`THIRD_PARTY_NOTICES.txt`、Source code）均无需下载。如下载页无法打开或下载缓慢，请稍后重试。
-3. 下载和运行时可能出现以下提示，原因均为星笺没有数字签名：
-   - 浏览器提示此文件不常被下载：在下载列表中选择“保留”（Edge 会再次询问，请点击“显示更多”→“仍然保留”）。
-   - 运行 setup.exe 或解压后的 `Starfolio.exe` 时，Windows 显示蓝色的“Windows 已保护你的电脑”：确认文件来自上述下载页后，点击“更多信息”→“仍要运行”。
+   Assets 中的 `.sig`、`latest.json`、`SHA256SUMS.txt`、`THIRD_PARTY_NOTICES.txt` 与 Source code 仅用于自动更新校验与源码归档，普通用户无需下载。
+3. **无签名提示说明**：
+   - 因未购买商业代码签名证书，浏览器首次下载可能提示“不常见下载”，选择“保留 / 仍然保留”即可。
+   - 运行时如遇 Windows SmartScreen 蓝窗“Windows 已保护你的电脑”，请确认文件来自本仓库 Releases 后点击“更多信息 → 仍要运行”。
+   - 若系统开启了 Windows 11“智能应用控制（Smart App Control）”且处于强制阻止模式，没有“仍要运行”选项，此时无法直接运行未签名版本。
+4. **运行环境要求**：桌面端界面需要 **Microsoft Edge WebView2 Runtime 113 或更高版本**。若系统版本过旧，启动时会弹出引导提示并支持直接下载安装。
 
-   开启了“智能应用控制”的 Windows 11 会直接阻止运行，且不提供“仍要运行”选项，此时无法使用星笺。可在开始菜单中搜索“智能应用控制”查看是否已开启。
-4. 安装版：运行 setup.exe，选择简体中文，按“下一步”完成安装。安装后开始菜单中的名称为 **Starfolio**。\
-   便携版：右键单击 zip 文件，选择“全部解压缩”，然后运行解压出的 `Starfolio` 文件夹中的 `Starfolio.exe`。请勿删除同一文件夹中的 `portable` 文件（它使数据保存在程序所在文件夹中），也不要将其放在 `C:\Program Files` 等需要管理员权限才能写入的文件夹中。
+## 首次使用与攻略快捷键
 
-## 首次使用
+星笺默认随 Windows 系统语言显示简体中文或 English，可在「设置 → 界面 → 语言」随时切换。
 
-星笺按 Windows 的显示语言显示简体中文或英文，可在“设置 › 界面 › 语言”中切换。
+1. **开启自动同步**：点击左下角账号卡片或「设置 → 自动同步」，开启开关并同意一次管理员权限弹窗（仅同步助手进程使用）。
+2. **进入游戏**：启动原神并进入提瓦特；若开启同步时游戏已在大世界，请返回登录界面重新进入一次，首份快照与实时变化随后将自动出现。
+3. **后续启动与托盘行为**：首次开启同步后可选择启动星笺时自动开启同步。默认情况下关闭窗口会最小化到系统托盘保持后台同步；如需关闭窗口直接退出，可在「设置 → 界面 → 关闭窗口时」修改为“退出星笺”。
+4. **攻略播放器与全局快捷键（Windows）**：
+   - 在左侧栏打开「**攻略**」，可直接搜索 B 站视频并内置观看（支持扫码或密码登录 B 站官方页面以获取更高清晰度与同步播放）。
+   - 点击右下角图标进入 **置顶小窗（`690×400`）**，小窗会置顶悬浮于无边框全屏游戏之上；通过右下角半透明控件可拖动位置或还原主窗口。
+   - 当左上角/侧栏游戏同步状态为**绿色已连接**且当前标签停留在**攻略页**时，无需切出游戏即可直接用单键控制播放（可在「设置 → 视频快捷键」修改或关闭）：
+     - `Caps Lock`：暂停 / 继续
+     - `←`：快退 5 秒
+     - `→`：快进 15 秒
+     - `↓`：播放下一集
+5. **外部数据导入**：在「设置 → 数据」支持导入 [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) 的 Leyline 文件（`.json`），以及从 **Snap Hutao**（祈愿、养成规划与往期挑战记录）和 **胡桃通行证** 恢复祈愿记录。
 
-1. 打开星笺，在“设置”中开启自动同步，或点击左下角的“自动同步未开启”。
-2. Windows 将询问“你要允许来自未知发布者的此应用对你的设备进行更改吗？”，请点击“是”。读取网络数据需要管理员权限，仅由星笺单独启动的“同步助手”使用。该窗口显示为黄色，同样是因为没有数字签名。确认一次后，之后开启同步不再询问；更新星笺后会再询问一次。
-3. 启动原神并进入提瓦特，星笺将自动读取账号数据，并实时记录游戏中的变化。\
-   如开启同步时已在游戏中，请返回标题界面重新进入。
-4. 之后每次游戏前，请打开星笺并开启同步：点击左下角的“自动同步未开启”，再点击“开启自动同步”。首次开启同步后，星笺会询问是否在打开星笺时自动开启；选择“自动开启”后无需每次手动开启，之后也可在设置中更改。
+## Windows 与 Debian 设备互联
 
-关闭窗口默认不会退出星笺，程序将保留在任务栏右下角的托盘中（如未显示，请点击该处的 ^ 箭头），同步需要星笺保持运行。如需退出，请右键单击托盘图标，选择“退出星笺”；如希望关闭窗口即退出，可在“设置 › 界面 › 关闭窗口时”中选择“退出星笺”。星笺不会开机自动启动。
+两端需使用相同版本的星笺。Windows 负责采集与打包最新游戏资料，Debian 使用原生 Tauri 界面浏览账号，**无需在 Debian 安装原神**。
 
-如不使用自动同步，也可在“设置 › 数据”中点击“导入文件”，选择 [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) 导出的 Leyline 文件（.json）。未使用过 Teyvat.me Capture 的用户可忽略此项。
+1. 在 Windows 选定已有快照的账号，打开「设置 → 设备互联」。刷新频率可选 `1`、`5`、`15` 秒（默认 `15` 秒；`1` 秒模式会提高导出与 CPU 开销，历史变化仍按 15 秒汇总）。
+2. 核对本机局域网 IPv4 地址与端口（例如 `192.168.1.100:24880`；如有代理或虚拟网卡可用 `ipconfig` 确认），点击「开启共享」。Windows 防火墙弹窗时建议仅勾选“专用网络”。
+3. 私下复制完整的配对信息，粘贴到 Debian 端的首页或「设置 → 设备互联」并点击「连接」（**切勿将配对信息公开到截图、日志或 Issue 中**）。
+4. 连接建立后，传输采用带双向挑战验证的加密 TCP 长连接：首次连接与断线重连会同步最新快照与祈愿记录；规划和待办由 Windows 单向同步，Debian 本机独立编辑的内容会本地保留、不回写 Windows。
+5. 当游戏发布新角色或新材料时，只需更新并打开一次 Windows 端，新数据包会自动压缩发送给 Debian，Debian 端提示后重启客户端即可生效。
+6. 若不再共享，Windows 点击「关闭共享」会立即撤销该配对密钥，但不会删除 Debian 已缓存的数据；如需重新配对，Debian 选择「断开并忘记」后重新输入新的配对信息即可。
 
-## 更新
+## 更新与卸载
 
-星笺会自动检查新版本并在后台下载，出现“重启更新”时点击即可完成更新。也可在“关于”页点击“检查更新”。游戏版本更新后，如星笺提示需要更新，请先更新星笺。
-
-自动更新失败时，可手动更新：安装版运行新版 setup.exe，出现“已安装”页面时选择“请勿卸载”；便携版需先退出星笺，再用新 zip 中的 `Starfolio.exe` 替换旧文件，保留 `app-data` 文件夹。两种方式均不会丢失数据。
-
-## 卸载
-
-- 安装版：先右键单击托盘图标并选择“退出星笺”，再在 Windows 设置的“应用”中找到 **Starfolio** 并卸载。卸载时可选择“删除应用程序数据”，该选项默认不勾选，不勾选时账号数据将保留。如已授权自动同步，卸载时 Windows 会再请求一次确认，用于删除计划任务和 Program Files 中的副本。
-- 便携版：如已授权自动同步，先在设置中关闭“开启时不再确认管理员权限”（删除计划任务和 Program Files 中的副本）；然后退出星笺，删除整个文件夹即可，数据将一并删除。
+- **自动更新**：默认在启动时和运行期间定期检查更新；在「关于」页可将更新通道切换为「正式版」或「测试版」，也可使用内置「检查连接」测试路线速度。新版本下载完成后点击“重启更新”即可无损升级。
+- **手动更新**：若自动更新失败，安装版直接运行新版 `setup.exe`（在“已安装”界面选择“请勿卸载”）；便携版先完全退出程序，用新版 `Starfolio.exe` 覆盖旧文件并保留 `app-data` 目录。
+- **卸载**：
+  - **安装版**：退出托盘程序后在 Windows「设置 → 应用」卸载 **Starfolio**。若已授予过同步助手计划任务权限，卸载时可再次确认以一并清理计划任务与 Program Files 副本；“删除应用程序数据”默认不勾选。
+  - **便携版**：先在「设置 → 自动同步」关闭“开启时不再确认管理员权限”以清理计划任务与副本，随后退出程序并删除文件夹。
 
 ## 常见问题
-
-星笺的“关于”页也有常见问题，可在应用内查看。
 
 <details>
 <summary>开启加速器后，自动同步一直显示“等待进入提瓦特”？</summary>
 
-自动同步读取的是游戏与服务器之间的网络数据。部分加速器会改变游戏数据的网络路径，星笺因此无法读取。可依次尝试：
-
-1. 在加速器中切换加速模式（如“路由模式”“进程模式”“网卡模式”），然后完全退出游戏，重新启动并登录。
-2. 在“设置 → 自动同步 → 读取方式”中选择 Npcap，按提示安装 Npcap，然后返回标题界面重新进入。
-3. 暂时关闭加速器登录一次，读取到账号后再开启加速器。此后游戏中的变化，需在下次关闭加速器登录时才会同步。
-
-如仍无法读取，请在“关于”页点击“打开日志文件夹”，将最新的日志文件附在 Issue 中反馈，并说明所用的加速器和加速模式。
+1. 尝试在加速器中切换加速模式（如路由模式、进程模式、网卡模式），完全重启游戏后重新登录。
+2. 在「设置 → 自动同步 → 读取方式」切换为 **Npcap** 并按提示安装官方 Npcap 驱动，随后返回游戏标题界面重新进入。
+3. 如仍无效，可临时关闭加速器登录一次获取快照，再重新开启加速器游玩；或在「关于」页打开日志文件夹，附带最新日志与所用加速器信息到 [Issues](https://github.com/chenxixianming/Starfolio/issues) 反馈。
 
 </details>
 
 <details>
-<summary>数据存储在哪里？如何备份或迁移到新电脑？</summary>
+<summary>如何备份、迁移数据或校验下载包？</summary>
 
-在星笺的“设置 → 数据”中点击“打开文件夹”。退出星笺后复制整个文件夹即可完成备份。迁移到新电脑时，先在新电脑上安装星笺，以同样方式打开数据文件夹，退出星笺后用备份替换该文件夹。安装版也可在此处更改数据位置。
-
-</details>
-
-<details>
-<summary>部分卡片没有数据？</summary>
-
-自动同步只能读取游戏发送的数据。例如幽境危战的记录，需在游戏中打开危战菜单后才能读取。
+- **备份与迁移**：在「设置 → 数据」点击「打开文件夹」，完全退出星笺后复制整个文件夹即可备份；迁移到新电脑时打开目标端数据目录，退出后覆盖该文件夹即可。安装版支持在该页面直接迁移数据位置。
+- **部分卡片没有数据**：自动同步只能读取游戏主动下发的数据。例如幽境危战需在游戏中打开过一次对应界面后才会同步。
+- **校验下载文件哈希 / 构建证明**：在文件所在目录打开 PowerShell 运行 `Get-FileHash .\Starfolio*`，比对 GitHub Releases 页的 `sha256` 值；若已安装 [GitHub CLI](https://cli.github.com)，也可运行 `gh attestation verify 文件名 --repo chenxixianming/Starfolio` 验证 GitHub Actions 构建来源。
 
 </details>
 
-<details>
-<summary>杀毒软件提示或拦截？</summary>
+## 从源码构建（面向开发者）
 
-星笺没有数字签名，且同步助手需以管理员权限读取网络数据，部分杀毒软件可能因此发出提示。是否放行请自行判断，也可先按下一条的方法校验文件。
+### Windows 采集端与桌面端
 
-</details>
+环境要求：Windows 10/11 x64、Rust stable（`1.100.0` 及以上）、Node.js 24、`pnpm`（随 `package.json` 指定版本）、`cargo-deny` 与 `7-Zip`（用于解包界面字体）。
 
-<details>
-<summary>如何确认下载的文件未被修改？（进阶，可跳过）</summary>
-
-在文件所在文件夹的空白处按住 Shift 并右键单击，选择“在终端中打开”（或“在此处打开 PowerShell 窗口”），然后运行：
-
-```powershell
-Get-FileHash .\Starfolio*
+```sh
+pnpm install --frozen-lockfile   # 安装依赖与 Git 钩子
+cargo xtask gen-data             # 生成前端游戏数据表与界面字体（不纳入 Git）
+cargo xtask pack                 # 生成 Windows 自动同步所需数据包
+cargo xtask check                # 运行完整的 CI 检查（guard / fmt / clippy / test / frontend / deny）
+pnpm --filter @starfolio/desktop tauri dev
 ```
 
-将显示的 Hash 与 GitHub 下载页上该文件旁以 sha256: 开头的值（可点击旁边的按钮复制）进行对照，两者一致（不区分大小写）即为发布时的原始文件。如已安装并登录 [GitHub CLI](https://cli.github.com)，还可运行 `gh attestation verify 文件名 --repo chenxixianming/Starfolio`，确认文件由本仓库的 GitHub Actions 构建。
+打包安装包可使用 `pnpm --filter @starfolio/desktop tauri build --bundles nsis` 或 `cargo xtask dist --no-sign`。
 
-</details>
+### Debian 接收端（`.deb`）
 
-## 交流与反馈
-
-如遇问题或有建议，欢迎使用 GitHub 账号在 [Issues](https://github.com/chenxixianming/Starfolio/issues) 中反馈。
-
-## Windows 与 Debian 设备互联
-
-两端使用同一版本的星笺。Windows 负责读取游戏，Debian 使用原有 Tauri 界面查看账号。无需在 Debian 安装游戏。
-
-1. 在 Windows 选择已有快照的账号，打开「设置 → 设备互联」。刷新频率可选 1、5、15 秒，默认 15 秒。1 秒模式会频繁导出账号，可能增加 CPU 开销。登录等待和网络传输时间另计，变化记录仍按原有的 15 秒节奏汇总。
-2. 核对本机内网 IPv4 和端口，例如 `192.168.1.100:24880`。如果有虚拟网卡或代理，请用 `ipconfig` 确认实际联网网卡的地址。点击「开启共享」，只允许来自可信局域网内 Debian 电脑的入站 TCP 连接。Windows 防火墙询问时，只对专用网络放行。
-3. 将整段配对信息私下复制到 Debian 首页或「设置 → 设备互联」，点击「连接」。请勿把配对信息放进截图、日志、问题反馈或代码仓库。
-4. 核对两边的 UID 和更新时间。在游戏内改变一种材料数量，检查 Debian 背包。断开网络后应能查看本地已保存的数据，恢复连接后应自动更新。如果校园网隔离设备，请改用两台电脑能互访的可信局域网。
-5. Windows「关闭共享」会撤销该密钥。更换账号、IP、端口或丢失配对信息时，先关闭再重新开启共享，Debian 选择「断开并忘记」后重新配对。停止连接不会删除已收到的数据。
-
-共享默认关闭，每次只允许一个接收端。启用后两端在各自的本地数据库保存连接配置和密钥，重启后尝试恢复连接。传输使用带双向挑战验证的加密 TCP 长连接。持有配对信息的人可以连接对应账号，请妥善保管数据库和备份。
-
-首次连接与重连会发送该 UID 的最新可用快照，随后发送带内容校验的变化。Debian 从接入时开始积累本地历史，不回填 Windows 全部旧快照。高速预览保存在内存，断线后回到最近一次持久化的数据。祈愿按记录 ID 合并。规划和待办从 Windows 单向同步，Debian 有独立编辑的文档会保留，不回写到 Windows。没有远程操作游戏、启动采集或修改 Windows 数据的接口。
-
-Windows 还会把生成好的游戏资料（角色、材料、名称、图鉴、活动、卡池和养成配方）压缩后发给 Debian。原神出新角色或新材料时，只要更新 Windows，Debian 收到数据包后重启客户端即可使用，不必重新安装 Debian 客户端。Debian 没有收到过数据包、数据包损坏或格式比客户端新时，会继续使用自带的资料。数据包只包含数据，不包含可执行代码。
-
-### Debian 构建接收端
-
-需要 Rust 1.100.0、Node.js 24 和仓库指定的 pnpm 版本。下面的依赖安装命令适用于提供 WebKitGTK 4.1 的 Debian 版本。
+环境要求：提供 WebKitGTK 4.1 的 Debian 发行版、Rust `1.100.0`、Node.js 24 与对应版本的 `pnpm`。
 
 ```sh
 sudo apt install build-essential pkg-config libssl-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
@@ -215,64 +204,34 @@ pnpm --filter @starfolio/desktop typecheck
 pnpm --filter @starfolio/desktop tauri build --bundles deb
 ```
 
-安装包位于 `target/release/bundle/deb/`。Windows 端在生成前端数据后还需运行 `cargo xtask pack`，再运行 `pnpm --filter @starfolio/desktop tauri build --bundles nsis`。本地构建和设备互联工作流均不签名，也不会自动发布。
-
-## 从源码构建 Windows 端（面向开发者）
-
-需要：Windows 10/11 x64、Rust stable（1.100 以上）、Node.js 24、pnpm（会自动用 `package.json` 里写的版本）、cargo-deny 和 7-Zip（在 PATH 上或装在默认位置）。
-
-```sh
-pnpm install --frozen-lockfile   # 同时装好 Git 钩子
-cargo xtask gen-data             # 生成前端要用的游戏数据和界面字体（不在 git 里）
-cargo xtask pack                 # 生成 Windows 自动同步需要的数据包
-cargo xtask check                # CI 跑的全部检查
-pnpm --filter @starfolio/desktop tauri dev
-```
+生成的安装包位于 `target/release/bundle/deb/`。
 
 ## 发布与自动更新（维护者）
 
-Windows 安装版和便携版通过 GitHub Release 自动更新。发布前需要一次性配置签名密钥：
-
-1. 生成密钥（只做一次；私钥和密码不要提交到仓库）：
+1. 生成一次 Tauri 更新签名密钥（私钥与密码勿提交至仓库）：
 
    ```sh
    pnpm --filter @starfolio/desktop exec tauri signer generate -w ~/.config/starfolio/updater.key
    ```
 
-2. 将 `updater.key.pub` 的内容填入 `apps/desktop/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`。端点保持为仓库的 `latest.json`。
-3. 在仓库的 **Settings → Secrets and variables → Actions** 添加：
-   - `TAURI_SIGNING_PRIVATE_KEY`：私钥文件的内容
-   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：私钥密码
-4. 发布当前版本：
-
-   ```sh
-   git tag -a v0.6.0 -m v0.6.0
-   git push origin v0.6.0
-   ```
-
-   工作流会构建安装包、签名，并创建一个 **draft** Release。检查并正式发布该 Release 后，`releases/latest/download/latest.json` 才能被自动更新读取。
-5. 以后发版使用 `cargo xtask release X.Y.Z`，推送对应标签并发布 draft。
-
-自动更新目前只覆盖 Windows 安装版和便携版；Debian 客户端仍按手动安装 `.deb` 更新。私钥或密码丢失后，已发布的客户端无法验证新版本，只能让用户手动重装。
+2. 将 `.pub` 公钥内容填入 `apps/desktop/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`，并在仓库 **Settings → Secrets and variables → Actions** 中配置 `TAURI_SIGNING_PRIVATE_KEY` 与 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。
+3. 发布版本：
+   - **正式版**：推送标准版本标签（例如 `v0.8.4`），或运行 `cargo xtask release X.Y.Z` 推送标签，触发 `release.yml` 并发布到正式更新通道。
+   - **测试版**：推送 `-alphaN` / `-betaN` 后缀标签（例如 `v0.8.4-beta1`），触发 `release-test.yml` 创建 GitHub pre-release 并更新 `test-latest` 测试通道。
 
 ## 致谢
 
-- [Moongazer](https://github.com/Capybara-sea/moongazer)：本项目 fork 自该项目，原有核心功能与代码遵循其 MIT 许可证。
-- [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture)：Leyline 格式，以及自动同步背后的解码。
-- [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData)：游戏数据。
-- [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata)：游戏数据。
-- [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer)：GOOD 格式，Leyline 在它的基础上扩展。生成数据时用它核对物品键名，程序里不带它的数据。
-- [Snap Hutao](https://github.com/DGP-Studio/Snap.Hutao)、[Enka.Network](https://enka.network) 和 [Project Amber](https://gi.yatta.moe)：游戏图标。
-- [更纱黑体 Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic)：界面字体，SIL Open Font License 1.1 许可。
-- B 站 UP 主栖霆杨的[「原神游逸旅闻」](https://www.bilibili.com/toy/genshin-travelers-tales)：游逸旅闻的地点和前置、隐藏逸闻的触发方式，经作者同意参考。
-- [Genshin Impact Wiki](https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki)：料理页中游戏数据没有的食谱获取途径，参考它整理，用我们自己的话写。
+- [Moongazer](https://github.com/Capybara-sea/moongazer)：本项目 fork 自该项目，原有核心架构与代码遵循其 MIT 许可证。
+- [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture)：Leyline 格式及自动同步底层网络解码。
+- [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData) & [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata)：游戏静态数据来源。
+- [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer)：GOOD 格式与数据结构核对。
+- [Snap Hutao](https://github.com/DGP-Studio/Snap.Hutao)、[Enka.Network](https://enka.network) & [Project Amber](https://gi.yatta.moe)：运行期游戏图标资源及胡桃数据兼容参考。
+- [更纱黑体 Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic)：界面字体（SIL Open Font License 1.1）。
+- B 站 UP 主栖霆杨的[「原神游逸旅闻」](https://www.bilibili.com/toy/genshin-travelers-tales)：经作者授权参考整理旅闻位置与触发条件。
+- [Genshin Impact Wiki](https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki)：料理食谱获取途径参考。
 
-## 许可证
+## 许可证与免责声明
 
-代码以 [MIT](LICENSE) 许可证发布（派生自 [Capybara-sea/moongazer](https://github.com/Capybara-sea/moongazer)）。Starfolio 的 logo 和应用图标不在 MIT 范围内，保留所有权利。这包括 `assets/logo/`、由它生成的 `apps/desktop/src-tauri/icons/`、程序里显示的 logo，以及 README 横幅图片里的 logo（均已替换为 Starfolio 自有设计）。
+代码部分以 [MIT](LICENSE) 许可证开源（派生自 [Capybara-sea/moongazer](https://github.com/Capybara-sea/moongazer)）。**Starfolio（星笺）的 Logo、应用图标与本仓库重新设计绘制的 README 配图均不在 MIT 许可范围内，保留所有权利**（包含 `assets/logo/`、`apps/desktop/src-tauri/icons/`、`assets/screenshots/` 以及界面内品牌图形与动画）。第三方组件与构建期字体/数据许可详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与应用内「关于 → 第三方许可」。
 
-本仓库改编了一些第三方代码，发布的程序里带有界面字体（SIL Open Font License 1.1 许可，不在 MIT 范围内）、游戏密钥和游戏数据，它们的来源和许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。程序里带的第三方组件，完整清单在程序的“关于”页里。游戏密钥和游戏数据不在 MIT 范围内。
-
-## 声明
-
-星笺是非官方的爱好者工具，与米哈游、COGNOSPHERE PTE. LTD.（HoYoverse）均无关联，也没有得到它们的认可或赞助。《原神》以及游戏里的名称、图片和数据，商标和著作权归米哈游和 COGNOSPHERE PTE. LTD. 所有。本仓库不含游戏图片（README 截图里的游戏图标除外）、字体或游戏数据表；发布的程序里有取自游戏数据的文字和数值。
+星笺是非官方的爱好者工具，与米哈游（miHoYo）及 COGNOSPHERE PTE. LTD.（HoYoverse）均无关联。《原神》及相关名称、数据与运行期联网加载的游戏图标版权归 miHoYo 与 COGNOSPHERE PTE. LTD. 所有。本仓库及 README 配图不含任何游戏原始美术文件、字体包或游戏数据表。
