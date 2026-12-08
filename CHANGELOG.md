@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-08
+
+### 新增
+
+- Windows 内置 B 站攻略播放器测试版：在主窗口内搜索和观看 B 站视频，支持官方登录、分P续播、迷你窗口和本机观看记录。
+- 这是预发布测试版，仅用于 Windows 验收，不会取代正式版 0.7.4；正式版 0.7.4 不会自动更新到本测试版，请下载安装包手动安装一次。
+
 ## [0.7.4] - 2026-12-08
 
 ### 变更
@@ -453,7 +460,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.5...HEAD
+[0.7.5]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2

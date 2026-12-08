@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-08
+
+### Added
+
+- A Windows-only beta of the built-in Bilibili guide player: search and watch Bilibili videos in the main window, with official sign-in, part resume, the mini layout and local viewing history.
+- This is a pre-release for Windows acceptance only; it does not replace stable 0.7.4. Stable
+  0.7.4 does not auto-update to this pre-release, so install the test installer once.
+
 ## [0.7.4] - 2026-12-08
 
 ### Changed
@@ -583,7 +591,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.7.5...HEAD
+[0.7.5]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/chenxixianming/Starfolio/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/chenxixianming/Starfolio/compare/v0.7.1...v0.7.2
