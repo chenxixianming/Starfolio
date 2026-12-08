@@ -9,10 +9,12 @@ import { receiver } from "@/lib/platform"
 import { usePage } from "@/lib/route"
 import { useMiniStore } from "@/stores/miniStore"
 import { back, enter, leave, patch, play, tick, useVideoStore } from "@/stores/videoStore"
+import { useVideoHotkeys } from "./useVideoHotkeys"
 
 // The coordinator is outside both shells. A layout switch must not navigate the WebView.
 export function VideoSession() {
   const page = usePage()
+  useVideoHotkeys(page)
   useLayoutEffect(
     () =>
       useMiniStore.subscribe((now, old) => {

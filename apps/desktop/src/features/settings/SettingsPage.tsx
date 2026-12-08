@@ -35,6 +35,7 @@ import {
   WishAutoReadRow,
   WishFilesRow,
 } from "./rows"
+import { VideoKeysSection } from "./VideoKeys"
 
 const THEMES: { value: ThemeMode; label: string }[] = [
   { value: "system", label: text.theme.system },
@@ -54,6 +55,7 @@ export function SettingsPage() {
       <Devices />
       {!receiver && <SyncSection />}
       <WishSection />
+      {!receiver && <VideoKeysSection />}
       {receiver ? (
         <Section title={text.settings.data}>
           <Row title={text.overview.imported} hint={text.overview.importHint}>

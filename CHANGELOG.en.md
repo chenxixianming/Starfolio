@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Global shortcuts for guide videos: Caps Lock pauses or resumes, ← rewinds 5 seconds, → forwards 15 seconds and ↓ goes to the next episode by default. They work while the game is in front and can be rebound in Settings.
+
 ## [0.8.4-alpha1] - 2026-12-08
 
 ### Changed

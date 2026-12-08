@@ -2,6 +2,7 @@
 // Copyright (c) 2026 chenxixianming
 
 import { invoke } from "@tauri-apps/api/core"
+import type { VideoKeyBindings } from "@/lib/videoKeys"
 import { isRecord } from "./shared"
 export type Episode = { page: number; cid: string; part: string }
 export type Entry = Episode & {
@@ -36,6 +37,14 @@ export type Request =
   | { op: "save"; entry: Entry; owner: string }
   | { op: "remove"; entry: Entry | null; owner: string }
 export const send = <T = void>(request: Request) => invoke<T>("guide", { request })
+/** The global hook's bindings; `enabled` only gates the hook, not the page's fallback. */
+export async function setVideoHotkeys(keys: VideoKeyBindings, enabled: boolean) {
+  await invoke("set_video_hotkeys", { keys, enabled })
+}
+/** Whether a guide video is on screen, so the hook may swallow its keys. */
+export async function setVideoHotkeysActive(active: boolean) {
+  await invoke("set_video_hotkeys_active", { active })
+}
 export const validId = (id: unknown): id is string =>
   typeof id === "string" && /^BV[a-zA-Z0-9]{10}$/.test(id)
 export const validPage = (n: unknown): n is number =>

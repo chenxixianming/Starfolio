@@ -36,6 +36,9 @@ mod user_agent;
 #[cfg(any(windows, test))]
 mod video;
 #[cfg(windows)]
+#[expect(unsafe_code, reason = "the low-level keyboard hook is Windows FFI")]
+mod video_keys;
+#[cfg(windows)]
 mod webview2;
 #[cfg(windows)]
 #[expect(
@@ -138,6 +141,7 @@ fn main() {
             app.manage(snapshots::Storage::open(data));
             app.manage(win::mini::Mini::default());
             app.manage(video::Guides::default());
+            video_keys::install(app.handle());
             sharing::init(app.handle());
             let window = app
                 .get_webview_window("main")
@@ -242,6 +246,8 @@ fn main() {
             capture::settings::sync_grant,
             capture::settings::set_sync_grant,
             video::guide,
+            video_keys::set_video_hotkeys,
+            video_keys::set_video_hotkeys_active,
         ])
         .build(context);
 
