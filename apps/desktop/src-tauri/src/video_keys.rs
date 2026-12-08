@@ -2,8 +2,9 @@
 // Copyright (c) 2026 chenxixianming
 
 //! Global playback keys for the guide, captured with a low-level keyboard hook
-//! so they keep working while the game is in front. Only the main page decides
-//! whether a video is on screen; until then every key passes through.
+//! in the elevated sync helper so they keep working while the game is in front.
+//! Only the main page decides whether a video is on screen; until then every
+//! key passes through.
 
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -24,8 +25,6 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WM_SYSKEYUP,
 };
 
-const EVENT: &str = "video-hotkey";
-
 /// Windows virtual-key codes; the page stores the same numbers.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -34,6 +33,22 @@ pub struct Bindings {
     backward: u32,
     forward: u32,
     next: u32,
+}
+
+impl Bindings {
+    /// The four keys in the order the capture protocol carries them.
+    pub fn values(self) -> [u32; 4] {
+        [self.toggle, self.backward, self.forward, self.next]
+    }
+
+    pub fn from_values([toggle, backward, forward, next]: [u32; 4]) -> Self {
+        Self {
+            toggle,
+            backward,
+            forward,
+            next,
+        }
+    }
 }
 
 impl Default for Bindings {
@@ -48,7 +63,7 @@ impl Default for Bindings {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Action {
+pub enum Action {
     Toggle,
     Backward,
     Forward,
@@ -56,7 +71,7 @@ enum Action {
 }
 
 impl Action {
-    fn event(self) -> &'static str {
+    pub fn event(self) -> &'static str {
         match self {
             Self::Toggle => "toggle",
             Self::Backward => "backward",
@@ -80,24 +95,10 @@ thread_local! {
     static HELD: RefCell<HashSet<u32>> = RefCell::new(HashSet::new());
 }
 
-/// Starts the hook and the thread that turns its actions into page events.
-pub fn install(app: &tauri::AppHandle) {
-    let (send, receive) = mpsc::sync_channel(12);
-    if QUEUE.set(send).is_err() {
+/// Starts the hook; matched actions go on `actions` for the helper to report.
+pub fn install(actions: mpsc::SyncSender<Action>) {
+    if QUEUE.set(actions).is_err() {
         return;
-    }
-    let handle = app.clone();
-    if let Err(err) = thread::Builder::new()
-        .name("video-key-events".to_owned())
-        .spawn(move || {
-            while let Ok(action) = receive.recv() {
-                if let Err(err) = crate::events::emit_main(&handle, EVENT, action.event()) {
-                    tracing::warn!(%err, "could not send a video key");
-                }
-            }
-        })
-    {
-        tracing::warn!(%err, "could not start the video key worker");
     }
     if let Err(err) = thread::Builder::new()
         .name("video-key-hook".to_owned())
@@ -223,7 +224,7 @@ fn action_for_keys(keys: &Bindings, key: u32) -> Option<Action> {
     }
 }
 
-fn valid(keys: &Bindings) -> bool {
+pub fn valid(keys: &Bindings) -> bool {
     let all = [keys.toggle, keys.backward, keys.forward, keys.next];
     let modifiers = [
         VK_CONTROL as u32,
@@ -243,23 +244,21 @@ fn valid(keys: &Bindings) -> bool {
     }) && all.iter().copied().collect::<HashSet<u32>>().len() == all.len()
 }
 
-/// The page's bindings and master switch, applied without a restart.
-#[tauri::command]
-pub fn set_video_hotkeys(keys: Bindings, enabled: bool) -> Result<(), &'static str> {
+/// The app's bindings and master switch, applied without a restart.
+pub fn set_bindings(keys: Bindings, enabled: bool) -> bool {
     if !valid(&keys) {
-        return Err("input");
+        return false;
     }
     TOGGLE.store(keys.toggle, Ordering::Relaxed);
     BACKWARD.store(keys.backward, Ordering::Relaxed);
     FORWARD.store(keys.forward, Ordering::Relaxed);
     NEXT.store(keys.next, Ordering::Relaxed);
     ENABLED.store(enabled, Ordering::Relaxed);
-    Ok(())
+    true
 }
 
 /// Whether a guide video is on screen; only then may the hook swallow keys.
-#[tauri::command]
-pub fn set_video_hotkeys_active(active: bool) {
+pub fn set_active(active: bool) {
     ACTIVE.store(active, Ordering::Relaxed);
 }
 
@@ -269,7 +268,9 @@ mod tests {
 
     #[test]
     fn default_keys_are_distinct_and_valid() {
-        assert!(valid(&Bindings::default()));
+        let keys = Bindings::default();
+        assert!(valid(&keys));
+        assert_eq!(Bindings::from_values(keys.values()).values(), keys.values());
     }
 
     #[test]

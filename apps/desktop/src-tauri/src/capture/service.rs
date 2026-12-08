@@ -22,7 +22,7 @@ use account::delta::{self, Change};
 use serde::Serialize;
 use serde_json::Value;
 use storage::Session;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, State};
 use teyvatme_core::decode::KeyReport;
 use teyvatme_protocol::KeyState;
 
@@ -37,6 +37,7 @@ use super::settings::{self, Method};
 use super::wishes::{Reader, Refresh};
 use super::worker::{self, Clocks, Input, Output};
 use crate::snapshots;
+use crate::video_keys::{self, Bindings};
 
 /// The status, sent to the page whenever it changes.
 pub const STATUS_EVENT: &str = "capture-status";
@@ -49,6 +50,8 @@ pub const CHANGES_CLEARED_EVENT: &str = "capture-changes-cleared";
 pub const SAVED_EVENT: &str = "snapshots-changed";
 /// A batch was stored while playing: its head row, the export now held.
 pub const HEAD_EVENT: &str = "snapshot-head";
+/// A guide key the sync helper's elevated hook swallowed.
+pub const VIDEO_KEY_EVENT: &str = "video-hotkey";
 
 const GAME_PROCESSES: [&str; 2] = [CHINESE_CLIENT, "GenshinImpact.exe"];
 const CHINESE_CLIENT: &str = "YuanShen.exe";
@@ -209,6 +212,13 @@ enum Event {
     Method(Method),
     /// Npcap was just installed: a failed capture retries now.
     NpcapInstalled,
+    /// The guide's global keys or master switch changed.
+    VideoKeys {
+        keys: Bindings,
+        enabled: bool,
+    },
+    /// A guide video is on screen (or no longer), so the hook may swallow keys.
+    VideoKeysActive(bool),
     // The rest come from a run's own threads and name the run, so a late
     // event from a run that ended never touches the next one.
     Report(u64, Report),
@@ -329,6 +339,15 @@ impl AutoSync {
         self.send(Event::WishAutoRead(on));
     }
 
+    /// Kept here while no sync helper runs; sent to it when one starts.
+    pub fn set_video_keys(&self, keys: Bindings, enabled: bool) {
+        self.send(Event::VideoKeys { keys, enabled });
+    }
+
+    pub fn set_video_keys_active(&self, active: bool) {
+        self.send(Event::VideoKeysActive(active));
+    }
+
     pub fn refresh_wishes(&self, all: bool) -> Refresh {
         self.ask(|reply| Event::WishRefresh(all, reply))
             .unwrap_or(Refresh::NoKey)
@@ -391,6 +410,26 @@ pub fn capture_stop(sync: tauri::State<'_, AutoSync>) {
 #[tauri::command]
 pub fn capture_save_now(sync: tauri::State<'_, AutoSync>) {
     sync.send(Event::SaveNow);
+}
+
+/// The page's global-key binds, held until the elevated helper can apply them.
+#[tauri::command]
+pub fn set_video_hotkeys(
+    sync: State<'_, AutoSync>,
+    keys: Bindings,
+    enabled: bool,
+) -> Result<(), &'static str> {
+    if !video_keys::valid(&keys) {
+        return Err("input");
+    }
+    sync.set_video_keys(keys, enabled);
+    Ok(())
+}
+
+/// Whether the guide page has a video in front; only then may the helper's hook run.
+#[tauri::command]
+pub fn set_video_hotkeys_active(sync: State<'_, AutoSync>, active: bool) {
+    sync.set_video_keys_active(active);
 }
 
 /// The capture backend inside the capture mode.
@@ -458,6 +497,10 @@ struct Supervisor {
     etw: bool,
     /// How long raw sockets get to show they bring the game's frames.
     raw_grace: Duration,
+    /// The guide's global keys, kept for the next run when none is up.
+    video_keys: Bindings,
+    video_keys_enabled: bool,
+    video_keys_active: bool,
     game: Option<Game>,
     next_scan: Instant,
     /// The system's process list, read into the same buffer every scan.
@@ -488,6 +531,9 @@ impl Supervisor {
             narrow: settings::narrow_capture(&app),
             etw: settings::etw_capture(&app),
             raw_grace: RAW_GRACE,
+            video_keys: Bindings::default(),
+            video_keys_enabled: true,
+            video_keys_active: false,
             wishes: Reader::new(settings::wish_auto_read(&app)),
             app,
             owner,
@@ -569,6 +615,22 @@ impl Supervisor {
                     *retry_at = Instant::now();
                 }
             }
+            Event::VideoKeys { keys, enabled } => {
+                self.video_keys = keys;
+                self.video_keys_enabled = enabled;
+                if let Some(run) = &mut self.run {
+                    let _ = run.link.send(&Command::VideoKeys {
+                        keys: keys.values(),
+                        enabled,
+                    });
+                }
+            }
+            Event::VideoKeysActive(active) => {
+                self.video_keys_active = active;
+                if let Some(run) = &mut self.run {
+                    let _ = run.link.send(&Command::VideoKeysActive(active));
+                }
+            }
             Event::Report(run, report) if self.is_current(run) => self.on_report(report),
             Event::LinkClosed(run) if self.is_current(run) => self.on_link_closed(),
             Event::Decoded(run, output) if self.is_current(run) => self.on_decoded(output),
@@ -594,6 +656,9 @@ impl Supervisor {
         if self.run.is_some() {
             return;
         }
+        // The helper starts with no video in front; the page turns this on
+        // again once the new connection is green.
+        self.video_keys_active = false;
         self.interrupted = false;
         self.clear_login();
         self.status.problem = None;
@@ -675,6 +740,7 @@ impl Supervisor {
             raw_quiet_since: None,
             raw_works: false,
         });
+        self.send_video_keys();
         if started.is_err() {
             // The pipe broke already: the reader reports the closed link.
             tracing::warn!("the start command did not get through");
@@ -818,6 +884,9 @@ impl Supervisor {
                 if self.narrow {
                     self.widen();
                 }
+            }
+            Report::VideoKey(action) => {
+                let _ = crate::events::emit_main(&self.app, VIDEO_KEY_EVENT, action);
             }
             Report::Hello { .. } | Report::Frame(_) | Report::Log(_) => {}
         }
@@ -972,6 +1041,16 @@ impl Supervisor {
             narrow: self.narrow,
             etw: self.etw,
             npcap: self.method == Method::Npcap,
+        }
+    }
+
+    fn send_video_keys(&mut self) {
+        let keys = self.video_keys.values();
+        let enabled = self.video_keys_enabled;
+        let active = self.video_keys_active;
+        if let Some(run) = &mut self.run {
+            let _ = run.link.send(&Command::VideoKeys { keys, enabled });
+            let _ = run.link.send(&Command::VideoKeysActive(active));
         }
     }
 

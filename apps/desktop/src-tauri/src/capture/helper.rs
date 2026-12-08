@@ -3,9 +3,10 @@
 
 //! The capture mode (the "sync helper" in the UI): this same exe, started
 //! elevated by the app with [`ARG`] and a pipe name. It captures game frames
-//! and passes them up the pipe. It decodes nothing, reads no keys or capture
-//! pack, opens no window and never reaches the app's own setup (logging,
-//! Tauri, the database): `main` branches here first.
+//! and passes them up the pipe, and holds the guide's low-level keyboard hook
+//! so it sees keys aimed at an elevated game. It decodes nothing, reads no
+//! capture pack, opens no window and never reaches the app's own setup
+//! (logging, Tauri, the database): `main` branches here first.
 //!
 //! It takes no paths and no free-form commands, only [`Command`]s; a closed
 //! pipe stops it like [`Command::Bye`]. The scheduled task of `grant` starts
@@ -17,7 +18,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
 use std::os::windows::fs::OpenOptionsExt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -34,6 +35,7 @@ use super::backend::{
 };
 use super::grant::{self, AUTHORIZE_ARG, REVOKE_ARG, TASK_ARG};
 use super::ipc::{Command, PROTOCOL, Report};
+use crate::video_keys;
 use crate::win;
 
 /// The command-line switch that starts the capture mode.
@@ -148,6 +150,23 @@ fn run(name: &str, authorize: Option<&str>) -> Result<(), Failure> {
         .context("saying hello")
         .map_err(Failure::Other)?;
     tracing::info!("capture mode ready");
+    // The hook lives here, not in the app, because this process runs elevated
+    // with the game. It stays inactive until the app says a guide video shows.
+    let (keys, actions) = mpsc::sync_channel(12);
+    video_keys::install(keys);
+    let reports = up.clone();
+    if let Err(err) = std::thread::Builder::new()
+        .name("starfolio-video-keys".to_owned())
+        .spawn(move || {
+            while let Ok(action) = actions.recv() {
+                if send(&reports, &Report::VideoKey(action.event().to_owned())).is_err() {
+                    break;
+                }
+            }
+        })
+    {
+        tracing::warn!(%err, "could not start the video key reporter");
+    }
     // Capturing goes on either way: a failed grant is asked for at the next start.
     if let Some(identifier) = authorize {
         match grant::authorize(identifier) {
@@ -181,6 +200,12 @@ fn run(name: &str, authorize: Option<&str>) -> Result<(), Failure> {
                 };
                 capture = Some(Capture::start(way, up.clone()));
             }
+            Command::VideoKeys { keys, enabled } => {
+                if !video_keys::set_bindings(video_keys::Bindings::from_values(keys), enabled) {
+                    tracing::warn!("the app sent invalid video keys");
+                }
+            }
+            Command::VideoKeysActive(active) => video_keys::set_active(active),
             Command::Bye => break Ok(()),
         }
     };

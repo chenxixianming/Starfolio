@@ -5,9 +5,9 @@
 //! with Teyvat.me Capture's crates.
 //!
 //! Two processes of this same exe take part. The capture mode (`helper`),
-//! started elevated, only captures frames and passes them on; the app
-//! decodes them (`decoder`, on its own thread in `worker`) and decides what
-//! to do (`service`).
+//! started elevated, captures frames and passes them on, and holds the guide's
+//! global keyboard hook; the app decodes the frames (`decoder`, on its own
+//! thread in `worker`) and decides what to do (`service`).
 //!
 //! The linked crates log account data, the UID included, at info and warn:
 //! `logging` keeps everything of theirs below error out of the log.

@@ -141,7 +141,6 @@ fn main() {
             app.manage(snapshots::Storage::open(data));
             app.manage(win::mini::Mini::default());
             app.manage(video::Guides::default());
-            video_keys::install(app.handle());
             sharing::init(app.handle());
             let window = app
                 .get_webview_window("main")
@@ -246,8 +245,8 @@ fn main() {
             capture::settings::sync_grant,
             capture::settings::set_sync_grant,
             video::guide,
-            video_keys::set_video_hotkeys,
-            video_keys::set_video_hotkeys_active,
+            capture::service::set_video_hotkeys,
+            capture::service::set_video_hotkeys_active,
         ])
         .build(context);
 

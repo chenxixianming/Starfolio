@@ -53,9 +53,9 @@ function act(action: VideoKeyAction) {
 }
 
 /**
- * Keeps the Rust hook's bindings and active flag in step with the page, listens
- * for its commands, and handles the same keys in the page as a fallback when
- * the hook cannot be installed.
+ * Keeps the elevated sync helper's hook bindings and active flag in step with
+ * the page, listens for its commands, and handles the same keys in the page as
+ * a fallback when the hook cannot be installed.
  */
 export function useVideoHotkeys(page: PageKey) {
   const connected = useCaptureStore(s => s.status?.phase === "connected")

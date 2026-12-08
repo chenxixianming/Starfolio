@@ -12,7 +12,7 @@ use std::io::{self, ErrorKind, Read, Write};
 
 /// Bumped whenever a message changes, so an app and a capture mode from
 /// different builds refuse each other instead of misreading.
-pub const PROTOCOL: u32 = 4;
+pub const PROTOCOL: u32 = 5;
 
 /// A merged datagram is at most a 64 KiB IP packet, in an Ethernet frame.
 const MAX_MESSAGE: usize = 128 * 1024;
@@ -31,6 +31,11 @@ pub enum Command {
         etw: bool,
         npcap: bool,
     },
+    /// The guide's global-key bindings and master switch. The helper owns the
+    /// low-level hook because it runs elevated with the game.
+    VideoKeys { keys: [u32; 4], enabled: bool },
+    /// Whether a guide video is on screen; only then may the hook swallow keys.
+    VideoKeysActive(bool),
     /// Stops capturing and exits. A closed pipe means the same.
     Bye,
 }
@@ -57,6 +62,8 @@ pub enum Report {
     Wifi,
     /// One formatted log line.
     Log(String),
+    /// A guide key the hook swallowed: `toggle`, `backward`, `forward` or `next`.
+    VideoKey(String),
 }
 
 impl Command {
@@ -77,6 +84,15 @@ impl Command {
                     u8::from(*npcap),
                 ],
             ),
+            Self::VideoKeys { keys, enabled } => {
+                let mut body = Vec::with_capacity(17);
+                for key in keys {
+                    body.extend_from_slice(&key.to_le_bytes());
+                }
+                body.push(u8::from(*enabled));
+                write_message(out, 2, &body)
+            }
+            Self::VideoKeysActive(active) => write_message(out, 3, &[u8::from(*active)]),
             Self::Bye => write_message(out, 1, &[]),
         }
     }
@@ -94,6 +110,21 @@ impl Command {
                 npcap: *npcap != 0,
             },
             (1, []) => Self::Bye,
+            (2, body) if body.len() == 17 => {
+                let mut keys = [0; 4];
+                for (key, chunk) in keys.iter_mut().zip(body[..16].chunks_exact(4)) {
+                    *key = u32::from_le_bytes(
+                        chunk
+                            .try_into()
+                            .map_err(|_| invalid("a key of the wrong size"))?,
+                    );
+                }
+                Self::VideoKeys {
+                    keys,
+                    enabled: body[16] != 0,
+                }
+            }
+            (3, [active]) => Self::VideoKeysActive(*active != 0),
             _ => return Err(invalid("unknown command")),
         }))
     }
@@ -110,6 +141,7 @@ impl Report {
             Self::Log(line) => write_message(out, 5, line.as_bytes()),
             Self::Missed(count) => write_message(out, 6, &count.to_le_bytes()),
             Self::Wifi => write_message(out, 7, &[]),
+            Self::VideoKey(action) => write_message(out, 8, action.as_bytes()),
         }
     }
 
@@ -136,6 +168,7 @@ impl Report {
                     .map_err(|_| invalid("a missed count of the wrong size"))?,
             )),
             7 if body.is_empty() => Self::Wifi,
+            8 => Self::VideoKey(text(body)),
             _ => return Err(invalid("unknown report")),
         }))
     }
@@ -203,6 +236,11 @@ mod tests {
                 etw: false,
                 npcap: true,
             },
+            Command::VideoKeys {
+                keys: [0x14, 0x25, 0x27, 0x28],
+                enabled: true,
+            },
+            Command::VideoKeysActive(false),
             Command::Bye,
         ];
         let mut pipe = Vec::new();
@@ -228,6 +266,7 @@ mod tests {
             Report::Log("INFO capture started".to_owned()),
             Report::Missed(4285),
             Report::Wifi,
+            Report::VideoKey("forward".to_owned()),
         ];
         let mut pipe = Vec::new();
         for report in &reports {

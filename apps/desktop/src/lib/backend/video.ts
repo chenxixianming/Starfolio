@@ -37,7 +37,7 @@ export type Request =
   | { op: "save"; entry: Entry; owner: string }
   | { op: "remove"; entry: Entry | null; owner: string }
 export const send = <T = void>(request: Request) => invoke<T>("guide", { request })
-/** The global hook's bindings; `enabled` only gates the hook, not the page's fallback. */
+/** The elevated helper's hook bindings; `enabled` only gates the hook, not the page's fallback. */
 export async function setVideoHotkeys(keys: VideoKeyBindings, enabled: boolean) {
   await invoke("set_video_hotkeys", { keys, enabled })
 }
