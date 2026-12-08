@@ -134,7 +134,7 @@ fn site(app: &AppHandle) -> Result<Webview, &'static str> {
     let handle = app.clone();
     let builder = WebviewBuilder::new(
         CHILD,
-        WebviewUrl::External(Url::parse("about:blank").unwrap()),
+        WebviewUrl::External(Url::parse("about:blank").expect("about:blank is a valid URL")),
     )
     .data_directory(root(app)?.join("webview"))
     .focused(false)
@@ -163,7 +163,7 @@ fn site(app: &AppHandle) -> Result<Webview, &'static str> {
 // Only the public account number crosses the WebView boundary. No cookies go to React or logs.
 fn identity(view: &Webview) -> Result<String, &'static str> {
     let cookies = view
-        .cookies_for_url(Url::parse(SITE).unwrap())
+        .cookies_for_url(Url::parse(SITE).expect("the Bilibili URL is valid"))
         .map_err(|_| "profile")?;
     Ok(cookies
         .iter()
@@ -215,10 +215,13 @@ fn execute(app: &AppHandle, request: Request) -> Reply {
         Request::Profile => Ok(json!(identity(&view)?)),
         Request::Login => navigate(
             &view,
-            Url::parse("https://passport.bilibili.com/login").unwrap(),
+            Url::parse("https://passport.bilibili.com/login").expect("the login URL is valid"),
         ),
         Request::Logout => {
-            navigate(&view, Url::parse("about:blank").unwrap())?;
+            navigate(
+                &view,
+                Url::parse("about:blank").expect("about:blank is a valid URL"),
+            )?;
             view.clear_all_browsing_data().map_err(|_| "profile")?;
             done
         }
@@ -265,7 +268,10 @@ fn execute(app: &AppHandle, request: Request) -> Reply {
             view.hide().map_err(|_| "host")?;
             done
         }
-        Request::Stop => navigate(&view, Url::parse("about:blank").unwrap()),
+        Request::Stop => navigate(
+            &view,
+            Url::parse("about:blank").expect("about:blank is a valid URL"),
+        ),
         Request::Full { enabled } => {
             view.window().set_fullscreen(enabled).map_err(|_| "host")?;
             done
