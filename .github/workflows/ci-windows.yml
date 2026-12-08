@@ -45,13 +45,15 @@ jobs:
         run: |
           set -o pipefail
           if ! cargo xtask ci clippy 2>&1 | tee "$RUNNER_TEMP/clippy.log"; then
+            clean="$RUNNER_TEMP/clippy.clean.log"
+            sed -r 's/\x1B\[[0-9;]*[mK]//g' "$RUNNER_TEMP/clippy.log" > "$clean"
             {
               echo "### Clippy failure"
               echo '```'
-              tail -200 "$RUNNER_TEMP/clippy.log"
+              grep -a -n -E '^(error|warning)(\[|:)|^[[:space:]]*-->' "$clean" | head -60
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            grep -E '^error(\[|:)|^warning' "$RUNNER_TEMP/clippy.log" | head -20 |
+            grep -a -n -E '^(error|warning)(\[|:)|^[[:space:]]*-->' "$clean" | head -40 |
               while IFS= read -r line; do echo "::error title=Clippy::$line"; done
             exit 1
           fi
