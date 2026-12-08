@@ -6,29 +6,50 @@ import { useEffect } from "react"
 import { setVideoHotkeys, setVideoHotkeysActive } from "@/lib/backend/video"
 import { receiver } from "@/lib/platform"
 import type { PageKey } from "@/lib/route"
-import { actionForVk, isVideoKeyAction, type VideoKeyAction, vkFromEvent } from "@/lib/videoKeys"
+import {
+  actionForVk,
+  isVideoKeyAction,
+  type VideoKeyAction,
+  videoKeysActive,
+  vkFromEvent,
+} from "@/lib/videoKeys"
+import { useCaptureStore } from "@/stores/captureStore"
 import { useVideoKeysStore } from "@/stores/videoKeyStore"
 import { control, play, useVideoStore } from "@/stores/videoStore"
 
-/** The one place a keypress changes video state, whether it came from the hook or the page. */
+/** The dot by the account is green exactly while the game's capture is connected. */
+function gameConnected() {
+  return useCaptureStore.getState().status?.phase === "connected"
+}
+
+/** The one place a keypress changes video state; false when it applies to no video. */
 function act(action: VideoKeyAction) {
   const s = useVideoStore.getState()
-  if (!useVideoKeysStore.getState().enabled || s.screen !== "watch" || !s.media || s.error) return
+  if (
+    !gameConnected() ||
+    !useVideoKeysStore.getState().enabled ||
+    s.screen !== "watch" ||
+    !s.media ||
+    s.error
+  )
+    return false
   if (action === "toggle") {
     control("play")
-    return
+    return true
   }
   if (action === "backward") {
     control("skip", -5)
-    return
+    return true
   }
   if (action === "forward") {
     control("skip", 15)
-    return
+    return true
   }
   const media = s.media
   const next = media.parts.find(part => part.page === media.page + 1)
-  if (next) play(media.bvid, next.page)
+  if (!next) return false
+  play(media.bvid, next.page)
+  return true
 }
 
 /**
@@ -37,6 +58,8 @@ function act(action: VideoKeyAction) {
  * the hook cannot be installed.
  */
 export function useVideoHotkeys(page: PageKey) {
+  const connected = useCaptureStore(s => s.status?.phase === "connected")
+
   useEffect(() => {
     if (receiver) return
     const sync = () => {
@@ -52,8 +75,14 @@ export function useVideoHotkeys(page: PageKey) {
     let last: boolean | undefined
     const update = () => {
       const s = useVideoStore.getState()
-      const active =
-        page === "video" && s.screen === "watch" && !!s.media && !s.error && !document.hidden
+      const active = videoKeysActive({
+        connected,
+        guidePage: page === "video",
+        watching: s.screen === "watch",
+        loaded: !!s.media,
+        error: s.error,
+        hidden: document.hidden,
+      })
       if (active === last) return
       last = active
       void setVideoHotkeysActive(active).catch(() => {})
@@ -66,20 +95,20 @@ export function useVideoHotkeys(page: PageKey) {
       document.removeEventListener("visibilitychange", update)
       void setVideoHotkeysActive(false).catch(() => {})
     }
-  }, [page])
+  }, [connected, page])
 
   useEffect(() => {
-    if (receiver || page !== "video") return
+    if (receiver || !connected || page !== "video") return
     const off = listen<string>("video-hotkey", event => {
       if (isVideoKeyAction(event.payload)) act(event.payload)
     })
     return () => {
       void off.then(unlisten => unlisten())
     }
-  }, [page])
+  }, [connected, page])
 
   useEffect(() => {
-    if (receiver || page !== "video") return
+    if (receiver || !connected || page !== "video") return
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
       const vk = vkFromEvent(event)
@@ -87,12 +116,11 @@ export function useVideoHotkeys(page: PageKey) {
       const { keys, enabled } = useVideoKeysStore.getState()
       if (!enabled) return
       const action = actionForVk(keys, vk)
-      if (!action) return
+      if (!action || !act(action)) return
       event.preventDefault()
       event.stopPropagation()
-      act(action)
     }
     window.addEventListener("keydown", onKey, true)
     return () => window.removeEventListener("keydown", onKey, true)
-  }, [page])
+  }, [connected, page])
 }

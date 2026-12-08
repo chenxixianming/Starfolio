@@ -841,7 +841,7 @@ export const en: Text = {
     videoKeys: "Video shortcuts",
     videoKeysEnabled: "Enable video shortcuts",
     videoKeysHint:
-      "While a guide video plays, these keys control it even when Starfolio is behind the game; they are not passed to the game.",
+      "Active while the game connection is green and the guide page is in front; the keys control the video even when the game covers Starfolio and are not passed to the game.",
     videoKeyHint: "Click, then press a key. Single keys only; combinations are not supported.",
     videoKeyToggle: "Pause / resume",
     videoKeyBackward: "Rewind 5 seconds",

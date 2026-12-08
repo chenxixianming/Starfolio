@@ -8,6 +8,7 @@ import {
   isSupportedVk,
   keyLabel,
   VIDEO_KEY_ACTIONS,
+  videoKeysActive,
   vkFromEvent,
   withKey,
 } from "./videoKeys"
@@ -51,5 +52,22 @@ describe("videoKeys", () => {
     expect(isSupportedVk(0x14)).toBe(true)
     expect(isSupportedVk(0x07)).toBe(false)
     expect(keyLabel(0x07)).toBe("?")
+  })
+
+  it("acts only while the game is connected and the guide video is in front", () => {
+    const ready = {
+      connected: true,
+      guidePage: true,
+      watching: true,
+      loaded: true,
+      error: "",
+      hidden: false,
+    }
+    expect(videoKeysActive(ready)).toBe(true)
+    for (const key of ["connected", "guidePage", "watching", "loaded"] as const) {
+      expect(videoKeysActive({ ...ready, [key]: false })).toBe(false)
+    }
+    expect(videoKeysActive({ ...ready, error: "host" })).toBe(false)
+    expect(videoKeysActive({ ...ready, hidden: true })).toBe(false)
   })
 })

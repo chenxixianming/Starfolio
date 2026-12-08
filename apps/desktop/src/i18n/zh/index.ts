@@ -805,7 +805,7 @@ export const zh = {
     videoKeys: "视频快捷键",
     videoKeysEnabled: "启用视频快捷键",
     videoKeysHint:
-      "攻略视频播放时，即使星笺在后台或游戏在前台，这些按键也会控制视频；按键不会再传给游戏。",
+      "游戏连接状态为绿色且攻略页在前台时生效；即使星笺被游戏挡住，这些按键也会控制视频，且不会再传给游戏。",
     videoKeyHint: "点击后按下新的按键。仅支持单个按键，不支持组合键。",
     videoKeyToggle: "暂停 / 继续",
     videoKeyBackward: "快退 5 秒",

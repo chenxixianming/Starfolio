@@ -105,3 +105,22 @@ export function withKey(
 export function isVideoKeyAction(value: unknown): value is VideoKeyAction {
   return typeof value === "string" && (VIDEO_KEY_ACTIONS as readonly string[]).includes(value)
 }
+
+/** The condition for swallowing keys: the game is connected and the guide video shows. */
+export function videoKeysActive(state: {
+  connected: boolean
+  guidePage: boolean
+  watching: boolean
+  loaded: boolean
+  error: string
+  hidden: boolean
+}) {
+  return (
+    state.connected &&
+    state.guidePage &&
+    state.watching &&
+    state.loaded &&
+    !state.error &&
+    !state.hidden
+  )
+}
