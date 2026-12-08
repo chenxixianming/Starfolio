@@ -998,11 +998,11 @@ export const zh = {
       { name: "Snap Hutao、Enka.Network、Project Amber", what: "游戏图标。" },
       { name: "更纱黑体 Sarasa Gothic", what: "界面字体。" },
     ],
-    // From the Traveler's reply at the end of the Project Moongazer quest.
+    // Original Starfolio epigraph shown on the About page.
     letter: [
-      "星海广阔无垠，我们并不孤单",
-      "是星海与命运的引力，将你我连接在一起",
-      "愿我们有天能在星空下再见",
+      "群星作笺，记下每一段提瓦特旅途的微光",
+      "每一次抽卡、养成与探索，都值得静静留存",
+      "愿星光长明，伴你走过每一程风与远方",
     ],
   },
   changelog: {

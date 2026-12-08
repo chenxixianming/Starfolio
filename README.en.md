@@ -4,188 +4,171 @@
 
 <a href="https://github.com/chenxixianming/Starfolio/releases/latest">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/banner-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/banner-light.webp">
-  <img src="assets/screenshots/en/banner-light.webp" alt="Starfolio: Live Genshin Impact account sync, built-in Bilibili guide mini window with global hotkeys, and Windows to Debian LAN link">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/hero-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/hero-light.webp">
+  <img src="assets/screenshots/en/hero-light.webp" alt="Starfolio: Stars as pages, keeping every journey on record. Live Windows Genshin sync, always-on-top Bilibili guide mini window with global hotkeys, and Debian LAN companion.">
 </picture>
 </a>
 
-<a href="https://github.com/chenxixianming/Starfolio/releases/latest">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/download-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/download-light.webp">
-  <img src="assets/screenshots/en/download-light.webp" width="220" alt="Download Starfolio">
-</picture>
-</a>
+**[⬇️ Download Latest (Stable)](https://github.com/chenxixianming/Starfolio/releases/latest)** · **[🧪 Preview Builds (`test-latest`)](https://github.com/chenxixianming/Starfolio/releases/tag/test-latest)** · **[📋 Changelog](CHANGELOG.en.md)** · **[💬 Issues](https://github.com/chenxixianming/Starfolio/issues)**
 
-Windows 10/11 (64-bit) · Debian LAN Receiver · Free & MIT Open Source · English / 简体中文
+Windows 10/11 (64-bit) · Debian (`.deb` LAN Receiver) · English / 简体中文 · MIT Open Source
 
 </div>
 
-## How it works
+---
+
+## Key Capabilities
+
+### 1. Live Auto Sync & Home Dashboard
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/steps-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/steps-light.webp">
-  <img src="assets/screenshots/en/steps-light.webp" alt="Three steps: install or extract portable; start auto sync or link Debian over LAN; track snapshots, wishes, and plans with the always-on-top mini guide overlay.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/showcase-sync-home-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/showcase-sync-home-light.webp">
+  <img src="assets/screenshots/en/showcase-sync-home-light.webp" alt="Local packet capture pipeline and Home overview with 1s/5s/15s refresh, countdowns, and snapshot diffs">
 </picture>
 
-## Features
+- **Configurable Capture Cadence**: Selectable `1s`, `5s`, or `15s` live refresh intervals (change logs still batch every 15s), with `Auto`, `pktmon`, `Compatible`, and `Npcap` capture backends plus automatic multi-account detection.
+- **Redesigned Home Overview**: Combines daily/weekly/patch countdowns, today & all-time playtime, version event calendar bars, Original Resin / Commissions / Realm Currency, Spiral Abyss / Imaginarium Theater / Stygian Onslaught status, to-do board, Mora formatted to 3 significant digits, and Intertwined/Acquaint Fate tiles.
+- **Local Snapshot Retention**: Preserves full exports for the latest `100` snapshots per account; older snapshots compact to counts and currency totals, while diagnostic game packets are automatically pruned after `30 days`.
+
+---
+
+### 2. Built-in Bilibili Guide Player, Mini Mode & Global Hotkeys (Windows)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/features-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/features-light.webp">
-  <img src="assets/screenshots/en/features-light.webp" alt="Features overview: live auto sync, home and change log, characters and inventory, planner with mini grid, wishes and forecast, collection hub, Bilibili guide player, mini mode hotkeys, Windows to Debian link">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/showcase-guide-mini-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/showcase-guide-mini-light.webp">
+  <img src="assets/screenshots/en/showcase-guide-mini-light.webp" alt="Built-in Bilibili guide player, 690x400 always-on-top Mini Mode, and elevated helper global shortcuts">
 </picture>
+
+- **Integrated Player**: Native Bilibili search cards and official QR/password sign-in inside the app, clean playback without danmaku input clutter, per-account per-BV part/timestamp resume, and automatic pause/resume when switching tabs.
+- **Always-on-Top Mini Window (`690×400`)**: Floats over a borderless game with a compact `50 px` icon rail and unified translucent drag & restore controls at the bottom right; automatically collapses the episode drawer when entering Mini Mode.
+- **In-Game Single-Key Controls**: Active only when the game connection dot is **green** and the **Guides** page is in front. Captured and consumed by the elevated sync helper (so shortcuts work even when Genshin runs as Administrator and never leak into the game), customizable under **Settings → Video shortcuts**:
+
+| Default Key | Action         | Notes                                         |
+| :---------- | :------------- | :-------------------------------------------- |
+| `Caps Lock` | Pause / Resume | Toggle video playback without alt-tabbing     |
+| `←`         | Rewind 5s      | Replay narration or route steps               |
+| `→`         | Forward 15s    | Skip travel segments                          |
+| `↓`         | Next Episode   | Jump to the next part in multi-episode guides |
+
+---
+
+### 3. Wish Analytics × Progression Planner
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-sync-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-sync-light.webp">
-  <img src="assets/screenshots/en/feature-sync-light.webp" alt="Auto Sync and Home: configurable 1s, 5s, 15s intervals, reset countdowns, resource tiles, playtime and snapshot diffs">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/showcase-wishes-planner-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/showcase-wishes-planner-light.webp">
+  <img src="assets/screenshots/en/showcase-wishes-planner-light.webp" alt="Wish analytics with Capturing Radiance and UIGF v4.2 alongside Planner with Mini Mode grid">
 </picture>
+
+- **Wish History & Forecast**: Banner-by-banner pity and Capturing Radiance counters, past banner history (including Chronicled Wish 5-stars), incremental or full record updates (plus wish URL import/export), `UIGF v2 / v3 / v4.2`, **Snap Hutao / Hutao Passport** imports, and pull probability simulation from your Primogems, Crystals, and Starglitter refund.
+- **Progression Planner & Mini Grid**: Calculates character ascension, weapon, and talent deficits against your synced inventory with EXP books in Ascension, Mora split by purpose, priority-ordered craftable stock allocation, ready-to-upgrade indicators, and Today's Domains. Mini Mode collapses the summary rail into a **2-column, 5-materials-per-row** compact layout.
+
+---
+
+### 4. Five-Part Collection Archive
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-guide-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-guide-light.webp">
-  <img src="assets/screenshots/en/feature-guide-light.webp" alt="Built-in Bilibili Guide Player and Mini Mode: 690x400 always-on-top overlay, per-video resume, and helper-captured global hotkeys">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/showcase-collection-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/showcase-collection-light.webp">
+  <img src="assets/screenshots/en/showcase-collection-light.webp" alt="Collection Hub covering Achievements, Travelers' Tales, Furnishing Sets, Spincrystals, and Cooking">
 </picture>
+
+- **Achievements**: Tracks `1,909` achievements, excludes unfinished hidden achievements by default, updates state filter totals live during search, and sorts by completion time.
+- **Travelers' Tales**: Includes refresh mechanics, Stamp counters, hidden prerequisites, and region/character filters.
+- **Serenitea Pot Furnishing Sets**: Filters claimable Primogem sets, lets you click furnishing names to copy in-game, and tracks missing craft materials.
+- **Spincrystals & Cooking**: Searchable across regions/categories with one-click filter reset, proficiency tracking, specialty dishes, and recipe source guides.
+
+---
+
+### 5. Windows ↔ Debian LAN Link & Dual Update Channels
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-wishes-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-wishes-light.webp">
-  <img src="assets/screenshots/en/feature-wishes-light.webp" alt="Wish Records and Forecast: banner pity and Capturing Radiance tracking, UIGF v4.2 and Snap Hutao import">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/showcase-link-release-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/showcase-link-release-light.webp">
+  <img src="assets/screenshots/en/showcase-link-release-light.webp" alt="Encrypted Windows to Debian LAN device link and Stable/Test dual update tracks">
 </picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-planner-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-planner-light.webp">
-  <img src="assets/screenshots/en/feature-planner-light.webp" alt="Progression Planner: missing material totals, craft-first steps, and compact 5-per-row Mini Mode layout">
-</picture>
+#### LAN Companion Workflow
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-collection-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-collection-light.webp">
-  <img src="assets/screenshots/en/feature-collection-light.webp" alt="Collection Hub: searchable tracking for achievements, Travelers' Tales, furnishing sets, spincrystals and recipes">
-</picture>
+Windows performs packet capture and game data packaging; Debian runs the native `.deb` viewer **without needing Genshin Impact installed**:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/feature-link-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/en/feature-link-light.webp">
-  <img src="assets/screenshots/en/feature-link-light.webp" alt="Windows to Debian encrypted LAN link and Stable / Test dual update channels">
-</picture>
+1. On Windows, pick an account with a snapshot under **Settings → Device sharing**, choose a live interval (`1s`, `5s`, or `15s`; `15s` default), verify your LAN IPv4:Port (e.g., `192.168.1.100:24880`), and click **Start sharing** (allow Windows Firewall on Private networks only).
+2. Privately copy the full pairing invitation to Debian's Home or **Settings → Device sharing** and click **Connect** (never include invitations in screenshots, logs, or Issues).
+3. Data transfers over an encrypted mutual-challenge TCP tunnel: reconnects push the latest snapshot and wishes, while planner and task edits made locally on Debian stay independent and never write back to Windows.
+4. When a new game patch adds characters or materials, updating and opening Windows automatically sends a compressed data-only pack to Debian (restart Debian to apply). Stopping sharing on Windows revokes the pairing key immediately.
 
-<details>
-<summary>All features in detail</summary>
+#### Dual Update Channels
 
-- **Home & Overview**: Daily/weekly/patch reset countdowns, today and all-time playtime, event calendar bars, Original Resin / Commissions / Realm Currency tracking, Spiral Abyss & Imaginarium Theater / Stygian Onslaught status, to-do board, and per-login snapshot change logs; Mora displays three significant digits and count tiles highlight Intertwined and Acquaint Fates.
-- **Auto Sync (Windows)**: Selectable `1s`, `5s`, or `15s` live refresh intervals (history still batches at 15s), with `Auto`, `pktmon`, `Compatible`, and `Npcap` capture modes plus automatic multi-account switching.
-- **Characters, Weapons, Artifacts & Inventory**: Keeps full data for the latest 100 snapshots per account, with live search filters and one-click reset, plus imports from Leyline `.json`, **Snap Hutao**, and **Hutao Passport**.
-- **Planner**: Configure character ascension, weapon, and talent goals with EXP books and Mora broken down by purpose; priority-ordered allocation of combinable materials, ready-to-upgrade indicators, and Today's Domains.
-- **Wishes & Forecast**: Pity and Capturing Radiance per banner, past banner history (including Chronicled Wish 5-stars), manual or full record updates (and wish URL copy/paste), UIGF v2 / v3 / v4.2 import and export, and pull probability simulation.
-- **Collection**: 1,909 achievements (unfinished hidden achievements excluded by default), Travelers' Tales (with refresh rules and prerequisites), Serenitea Pot furnishing sets (filter claimable Primogems, click furnishing names to copy, check crafting materials), searchable spincrystals, and cooking recipes.
-- **Windows Bilibili Guide Player**: Direct Bilibili video search inside the app, official QR/password login, clean video player without danmaku input, per-account per-video episode/timestamp resume, auto-pause when switching tabs (and auto-resume on return), `-5s` rewind, `+15s` forward, next episode, and speed controls.
-- **Windows Mini Mode (`690×400`)**: Always-on-top compact window sitting over a borderless game with a `50 px` icon rail and scaled content; unified translucent bottom-right drag and restore controls across all tabs; auto-collapses the episode drawer on entry and uses a compact 2-column, 5-materials-per-row planner layout.
-- **In-Game Global Video Shortcuts (Windows)**: Active only while the game connection is green and the guide page is in front (`Caps Lock` pause/resume, `←` rewind 5s, `→` forward 15s, `↓` next episode by default; rebindable in Settings → Video shortcuts). Captured by the elevated sync helper so hotkeys still work when Genshin runs as administrator.
-- **Windows ↔ Debian LAN Device Link**: Encrypted TCP link syncing live snapshots, wishes, planner goals, tasks, and updated game data packs over a trusted LAN to an offline-capable Debian viewer.
-- **Dual Update Channels (Stable & Test)**: Switch between Stable releases and the `test-latest` pre-release channel on the About page; Test builds also check Stable and upgrade automatically whenever a newer Stable release ships.
+- Switch between **Stable** and **Test** (`test-latest` pre-release channel) on the **About** page, with route speed probing and background updates.
+- Test builds use `-alphaN` / `-betaN` suffixes and automatically upgrade whenever a newer Stable release ships.
 
-</details>
+---
 
-## Before you start
+## Download, Setup & Notes
 
-- **Platforms**: Live capture, the built-in guide player, Mini Mode, and global hotkeys require **64-bit Windows 10 or 11** running on the same PC as the Genshin Impact PC client (auto sync has so far been tested primarily on the mainland China PC client; mobile, cloud, and console versions cannot be synced directly). The **Debian client** runs as a LAN viewer and does not need the game installed.
-- **Local storage & privacy**: No HoYoLAB or miHoYo account login is required. Account snapshots, wishes, and plans remain on your computer (and your paired LAN Debian receiver if enabled). Network access is used only for update checks, downloading game icons on demand, manual wish updates, and Bilibili guide playback.
-- **Troubleshooting logs**: When auto sync records a change, it retains the triggering game messages for **30 days** for diagnostics and removes them afterward; application logs do not record UIDs.
-- **Administrator permission**: Auto sync (and capturing guide hotkeys while the game runs elevated) uses Starfolio's separate sync helper process. Confirming once copies Starfolio into `Program Files` and registers a scheduled task so future launches do not re-prompt until the app updates; other programs under the same Windows account could also invoke the helper while authorized, and you can disable "Do not ask for administrator permission again" in Settings at any time to remove the task and copy. Auto sync only reads network traffic without sending data to or modifying game files. Starfolio is an unofficial tool, used at your own risk.
+### Choosing a Package
 
-## Download and installation
+Open the [Releases page](https://github.com/chenxixianming/Starfolio/releases/latest) and expand **Assets** (do not use the repository's green **Code** zip button; preview builds live under [`test-latest`](https://github.com/chenxixianming/Starfolio/releases/tag/test-latest)):
 
-1. Visit the [Releases page](https://github.com/chenxixianming/Starfolio/releases/latest) (no GitHub account required; to try preview builds, switch to the **Test** channel on the About page or look for `test-latest`). Do not download the repository's green **Code** zip button, which only contains source files.
-2. Scroll to **Assets** and pick either package (both include identical features; pick the Installer if unsure):
+|               | Installer (recommended)               | Portable                                            |
+| :------------ | :------------------------------------ | :-------------------------------------------------- |
+| Asset         | `*_x64-setup.exe`                     | `*_x64-portable.zip`                                |
+| Start         | Run installer; no admin rights needed | Extract all files, run `Starfolio.exe`              |
+| Data location | User `AppData` (movable in Settings)  | `app-data` folder beside `Starfolio.exe`            |
+| Updates       | Automatic in-app updates              | Automatic (folder must be writable)                 |
+| Uninstall     | Windows **Settings → Apps**           | Disable helper auto-grant first, then delete folder |
 
-   |               | Installer (recommended)                     | Portable                                                 |
-   | ------------- | ------------------------------------------- | -------------------------------------------------------- |
-   | File          | Ends in `setup.exe`                         | Ends in `portable.zip`                                   |
-   | How to start  | Run the installer; no admin rights needed   | Extract all files, then run `Starfolio.exe`              |
-   | Data location | User `AppData` folder (movable in Settings) | `app-data` folder beside `Starfolio.exe`                 |
-   | Updates       | Automatic in-app updates                    | Automatic in-app updates (folder must be writable)       |
-   | Uninstalling  | Windows **Settings → Apps**                 | Delete the extracted folder to remove everything         |
-   | Suitable for  | Everyday desktop installations              | Running without installing, or on secondary drives / USB |
+### Requirements, Notices & Imports
 
-   Files such as `.sig`, `latest.json`, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.txt`, and Source code are for updater verification and archival; you do not need to download them.
-3. **Unsigned binary notices**:
-   - Without a commercial code-signing certificate, browsers may show an uncommon-download prompt (**Keep / Keep anyway**), and Windows SmartScreen may show "Windows protected your PC" (**More info → Run anyway** after verifying the file came from Releases).
-   - Windows 11 with **Smart App Control** enabled in enforcement mode blocks unsigned binaries without a **Run anyway** option.
-4. **Runtime**: Requires **Microsoft Edge WebView2 Runtime 113 or newer**; older systems receive a prompt at startup with a direct download action.
+- **Environment**: 64-bit Windows 10/11 with **Microsoft Edge WebView2 Runtime 113+** (older systems get a startup installer prompt); auto sync has so far been tested primarily with the mainland China PC client (mobile, cloud, and console clients cannot be synced directly).
+- **Unsigned binary prompts**: Without a commercial signing certificate, browsers may prompt to **Keep anyway**, and Windows SmartScreen may ask for **More info → Run anyway** (after verifying the download came from this repository's Releases). Windows 11 with **Smart App Control** in enforcement mode blocks unsigned binaries.
+- **Privacy & permissions**: No HoYoLAB or miHoYo login required. Data is stored locally (or on your paired LAN Debian viewer). Auto sync and admin-game guide hotkeys use Starfolio's separate sync helper; approving UAC once installs a scheduled task and Program Files copy until disabled in **Settings → Auto sync**. Auto sync only reads network traffic without sending packets to or modifying game files, and is used at your own risk.
+- **Tray & imports**: Closing the window minimizes to the tray by default (configurable to quit in Settings). Import Leyline `.json` files from [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture), or wish/planner/challenge history from **Snap Hutao** and **Hutao Passport** under **Settings → Data**.
 
-## First use & guide shortcuts
-
-Starfolio follows your Windows language (`English` or `简体中文`), changeable under **Settings → Interface → Language**.
-
-1. **Enable auto sync**: Click the bottom-left account card or **Settings → Auto sync**, turn on sync, and confirm the Windows UAC prompt once for the sync helper.
-2. **Enter Teyvat**: Launch Genshin Impact and enter the world. If you were already in-game when turning on sync, return to the title screen and re-enter once.
-3. **Tray & auto-start**: After first sync, you can opt to start sync automatically when Starfolio opens. Closing the window minimizes Starfolio to the system tray by default (changeable to **Quit Starfolio** in Settings → Interface).
-4. **Guide player & Mini Mode hotkeys (Windows)**:
-   - Open **Guides** in the sidebar to search Bilibili videos and sign in via Bilibili's official QR/password page if desired.
-   - Switch to **Mini window (`690×400`)** to pin Starfolio above a borderless game window, using the translucent bottom-right controls to drag or restore.
-   - While the sync state dot is **green** and **Guides** is the active tab, press single keys in-game without alt-tabbing (configurable under **Settings → Video shortcuts**):
-     - `Caps Lock`: Pause / resume
-     - `←`: Rewind 5 seconds
-     - `→`: Forward 15 seconds
-     - `↓`: Next episode
-5. **Importing existing data**: **Settings → Data** supports importing Leyline `.json` files from [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) as well as wishes, plans, and past challenge seasons from **Snap Hutao** and **Hutao Passport**.
-
-## Windows and Debian device link
-
-Both ends must run the same Starfolio version. Windows captures live game data and packages updated game tables; Debian runs the native Tauri viewer **without needing Genshin Impact installed**.
-
-1. On Windows, select an account that already has a snapshot and open **Settings → Device sharing**. Choose a live refresh interval (`1`, `5`, or `15` seconds; defaults to `15s`, while history continues batching every `15s`).
-2. Confirm the local private IPv4 address and port (for example `192.168.1.100:24880`), click **Start sharing**, and allow inbound TCP only on Private networks if prompted by Windows Firewall.
-3. Copy the full pairing invitation privately to Debian's Home or **Settings → Device sharing** and click **Connect** (never post pairing invitations in screenshots, logs, or Issues).
-4. Over the encrypted mutual-challenge LAN connection, initial connect and reconnects push the latest snapshot, wishes, and Windows-authored plans/tasks; local planner and task edits on Debian stay separate and never write back to Windows.
-5. Whenever new characters or materials arrive in the game, updating and opening the Windows client automatically pushes a compressed game data pack to Debian (restart Debian to apply).
-6. Clicking **Stop sharing** on Windows immediately revokes the pairing key without erasing cached data on Debian.
-
-## Updating and uninstalling
-
-- **Automatic & manual updates**: Starfolio checks for updates periodically and downloads in the background; switch between **Stable** and **Test** channels or benchmark download routes on the **About** page. If auto-update fails, run the newer `setup.exe` (**Do not uninstall**) or replace `Starfolio.exe` in the portable folder while keeping `app-data`.
-- **Uninstalling**: Quit Starfolio from the tray first. Installer builds uninstall via **Windows Settings → Apps** (leaving "Delete application data" unticked preserves your snapshots). Portable builds: turn off "Do not ask for administrator permission again" in Settings first if enabled, then quit and delete the folder.
+---
 
 ## FAQ
 
 <details>
-<summary>Auto sync stays at “Waiting to enter Teyvat” while using a game accelerator or VPN?</summary>
+<summary>Auto sync stays at “Waiting to enter Teyvat” with a game accelerator or VPN?</summary>
 
-1. Try switching the accelerator's mode (routing, process, or TUN/adapter mode), then restart the game and log in.
-2. In **Settings → Auto sync → Reading method**, switch to **Npcap**, install the official driver when prompted, and re-enter from the title screen.
-3. Alternatively, log in once with the accelerator paused, or open the log folder from the **About** page and attach the latest log to a GitHub [Issue](https://github.com/chenxixianming/Starfolio/issues).
+1. Switch accelerator mode (routing, process, or TUN/adapter) and restart the game completely.
+2. Switch **Settings → Auto sync → Reading method** to **Npcap**, install the official Npcap driver when prompted, then re-enter from the title screen.
+3. Alternatively log in once without the accelerator, or open the log folder from **About** and attach the newest log (UIDs are excluded) to a GitHub [Issue](https://github.com/chenxixianming/Starfolio/issues).
 
 </details>
 
 <details>
-<summary>Data backup, missing challenge cards, and download verification</summary>
+<summary>Backups, missing challenge cards, and file verification</summary>
 
-- **Backup & migration**: Click **Open folder** under **Settings → Data**, quit Starfolio, and back up or copy the folder to another PC.
-- **Missing cards**: Auto sync can only read packets the game sends; for example, Stygian Onslaught populates after opening its in-game menu.
-- **File verification**: Run `Get-FileHash .\Starfolio*` in PowerShell and match the `sha256` listed on Releases, or run `gh attestation verify file-name --repo chenxixianming/Starfolio` with [GitHub CLI](https://cli.github.com).
+- **Backup & migration**: Open the data folder from **Settings → Data**, quit Starfolio, and copy/replace the folder.
+- **Missing cards**: Auto sync only captures packets sent by the game (e.g., Stygian Onslaught populates after opening its menu in-game).
+- **Verify downloads**: Run `Get-FileHash .\Starfolio*` in PowerShell against the Release `sha256`, or verify build provenance with `gh attestation verify file-name --repo chenxixianming/Starfolio` using [GitHub CLI](https://cli.github.com).
 
 </details>
 
-## Building from source (for developers)
+---
 
-### Windows client
+## Building from Source (Developers)
 
-Requirements: Windows 10/11 x64, Rust stable (`1.100.0`+), Node.js 24, `pnpm` (version pinned in `package.json`), `cargo-deny`, and `7-Zip`.
+### Windows Desktop Client
+
+Requirements: Windows 10/11 x64, Rust stable (`1.100.0`+), Node.js 24, `pnpm`, `cargo-deny`, and `7-Zip`.
 
 ```sh
-pnpm install --frozen-lockfile   # installs dependencies and Git hooks
-cargo xtask gen-data             # generates game data tables and UI font (not in git)
-cargo xtask pack                 # builds Windows auto-sync packet pack
+pnpm install --frozen-lockfile   # installs dependencies & Git hooks
+cargo xtask gen-data             # generates game data tables & UI font (not in git)
+cargo xtask pack                 # builds Windows capture pack
 cargo xtask check                # runs all CI checks
 pnpm --filter @starfolio/desktop tauri dev
 ```
 
-### Debian receiver (`.deb`)
+Installer bundles: `pnpm --filter @starfolio/desktop tauri build --bundles nsis` or `cargo xtask dist --no-sign`.
+
+### Debian Receiver (`.deb`)
 
 Requirements: Debian with WebKitGTK 4.1, Rust `1.100.0`, Node.js 24, and `pnpm`.
 
@@ -198,32 +181,15 @@ pnpm --filter @starfolio/desktop typecheck
 pnpm --filter @starfolio/desktop tauri build --bundles deb
 ```
 
-Packages are written to `target/release/bundle/deb/`. Windows installer bundles use `pnpm --filter @starfolio/desktop tauri build --bundles nsis`.
+### Releases (Maintainers)
 
-## Releases and auto-update (maintainers)
+- **Updater signing**: Run `pnpm --filter @starfolio/desktop exec tauri signer generate -w ~/.config/starfolio/updater.key`, place the `.pub` string in `apps/desktop/src-tauri/tauri.conf.json` (`plugins.updater.pubkey`), and store `TAURI_SIGNING_PRIVATE_KEY` & `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in repository Actions Secrets.
+- **Tags**: Push `vX.Y.Z` (`cargo xtask release X.Y.Z`) to publish via `release.yml`, or push `vX.Y.Z-alphaN` / `vX.Y.Z-betaN` to publish pre-releases to `test-latest` via `release-test.yml`.
 
-1. Generate a Tauri updater keypair once (never commit the private key or password):
+---
 
-   ```sh
-   pnpm --filter @starfolio/desktop exec tauri signer generate -w ~/.config/starfolio/updater.key
-   ```
+## Acknowledgments, License & Disclaimer
 
-2. Place the `.pub` key in `apps/desktop/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`, and add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` to **Settings → Secrets and variables → Actions**.
-3. Push a stable tag (`vX.Y.Z` via `cargo xtask release X.Y.Z`) to run `release.yml`, or push a pre-release tag (`vX.Y.Z-alphaN` / `vX.Y.Z-betaN`) to publish via `release-test.yml` to the `test-latest` channel.
-
-## Acknowledgments
-
-- [Moongazer](https://github.com/Capybara-sea/moongazer): upstream fork base under the MIT license.
-- [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture): Leyline format and packet capture decoding.
-- [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData) & [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata): game data tables.
-- [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer): GOOD format and data cross-checking.
-- [Snap Hutao](https://github.com/DGP-Studio/Snap.Hutao), [Enka.Network](https://enka.network) & [Project Amber](https://gi.yatta.moe): runtime game icons and import compatibility.
-- [Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic): UI font under the SIL Open Font License 1.1.
-- [原神游逸旅闻](https://www.bilibili.com/toy/genshin-travelers-tales) by Bilibili creator 栖霆杨: anecdote locations and prerequisites, adapted with permission.
-- [Genshin Impact Wiki](https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki): recipe acquisition references.
-
-## License and disclaimer
-
-Source code is licensed under [MIT](LICENSE) (forked from [Capybara-sea/moongazer](https://github.com/Capybara-sea/moongazer)). **Starfolio's logo, app icons, and newly designed README artwork are excluded from the MIT License with all rights reserved** (`assets/logo/`, `apps/desktop/src-tauri/icons/`, `assets/screenshots/`, and in-app brand graphics/animations). Third-party code and build-time font/data notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the in-app **About → Third-party licenses** page.
-
-Starfolio is an unofficial fan-made tool not affiliated with or endorsed by miHoYo or COGNOSPHERE PTE. LTD. (HoYoverse). Genshin Impact and all game names, data, and runtime icons remain trademarks/copyrights of miHoYo and COGNOSPHERE PTE. LTD. This repository and its README artwork contain no game art assets, fonts, or game data tables.
+- **Upstream & Ecosystem**: [Moongazer](https://github.com/Capybara-sea/moongazer) (MIT fork base), [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture) (Leyline & capture decoding), [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData) & [Snap.Metadata](https://github.com/SnapHutaoRemasteringProject/Snap.Metadata) (game data), [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer) (GOOD schema), [Snap Hutao](https://github.com/DGP-Studio/Snap.Hutao) / [Enka.Network](https://enka.network) / [Project Amber](https://gi.yatta.moe) (runtime game icons & import compatibility), [Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic) (SIL OFL 1.1 UI font), [原神游逸旅闻](https://www.bilibili.com/toy/genshin-travelers-tales) by 栖霆杨 (anecdote references, used with permission), [Genshin Impact Wiki](https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki) (recipe sources).
+- **License**: Source code is licensed under [MIT](LICENSE). **Starfolio's logo, app icons, and newly designed README artwork are excluded from the MIT License with all rights reserved** (`assets/logo/`, `apps/desktop/src-tauri/icons/`, `assets/screenshots/`, and in-app brand graphics/animations). Third-party notices are detailed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Disclaimer**: Starfolio is an unofficial fan-made tool not affiliated with or endorsed by miHoYo or COGNOSPHERE PTE. LTD. (HoYoverse). Genshin Impact and all game names, data, and runtime icons remain trademarks/copyrights of their respective owners; this repository and its README artwork hold no game art files, fonts, or game data tables.

@@ -1049,11 +1049,11 @@ export const en: Text = {
       { name: "Snap Hutao, Enka.Network, Project Amber", what: "Game icons." },
       { name: "Sarasa Gothic", what: "UI font." },
     ],
-    // The game's English text of the Traveler's reply at the end of the Project Moongazer quest.
+    // Original Starfolio epigraph shown on the About page.
     letter: [
-      "The sea of stars is vast and boundless, and we are not alone",
-      "It is the gravity of the starry sea and destiny that connects you and me",
-      "Let us meet again beneath the starry skies",
+      "Stars as pages, keeping the quiet trace of every journey",
+      "Every wish, plan, and discovery kept quietly on record",
+      "May starlight stay beside you across every horizon",
     ],
   },
   changelog: {
