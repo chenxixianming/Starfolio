@@ -6,11 +6,9 @@ import {
   CirclePlay,
   Clapperboard,
   CornerUpLeft,
-  GripHorizontal,
   History,
   ListVideo,
   Maximize,
-  Maximize2,
   Minimize,
   MonitorPlay,
   Pause,
@@ -24,6 +22,7 @@ import {
   X,
 } from "lucide-react"
 import { type ReactNode, useLayoutEffect, useRef } from "react"
+import { MiniControls } from "@/components/MiniControls"
 import { videoText as t } from "@/i18n/zh/video"
 import { clock, type Entry, poster } from "@/lib/backend/video"
 import { useMiniStore } from "@/stores/miniStore"
@@ -70,18 +69,6 @@ function Button({
     </button>
   )
 }
-function Restore() {
-  return (
-    <>
-      <span className="gv-grip" data-tauri-drag-region="" title={t.drag}>
-        <GripHorizontal size={15} className="pointer-events-none" />
-      </span>
-      <Button label={t.restore} action={() => void useMiniStore.getState().setMini(false)}>
-        <Maximize2 />
-      </Button>
-    </>
-  )
-}
 function Toolbar({ mini }: { mini: boolean }) {
   const s = useVideoStore()
   const signed = s.owner.startsWith("mid:")
@@ -120,7 +107,6 @@ function Toolbar({ mini }: { mini: boolean }) {
         <UserRound />
         {!mini && (signed ? s.owner.slice(4) : t.login)}
       </Button>
-      {mini && <Restore />}
     </header>
   )
 }
@@ -339,7 +325,7 @@ function Controls({ mini }: { mini: boolean }) {
         </Button>
       )}
       {mini ? (
-        <Restore />
+        <MiniControls />
       ) : (
         <>
           {!fullscreen && (
@@ -421,7 +407,6 @@ export function VideoPage() {
               <RefreshCw />
               {t.retry}
             </Button>
-            {mini && s.screen === "watch" && <Restore />}
           </div>
         </div>
       ) : s.screen === "watch" ? (
@@ -432,9 +417,17 @@ export function VideoPage() {
           <div className="min-h-0 flex-1">
             <SiteSlot />
           </div>
+          {mini && (
+            <div className="gv-mini-foot">
+              <MiniControls />
+            </div>
+          )}
         </>
       ) : (
         <Catalog />
+      )}
+      {mini && (s.error || s.screen === "home" || s.screen === "history") && (
+        <MiniControls className="gv-mini-floating" />
       )}
     </div>
   )

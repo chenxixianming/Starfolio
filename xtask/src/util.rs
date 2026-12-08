@@ -194,10 +194,89 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
     (y, m as u32, d as u32)
 }
 
-/// A plain `X.Y.Z` version. Pre-release and build suffixes are rejected on
-/// purpose: releases stay numeric until there is a reason for pre-releases.
-pub fn parse_version(s: &str) -> Option<(u64, u64, u64)> {
-    let mut parts = s.split('.');
+/// A release version: `X.Y.Z`, optionally with a pre-release suffix such as
+/// `-alpha1` or `-beta2`. Stable versions sort after their pre-releases.
+/// Build metadata is accepted and ignored, as SemVer says.
+#[derive(Clone, Debug)]
+pub struct Version {
+    major: u64,
+    minor: u64,
+    patch: u64,
+    pre: Vec<PreId>,
+    text: String,
+}
+
+/// One dot-separated pre-release identifier. `alphaN`, `betaN` and `rcN`
+/// compare by phase and then number, so alpha10 follows alpha9 rather than
+/// sorting as text.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum PreId {
+    Numeric(u64),
+    Alpha(u64),
+    Beta(u64),
+    Rc(u64),
+    Text(String),
+}
+
+impl Version {
+    /// A stable `major.minor.patch`, for tests and release-page fixtures.
+    #[cfg(test)]
+    pub fn new(major: u64, minor: u64, patch: u64) -> Self {
+        Self {
+            major,
+            minor,
+            patch,
+            pre: Vec::new(),
+            text: format!("{major}.{minor}.{patch}"),
+        }
+    }
+}
+
+impl std::fmt::Display for Version {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.text)
+    }
+}
+
+impl PartialEq for Version {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == std::cmp::Ordering::Equal
+    }
+}
+
+impl Eq for Version {}
+
+impl PartialOrd for Version {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Version {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.major
+            .cmp(&other.major)
+            .then_with(|| self.minor.cmp(&other.minor))
+            .then_with(|| self.patch.cmp(&other.patch))
+            .then_with(|| match (self.pre.is_empty(), other.pre.is_empty()) {
+                (true, true) => std::cmp::Ordering::Equal,
+                (true, false) => std::cmp::Ordering::Greater,
+                (false, true) => std::cmp::Ordering::Less,
+                (false, false) => self.pre.cmp(&other.pre),
+            })
+    }
+}
+
+/// Parses `X.Y.Z`, `X.Y.Z-alpha1`, `X.Y.Z-beta2` and the like. A leading `v`
+/// is not accepted; callers strip it from tags.
+pub fn parse_version(s: &str) -> Option<Version> {
+    let core = s.split_once('+').map_or(s, |(core, _)| core);
+    let (core, pre) = match core.split_once('-') {
+        Some((core, pre)) if !pre.is_empty() => (core, Some(pre)),
+        Some(_) => return None,
+        None => (core, None),
+    };
+    let mut parts = core.split('.');
     let mut next = || -> Option<u64> {
         let part = parts.next()?;
         let canonical = part == "0" || !part.starts_with('0');
@@ -206,8 +285,60 @@ pub fn parse_version(s: &str) -> Option<(u64, u64, u64)> {
         }
         part.parse().ok()
     };
-    let version = (next()?, next()?, next()?);
-    parts.next().is_none().then_some(version)
+    let (major, minor, patch) = (next()?, next()?, next()?);
+    if parts.next().is_some() {
+        return None;
+    }
+    let pre = match pre {
+        None => Vec::new(),
+        Some(raw) => raw
+            .split('.')
+            .map(|id| {
+                if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+                    return None;
+                }
+                Some(pre_id(id))
+            })
+            .collect::<Option<Vec<_>>>()?,
+    };
+    Some(Version {
+        major,
+        minor,
+        patch,
+        pre,
+        text: s.to_owned(),
+    })
+}
+
+fn pre_id(id: &str) -> PreId {
+    if id.bytes().all(|b| b.is_ascii_digit())
+        && let Ok(number) = id.parse::<u64>()
+    {
+        return PreId::Numeric(number);
+    }
+    let (prefix, number) = match id.find(|c: char| c.is_ascii_digit()) {
+        Some(split) => {
+            let (prefix, digits) = id.split_at(split);
+            if !digits.bytes().all(|b| b.is_ascii_digit()) {
+                return PreId::Text(id.to_owned());
+            }
+            match digits.parse::<u64>() {
+                Ok(number) => (prefix, number),
+                Err(_) => return PreId::Text(id.to_owned()),
+            }
+        }
+        None => (id, 0),
+    };
+    match prefix
+        .trim_end_matches(['-', '_'])
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "alpha" | "a" => PreId::Alpha(number),
+        "beta" | "b" => PreId::Beta(number),
+        "rc" => PreId::Rc(number),
+        _ => PreId::Text(id.to_owned()),
+    }
 }
 
 #[cfg(test)]
@@ -237,14 +368,31 @@ mod tests {
     }
 
     #[test]
-    fn versions_must_be_three_canonical_numbers() {
-        assert_eq!(parse_version("0.1.0"), Some((0, 1, 0)));
-        assert_eq!(parse_version("10.20.30"), Some((10, 20, 30)));
+    fn versions_need_three_canonical_numbers() {
+        assert_eq!(parse_version("0.1.0"), Some(Version::new(0, 1, 0)));
+        assert_eq!(parse_version("10.20.30"), Some(Version::new(10, 20, 30)));
         assert_eq!(parse_version("0.1"), None);
         assert_eq!(parse_version("0.1.0.4"), None);
-        assert_eq!(parse_version("0.1.0-beta.1"), None);
         assert_eq!(parse_version("01.1.0"), None);
         assert_eq!(parse_version("v0.1.0"), None);
+        assert_eq!(parse_version("0.1.0-"), None);
+        assert_eq!(parse_version("0.1.0-alpha..1"), None);
+    }
+
+    #[test]
+    fn pre_releases_follow_their_phase_number_and_then_stable() {
+        let v = |s| parse_version(s).expect(s);
+        assert!(v("0.8.4-alpha1") > v("0.8.3"));
+        assert!(v("0.8.4-alpha2") > v("0.8.4-alpha1"));
+        assert!(v("0.8.4-alpha10") > v("0.8.4-alpha9"));
+        assert!(v("0.8.4-beta1") > v("0.8.4-alpha10"));
+        assert!(v("0.8.4-beta2") > v("0.8.4-beta1"));
+        assert!(v("0.8.4-rc1") > v("0.8.4-beta2"));
+        assert!(v("0.8.4") > v("0.8.4-rc1"));
+        assert!(v("0.8.5-alpha1") > v("0.8.4"));
+        assert!(v("0.8.4-alpha1") > v("0.8.4-alpha.1"));
+        assert_eq!(v("0.8.4-alpha1"), v("0.8.4-alpha-1"));
+        assert_eq!(v("0.8.4-beta2+abc").to_string(), "0.8.4-beta2+abc");
     }
 
     #[test]

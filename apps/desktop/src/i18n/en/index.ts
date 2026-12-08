@@ -837,6 +837,7 @@ export const en: Text = {
     title: "Settings",
     miniWindow: "Mini window",
     restoreWindow: "Restore window",
+    dragWindow: "Drag window",
     sync: "Auto sync",
     autoStart: "Turn on when Starfolio opens",
     autoStartHint:
@@ -902,18 +903,19 @@ export const en: Text = {
       "While Starfolio is running and its window is minimized, in the tray or covered by the game, reminders and messages such as a lost auto sync connection are also sent as Windows notifications. Click a notification as it pops up to return to Starfolio.",
     updateChannel: "Update channel",
     updateChannelHint:
-      "Stable receives normal releases; Test gets the next build early and may be unstable. Test checks GitHub only.",
+      "Stable receives normal releases; Test gets the next build early and may be unstable. Test checks both the GitHub test channel and the newest stable release, so it can still upgrade when stable is newer.",
     updateChannels: { stable: "Stable", test: "Test" },
     updateRoute: "Update source",
     updateRouteHint:
       "Where new versions are checked and downloaded from. Automatic checks both sources at once, passes over one that cannot be reached, and downloads from the faster one when both have the new version.",
-    updateRouteTestHint: "The test channel checks GitHub only; no source choice is needed.",
+    updateRouteTestHint:
+      "The test channel checks the GitHub test channel and the newest stable release; no source choice is needed.",
     updateRoutes: { auto: "Automatic", github: "GitHub", cnb: "China mirror" },
     probe: "Test connection",
     probeHint:
       "Reads the newest version from each source and downloads the first 1 MB of the installer to estimate the speed.",
     probeHintTest:
-      "Reads the GitHub test channel's newest version and downloads the first 1 MB of its installer to estimate the speed.",
+      "Reads the GitHub test channel's newest version and downloads the first 1 MB of its installer to estimate the speed; update checks also read the newest stable release.",
     probeButton: "Test",
     probing: "Testing…",
     probeOk: (name: string, version: string, ms: string, speed: string) =>

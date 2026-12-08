@@ -801,6 +801,7 @@ export const zh = {
     title: "设置",
     miniWindow: "小窗模式",
     restoreWindow: "还原窗口",
+    dragWindow: "拖动窗口",
     sync: "自动同步",
     autoStart: "打开星笺时自动开启",
     autoStartHint:
@@ -862,16 +863,17 @@ export const zh = {
       "星笺运行时，若窗口已最小化、收起到托盘或被游戏遮挡，提醒和自动同步连接中断等消息也会以 Windows 通知发送；点击屏幕上弹出的通知可返回星笺。",
     updateChannel: "更新通道",
     updateChannelHint:
-      "正式版只接收正式发布；测试版优先获得下一版本，可能不稳定。测试版只从 GitHub 检查。",
+      "正式版只接收正式发布；测试版优先获得下一版本，可能不稳定。测试版同时检查 GitHub 测试通道和正式版最新版本，正式版更新后也能升级。",
     updateChannels: { stable: "正式版", test: "测试版" },
     updateRoute: "更新线路",
     updateRouteHint:
       "检查和下载新版本的来源。自动：同时检测两条线路，跳过不可用的一条，两条均有新版本时从下载较快的一条下载。",
-    updateRouteTestHint: "测试版只从 GitHub 测试通道检查，无需选择线路。",
+    updateRouteTestHint: "测试版固定检查 GitHub 测试通道和正式版最新版本，无需选择线路。",
     updateRoutes: { auto: "自动", github: "GitHub", cnb: "国内镜像" },
     probe: "检查连接",
     probeHint: "分别读取两条线路的最新版本，并下载安装包的前 1 MB 估算速度。",
-    probeHintTest: "读取 GitHub 测试通道的最新版本，并下载安装包的前 1 MB 估算速度。",
+    probeHintTest:
+      "读取 GitHub 测试通道的最新版本，并下载安装包的前 1 MB 估算速度；更新检查还会读取正式版最新版本。",
     probeButton: "检查",
     probing: "检查中…",
     probeOk: (name: string, version: string, ms: string, speed: string) =>

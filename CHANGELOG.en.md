@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Mini mode's drag and restore buttons now share one translucent pair at the bottom right, the same across the guide home, search, watch and other tabs.
+- The Test update channel now also checks the newest stable release, so test builds upgrade when stable is newer than the last test build.
+- Test builds use `-alphaN` and `-betaN` suffixes; stable releases only increment the patch number.
+
 ## [0.8.3] - 2026-12-08
 
 ### Changed

@@ -727,7 +727,10 @@ fn check_versions(root: &Path, report: &mut Report) -> Result<()> {
         return Ok(());
     };
     if util::parse_version(version).is_none() {
-        report.problem("Cargo.toml", "the workspace version must be X.Y.Z");
+        report.problem(
+            "Cargo.toml",
+            "the workspace version must be X.Y.Z or X.Y.Z-alphaN/betaN",
+        );
     }
     let metadata = util::output(util::cargo(root).args([
         "metadata",

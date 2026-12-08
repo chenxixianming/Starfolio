@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Capybara_sea
 
-# Runs on version tags: checks the tag, builds the installer and the portable
-# zip in a job without the signing key, signs them in a job that runs nothing
-# else while it has the key, and publishes everything with a build provenance
-# attestation.
+# Runs on stable version tags: checks the tag, builds the installer and the
+# portable zip in a job without the signing key, signs them in a job that runs
+# nothing else while it has the key, and publishes everything with a build
+# provenance attestation. Pre-release test tags use release-test.yml.
 
 name: Release
 
@@ -29,6 +29,8 @@ defaults:
 
 jobs:
   prepare:
+    # A pre-release tag (v0.8.4-alpha1) is built and published by release-test.yml.
+    if: github.ref_type == 'branch' || !contains(github.ref_name, '-')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

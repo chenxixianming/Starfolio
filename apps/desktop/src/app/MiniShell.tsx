@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 chenxixianming
 
-import { Maximize2, UserRound } from "lucide-react"
+import { UserRound } from "lucide-react"
 import { type ReactNode, useEffect } from "react"
+import { MiniControls } from "@/components/MiniControls"
 import { ProfileAvatar } from "@/components/ProfileAvatar"
 import type { Tone } from "@/components/StatusDot"
 import { useShownAccount } from "@/features/accounts/AccountSwitcher"
@@ -12,7 +13,6 @@ import { cn } from "@/lib/cn"
 import { receiver } from "@/lib/platform"
 import { navigate, type PageKey, usePage } from "@/lib/route"
 import { useAccountStore } from "@/stores/accountStore"
-import { useMiniStore } from "@/stores/miniStore"
 import { NAV_ICONS } from "./AppShell"
 import { PAGES } from "./route"
 
@@ -71,25 +71,7 @@ export function MiniShell({ pages }: Props) {
             <section className="h-full overflow-auto">{pages[page]}</section>
           </div>
         )}
-        {page !== "video" && (
-          <>
-            {/* A narrow strip for dragging; the page stays clickable below it. */}
-            <span
-              data-tauri-drag-region=""
-              aria-hidden
-              className="absolute inset-x-0 top-0 z-10 h-4"
-            />
-            <button
-              type="button"
-              onClick={() => void useMiniStore.getState().setMini(false)}
-              title={text.settings.restoreWindow}
-              aria-label={text.settings.restoreWindow}
-              className="absolute top-1 right-1 z-[200] flex size-6 cursor-pointer items-center justify-center rounded-[5px] bg-surface/85 text-muted shadow-sm backdrop-blur-sm hover:text-foreground"
-            >
-              <Maximize2 aria-hidden size={14} />
-            </button>
-          </>
-        )}
+        {page !== "video" && <MiniControls className="absolute right-1 bottom-1 z-[200]" />}
       </div>
     </div>
   )

@@ -79,6 +79,9 @@ windows-sys = { workspace = true, features = [
 workspace = true
 
 [dev-dependencies]
+# update_route is compiled on Linux for its tests; reading latest.json needs
+# reqwest's json support, which the Windows updater enables for it.
+reqwest = { workspace = true, features = ["json"] }
 # The video module is compiled on Linux only for its tests; the child-webview
 # API it uses is behind this feature.
 tauri = { workspace = true, features = ["unstable"] }

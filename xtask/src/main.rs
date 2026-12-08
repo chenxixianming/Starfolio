@@ -35,9 +35,10 @@ commands:
   commit-msg <file>               check a commit message
   ci <job>                        run one CI job: guard, fmt, clippy, test, frontend, deny, no-nightly
   check                           run every CI job
-  changelog <X.Y.Z|Unreleased>    print one version's release notes, English then Chinese
+  changelog <version|Unreleased>  print one version's release notes, English then Chinese
   verify-tag <tag>                check that a tag matches the workspace version
-  release <X.Y.Z> [--dry-run]     bump the version, date the changelog, commit and tag
+  release <version> [--dry-run]   bump the version, date the changelog, commit and tag
+                                  (versions are X.Y.Z, X.Y.Z-alphaN or X.Y.Z-betaN)
   dist [--config <file>] [--base-url <url> | --no-sign]
                                   build the signed installer, portable zip, latest.json and checksums
                                   (--base-url: where latest.json links to; --no-sign: build only)

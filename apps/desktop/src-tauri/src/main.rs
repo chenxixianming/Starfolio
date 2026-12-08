@@ -28,7 +28,9 @@ mod tasks;
 mod text;
 #[cfg(windows)]
 mod update;
-#[cfg(windows)]
+// The update itself is Windows-only, but its routing and version ordering are
+// plain logic; compiling them in tests lets Linux CI cover pre-release order.
+#[cfg(any(windows, test))]
 mod update_route;
 mod user_agent;
 #[cfg(any(windows, test))]

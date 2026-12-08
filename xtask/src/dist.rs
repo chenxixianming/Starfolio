@@ -441,8 +441,8 @@ fn read_signature(path: &Path) -> Result<String> {
 fn release_notes(root: &Path, version: &str) -> Result<String> {
     let read = |file: &str| fs::read_to_string(root.join(file));
     let (zh, en) = (read(changelog::FILE_ZH)?, read(changelog::FILE_EN)?);
-    let parsed =
-        util::parse_version(version).with_context(|| format!("`{version}` is not X.Y.Z"))?;
+    let parsed = util::parse_version(version)
+        .with_context(|| format!("`{version}` is not X.Y.Z or X.Y.Z-alphaN/betaN"))?;
     let wanted = Heading::Release {
         version: parsed,
         date: String::new(),

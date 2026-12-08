@@ -10,6 +10,7 @@ use std::path::Path;
 use anyhow::{Context, Result, bail};
 
 use crate::dist;
+pub use crate::util::Version;
 use crate::util::parse_version;
 
 /// The Chinese changelog, the one the repository shows first: the same version
@@ -56,8 +57,6 @@ fn style(file: &str) -> &'static Style {
     if file == FILE_ZH { &ZH } else { &EN }
 }
 
-pub type Version = (u64, u64, u64);
-
 #[derive(Debug, PartialEq, Eq)]
 pub enum Heading {
     Unreleased,
@@ -72,7 +71,7 @@ fn parse_heading(line: &str) -> Option<Result<Heading, String>> {
         let (name, tail) = rest
             .strip_prefix('[')
             .and_then(|r| r.split_once(']'))
-            .ok_or("expected `## [X.Y.Z] - YYYY-MM-DD` or `## [Unreleased]`")?;
+            .ok_or("expected `## [version] - YYYY-MM-DD` or `## [Unreleased]`")?;
         if name == UNRELEASED {
             return if tail.is_empty() {
                 Ok(Heading::Unreleased)
@@ -80,7 +79,7 @@ fn parse_heading(line: &str) -> Option<Result<Heading, String>> {
                 Err("`## [Unreleased]` takes no date".to_owned())
             };
         }
-        let version = parse_version(name).ok_or("version must be X.Y.Z")?;
+        let version = parse_version(name).ok_or("version must be X.Y.Z or X.Y.Z-alphaN/betaN")?;
         let date = tail
             .strip_prefix(" - ")
             .ok_or("expected ` - YYYY-MM-DD` after the version")?;
@@ -145,7 +144,7 @@ pub fn validate(file: &str, text: &str) -> Vec<String> {
                     seen_unreleased = true;
                 }
                 Ok(Heading::Release { version, .. }) => {
-                    if last_release.is_some_and(|prev| version >= prev) {
+                    if last_release.as_ref().is_some_and(|prev| version >= *prev) {
                         problems.push(format!("line {n}: versions must be listed newest first"));
                     }
                     last_release = Some(version);
@@ -222,7 +221,7 @@ pub fn latest_release(text: &str) -> Option<Version> {
 
 /// Moves the Unreleased notes under a new version heading and rewrites the
 /// compare links at the bottom.
-pub fn release(text: &str, version: Version, date: &str, repo: &str) -> Result<String> {
+pub fn release(text: &str, version: &Version, date: &str, repo: &str) -> Result<String> {
     let v = fmt_version(version);
     let previous = latest_release(text);
     let mut out = Vec::new();
@@ -237,7 +236,7 @@ pub fn release(text: &str, version: Version, date: &str, repo: &str) -> Result<S
         } else if line.to_ascii_lowercase().starts_with("[unreleased]: ") {
             out.push(format!("[unreleased]: {repo}/compare/v{v}...HEAD"));
             out.push(match previous {
-                Some(prev) => format!("[{v}]: {repo}/compare/v{}...v{v}", fmt_version(prev)),
+                Some(ref prev) => format!("[{v}]: {repo}/compare/v{}...v{v}", fmt_version(prev)),
                 None => format!("[{v}]: {repo}/releases/tag/v{v}"),
             });
             linked = true;
@@ -256,8 +255,8 @@ pub fn release(text: &str, version: Version, date: &str, repo: &str) -> Result<S
     Ok(joined)
 }
 
-pub fn fmt_version((major, minor, patch): Version) -> String {
-    format!("{major}.{minor}.{patch}")
+pub fn fmt_version(version: &Version) -> String {
+    version.to_string()
 }
 
 /// The release page's notes for one version: the Chinese section, a rule,
@@ -274,7 +273,7 @@ const DOWNLOAD: &str = include_str!("../release-download.md");
 
 /// The release page: in each language, what to download first, then the
 /// version's notes. The app's own update notes leave the download part out.
-pub fn release_page(zh: &str, en: &str, version: Version, product: &str) -> Option<String> {
+pub fn release_page(zh: &str, en: &str, version: &Version, product: &str) -> Option<String> {
     let name = fmt_version(version);
     let (zh_download, en_download) = DOWNLOAD
         .split_once("\n---\n")
@@ -287,7 +286,7 @@ pub fn release_page(zh: &str, en: &str, version: Version, product: &str) -> Opti
             .replace("{version}", &name)
     };
     let wanted = Heading::Release {
-        version,
+        version: version.clone(),
         date: String::new(),
     };
     let zh = section(zh, &wanted)?;
@@ -299,7 +298,7 @@ pub fn release_page(zh: &str, en: &str, version: Version, product: &str) -> Opti
     ))
 }
 
-/// `cargo xtask changelog <X.Y.Z|Unreleased>`: that version's release page,
+/// `cargo xtask changelog <version|Unreleased>`: that version's release page,
 /// or the unreleased notes.
 pub fn print_section(root: &Path, which: &str) -> Result<()> {
     let read =
@@ -309,8 +308,8 @@ pub fn print_section(root: &Path, which: &str) -> Result<()> {
         release_notes(&zh, &en, &Heading::Unreleased)
     } else {
         let version = parse_version(which.trim_start_matches('v'))
-            .with_context(|| format!("`{which}` is not X.Y.Z or Unreleased"))?;
-        release_page(&zh, &en, version, &dist::product_name(root)?)
+            .with_context(|| format!("`{which}` is not a version or Unreleased"))?;
+        release_page(&zh, &en, &version, &dist::product_name(root)?)
     }
     .with_context(|| format!("no section for `{which}` in {FILE_ZH} and {FILE_EN}"))?;
     println!("{notes}");
@@ -371,13 +370,43 @@ mod tests {
     }
 
     #[test]
+    fn pre_release_headings_order_after_the_previous_stable() {
+        let text = "# Changelog\n\n## [Unreleased]\n\n## [0.8.4] - 2026-12-12\n\n\
+            ## [0.8.4-beta2] - 2026-12-11\n\n## [0.8.4-alpha1] - 2026-12-10\n\n\
+            ## [0.8.3] - 2026-12-08\n\n[unreleased]: x\n";
+        assert_eq!(validate(FILE_EN, text), Vec::<String>::new());
+        let backwards = "# Changelog\n\n## [Unreleased]\n\n## [0.8.4-alpha1] - 2026-12-10\n\n\
+            ## [0.8.4-beta2] - 2026-12-11\n\n## [0.8.4] - 2026-12-12\n\n\
+            ## [0.8.3] - 2026-12-08\n\n[unreleased]: x\n";
+        assert!(
+            validate(FILE_EN, backwards)
+                .iter()
+                .any(|p| p.contains("newest first"))
+        );
+    }
+
+    #[test]
+    fn a_pre_release_becomes_its_own_heading_and_links() {
+        let alpha = parse_version("0.2.0-alpha1").expect("alpha version");
+        let out = release(ONE_RELEASE, &alpha, "2026-12-01", REPO).expect("release");
+        assert!(out.contains("## [0.2.0-alpha1] - 2026-12-01"));
+        assert!(out.contains(
+            "[unreleased]: https://github.com/owner/repo/compare/v0.2.0-alpha1...HEAD\n"
+        ));
+        assert!(out.contains(
+            "[0.2.0-alpha1]: https://github.com/owner/repo/compare/v0.1.0...v0.2.0-alpha1\n"
+        ));
+        assert_eq!(validate(FILE_EN, &out), Vec::<String>::new());
+    }
+
+    #[test]
     fn sections_stop_at_the_next_heading_or_the_links() {
         assert_eq!(
             section(ONE_RELEASE, &Heading::Unreleased).as_deref(),
             Some("### Fixed\n\n- Thing.")
         );
         let v010 = Heading::Release {
-            version: (0, 1, 0),
+            version: Version::new(0, 1, 0),
             date: String::new(),
         };
         assert_eq!(
@@ -394,7 +423,7 @@ mod tests {
             .replace("### Added", &format!("### {}", ZH.sections[0]))
             .replace("- First.", "- Zh first.");
         let v010 = Heading::Release {
-            version: (0, 1, 0),
+            version: Version::new(0, 1, 0),
             date: String::new(),
         };
         let both = format!(
@@ -403,7 +432,7 @@ mod tests {
         );
         assert_eq!(release_notes(&zh, ONE_RELEASE, &v010), Some(both));
         let v020 = Heading::Release {
-            version: (0, 2, 0),
+            version: Version::new(0, 2, 0),
             date: String::new(),
         };
         assert_eq!(release_notes(&zh, ONE_RELEASE, &v020), None);
@@ -412,7 +441,8 @@ mod tests {
 
     #[test]
     fn the_release_page_says_what_to_download_in_each_language_first() {
-        let page = release_page(ONE_RELEASE, ONE_RELEASE, (0, 1, 0), "App").expect("page");
+        let page =
+            release_page(ONE_RELEASE, ONE_RELEASE, &Version::new(0, 1, 0), "App").expect("page");
         let (zh, en) = page.split_once("\n\n---\n\n").expect("two halves");
         assert!(zh.contains("`App_0.1.0_x64-setup.exe`"));
         assert!(zh.contains("`App_0.1.0_x64-portable.zip`"));
@@ -423,7 +453,7 @@ mod tests {
         assert!(en.ends_with("### Added\n\n- First."));
         assert!(!page.contains('{'));
         assert_eq!(
-            release_page(ONE_RELEASE, ONE_RELEASE, (0, 2, 0), "App"),
+            release_page(ONE_RELEASE, ONE_RELEASE, &Version::new(0, 2, 0), "App"),
             None
         );
     }
@@ -448,7 +478,7 @@ mod tests {
             "## [Unreleased]\n",
             "## [Unreleased]\n\n### Added\n\n- New.\n",
         );
-        let out = release(&text, (0, 1, 0), "2026-11-20", REPO).expect("release");
+        let out = release(&text, &Version::new(0, 1, 0), "2026-11-20", REPO).expect("release");
         assert!(out.contains("## [Unreleased]\n\n## [0.1.0] - 2026-11-20\n\n### Added\n\n- New."));
         assert!(
             out.contains("[unreleased]: https://github.com/owner/repo/compare/v0.1.0...HEAD\n")
@@ -459,7 +489,8 @@ mod tests {
 
     #[test]
     fn later_releases_link_to_a_comparison() {
-        let out = release(ONE_RELEASE, (0, 2, 0), "2026-12-01", REPO).expect("release");
+        let out =
+            release(ONE_RELEASE, &Version::new(0, 2, 0), "2026-12-01", REPO).expect("release");
         assert!(out.contains("## [0.2.0] - 2026-12-01\n\n### Fixed\n\n- Thing."));
         assert!(out.contains("[0.2.0]: https://github.com/owner/repo/compare/v0.1.0...v0.2.0\n"));
         assert!(out.contains("[0.1.0]: https://github.com/owner/repo/releases/tag/v0.1.0\n"));

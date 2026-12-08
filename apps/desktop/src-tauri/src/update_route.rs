@@ -6,6 +6,7 @@
 //! copies of the files, so a download comes from where the check went; the
 //! updater checks their signatures either way. Automatic checks both and
 //! downloads from the faster one.
+#![cfg_attr(not(windows), allow(dead_code))]
 
 use std::time::{Duration, Instant};
 
@@ -76,7 +77,12 @@ pub fn endpoints(configured: &[String], route: Route, channel: Channel) -> Vec<U
             .collect();
     }
     if channel == Channel::Test {
-        return vec![TEST_ENDPOINT.parse().expect("the test endpoint is valid")];
+        // The test channel follows test-latest, but a stable release newer
+        // than the last test build must still reach test users.
+        return vec![
+            TEST_ENDPOINT.parse().expect("the test endpoint is valid"),
+            endpoint(Source::Github),
+        ];
     }
     match route {
         Route::Auto => vec![endpoint(Source::Github), endpoint(Source::Cnb)],
@@ -85,12 +91,79 @@ pub fn endpoints(configured: &[String], route: Route, channel: Channel) -> Vec<U
     }
 }
 
-/// Orders the releases' plain x.y.z versions, so that 0.4.10 comes after 0.4.9.
-pub fn version_key(version: &str) -> Vec<u64> {
-    version
-        .split('.')
-        .map(|part| part.parse().unwrap_or(0))
-        .collect()
+/// A release version ordered as SemVer orders it, including the test
+/// channel's suffixes: `0.8.4-alpha1 < 0.8.4-beta2 < 0.8.4 < 0.8.5-alpha1`.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct VersionKey {
+    core: (u64, u64, u64),
+    /// 1 for a stable version, 0 for a pre-release, so stable sorts last.
+    stable: u8,
+    pre: Vec<PreKey>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum PreKey {
+    Numeric(u64),
+    Alpha(u64),
+    Beta(u64),
+    Rc(u64),
+    Text(String),
+}
+
+/// Orders the releases, so that 0.4.10 comes after 0.4.9 and a stable release
+/// comes after its pre-releases.
+pub fn version_key(version: &str) -> VersionKey {
+    let version = version.trim_start_matches('v');
+    let version = version.split_once('+').map_or(version, |(core, _)| core);
+    let (core, pre) = match version.split_once('-') {
+        Some((core, pre)) if !pre.is_empty() => (core, Some(pre)),
+        _ => (version, None),
+    };
+    let mut parts = core.split('.');
+    let number = |part: Option<&str>| part.and_then(|p| p.parse().ok()).unwrap_or(0);
+    let core = (
+        number(parts.next()),
+        number(parts.next()),
+        number(parts.next()),
+    );
+    let pre = pre.map(pre_key).unwrap_or_default();
+    VersionKey {
+        core,
+        stable: u8::from(pre.is_empty()),
+        pre,
+    }
+}
+
+fn pre_key(raw: &str) -> Vec<PreKey> {
+    raw.split('.').map(pre_id).collect()
+}
+
+fn pre_id(id: &str) -> PreKey {
+    if id.bytes().all(|b| b.is_ascii_digit())
+        && let Ok(number) = id.parse::<u64>()
+    {
+        return PreKey::Numeric(number);
+    }
+    let (prefix, number) = match id.find(|c: char| c.is_ascii_digit()) {
+        Some(split) => {
+            let (prefix, digits) = id.split_at(split);
+            match digits.parse::<u64>() {
+                Ok(number) if digits.bytes().all(|b| b.is_ascii_digit()) => (prefix, number),
+                _ => return PreKey::Text(id.to_ascii_lowercase()),
+            }
+        }
+        None => (id, 0),
+    };
+    match prefix
+        .trim_end_matches(['-', '_'])
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "alpha" | "a" => PreKey::Alpha(number),
+        "beta" | "b" => PreKey::Beta(number),
+        "rc" => PreKey::Rc(number),
+        _ => PreKey::Text(id.to_ascii_lowercase()),
+    }
 }
 
 /// How fast each of `urls` downloads, sampled all at once; none for one
@@ -334,6 +407,13 @@ mod tests {
     fn the_newest_version_and_the_fastest_source_win() {
         assert!(version_key("0.4.10") > version_key("0.4.9"));
         assert!(version_key("0.5.0") > version_key("0.4.12"));
+        assert!(version_key("0.8.4-alpha1") > version_key("0.8.3"));
+        assert!(version_key("0.8.4-alpha2") > version_key("0.8.4-alpha1"));
+        assert!(version_key("0.8.4-alpha10") > version_key("0.8.4-alpha9"));
+        assert!(version_key("0.8.4-beta1") > version_key("0.8.4-alpha10"));
+        assert!(version_key("0.8.4-beta2") > version_key("0.8.4-beta1"));
+        assert!(version_key("0.8.4") > version_key("0.8.4-beta2"));
+        assert!(version_key("0.8.5-alpha1") > version_key("0.8.4"));
         assert_eq!(fastest(&[Some(300), Some(900)]), Some(1));
         assert_eq!(fastest(&[None, Some(1)]), Some(1));
         assert_eq!(fastest(&[Some(5), Some(5)]), Some(0));
@@ -341,19 +421,23 @@ mod tests {
     }
 
     #[test]
-    fn the_test_channel_uses_the_test_asset() {
+    fn the_test_channel_uses_the_test_asset_and_the_stable_latest() {
         let release = [GITHUB_ENDPOINT.to_owned()];
         let test = endpoints(&release, Route::Cnb, Channel::Test);
-        assert_eq!(test.len(), 1);
+        assert_eq!(test.len(), 2);
         assert_eq!(test[0].as_str(), TEST_ENDPOINT);
+        assert_eq!(test[1], endpoint(Source::Github));
         let pair = [TEST_ENDPOINT.to_owned(), GITHUB_ENDPOINT.to_owned()];
         assert_eq!(
             endpoints(&pair, Route::Auto, Channel::Stable),
             [endpoint(Source::Github), endpoint(Source::Cnb)]
         );
         assert_eq!(
-            endpoints(&pair, Route::Auto, Channel::Test)[0].as_str(),
-            TEST_ENDPOINT
+            endpoints(&pair, Route::Auto, Channel::Test),
+            [
+                TEST_ENDPOINT.parse().expect("the test endpoint is valid"),
+                endpoint(Source::Github)
+            ]
         );
     }
 

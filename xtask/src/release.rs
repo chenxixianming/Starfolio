@@ -33,11 +33,11 @@ pub fn run(root: &Path, args: &[&str]) -> Result<()> {
     let (version_arg, dry_run) = match args {
         [v] => (*v, false),
         [v, "--dry-run"] | ["--dry-run", v] => (*v, true),
-        _ => bail!("usage: cargo xtask release <X.Y.Z> [--dry-run]"),
+        _ => bail!("usage: cargo xtask release <X.Y.Z|X.Y.Z-alphaN|X.Y.Z-betaN> [--dry-run]"),
     };
     let version = util::parse_version(version_arg)
-        .with_context(|| format!("`{version_arg}` is not X.Y.Z"))?;
-    let v = changelog::fmt_version(version);
+        .with_context(|| format!("`{version_arg}` is not X.Y.Z, X.Y.Z-alphaN or X.Y.Z-betaN"))?;
+    let v = changelog::fmt_version(&version);
 
     let mut manifest = read_manifest(root)?;
     let current = guard::workspace_version(&manifest)
@@ -56,7 +56,7 @@ pub fn run(root: &Path, args: &[&str]) -> Result<()> {
     for file in changelog::FILES {
         let text =
             fs::read_to_string(root.join(file)).with_context(|| format!("reading {file}"))?;
-        let new_text = changelog::release(&text, version, &date, &repo)
+        let new_text = changelog::release(&text, &version, &date, &repo)
             .with_context(|| format!("updating {file}"))?;
         changelogs.push(Changelog {
             file,
@@ -65,7 +65,7 @@ pub fn run(root: &Path, args: &[&str]) -> Result<()> {
         });
     }
 
-    let blockers = blockers(root, version, &current, &changelogs)?;
+    let blockers = blockers(root, &version, &current, &changelogs)?;
 
     if dry_run {
         println!("release {v} (dry run, nothing is written)");
@@ -190,18 +190,18 @@ fn read_manifest(root: &Path) -> Result<toml_edit::DocumentMut> {
 
 fn blockers(
     root: &Path,
-    version: changelog::Version,
+    version: &changelog::Version,
     current: &str,
     changelogs: &[Changelog],
 ) -> Result<Vec<String>> {
     let v = changelog::fmt_version(version);
     let mut out = Vec::new();
     match util::parse_version(current) {
-        Some(cur) if version <= cur => {
+        Some(cur) if *version <= cur => {
             out.push(format!("{v} is not newer than the current {current}"))
         }
         Some(_) => {}
-        None => out.push(format!("the current version `{current}` is not X.Y.Z")),
+        None => out.push(format!("the current version `{current}` is not a version")),
     }
     for Changelog {
         file,
@@ -210,11 +210,11 @@ fn blockers(
     } in changelogs
     {
         if let Some(latest) = changelog::latest_release(text)
-            && version <= latest
+            && *version <= latest
         {
             out.push(format!(
                 "{v} is not newer than {} in {file}",
-                changelog::fmt_version(latest)
+                changelog::fmt_version(&latest)
             ));
         }
         for problem in changelog::validate(file, new_text) {

@@ -2,6 +2,7 @@
 /* Copyright (c) 2026 chenxixianming */
 
 .gv {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -22,8 +23,7 @@
 .gv-row,
 .gv-button,
 .gv-tools form,
-.gv h2,
-.gv-grip {
+.gv h2 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -280,12 +280,6 @@
 .gv-mini .gv-button {
   padding: 6px;
 }
-.gv-mini .gv-grip {
-  cursor: move;
-  justify-content: center;
-  width: 35px;
-  height: 30px;
-}
 .gv-mini .gv-parts {
   width: 100%;
   flex: 1;
@@ -296,7 +290,20 @@
   gap: 12px;
 }
 .gv-mini .gv-catalog {
-  padding: 12px;
+  padding: 12px 12px 50px;
+}
+.gv-mini-floating {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 20;
+}
+.gv-mini-foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 4px 5px;
+  background: var(--background);
 }
 .gv-mini .gv-tile strong {
   font-size: 13px;
