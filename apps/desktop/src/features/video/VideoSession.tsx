@@ -7,11 +7,19 @@ import { videoText as t } from "@/i18n/zh/video"
 import { send } from "@/lib/backend/video"
 import { receiver } from "@/lib/platform"
 import { usePage } from "@/lib/route"
+import { useMiniStore } from "@/stores/miniStore"
 import { back, enter, leave, patch, play, tick, useVideoStore } from "@/stores/videoStore"
 
 // The coordinator is outside both shells. A layout switch must not navigate the WebView.
 export function VideoSession() {
   const page = usePage()
+  useLayoutEffect(
+    () =>
+      useMiniStore.subscribe((now, old) => {
+        if (now.mini !== old.mini) patch({ drawer: false })
+      }),
+    [],
+  )
   useEffect(() => {
     if (receiver || page !== "video") return
     enter()

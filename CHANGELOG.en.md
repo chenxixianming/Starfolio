@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-08
+
+### Changed
+
+- Windows Guides keeps the current page when switching sections. Playing videos pause while away and resume on return. Paused videos stay paused.
+- Mini mode always starts with the episode list closed and preserves the normal window's preference.
+- Includes both previews' Bilibili video search, one checkpoint per video, hidden danmaku input, 5-second rewind, 15-second skip and next episode controls.
+
 ## [0.8.2] - 2026-12-08
 
 ### Changed
@@ -609,7 +617,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.8.0

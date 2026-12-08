@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-08
+
+### 变更
+
+- Windows 攻略页切换到其他功能时保留原页面。播放中的视频会暂停，返回时继续播放，已暂停的视频保持暂停。
+- 每次进入小窗时默认收起分集栏，返回普通窗口时保留原来的展开或收起状态。
+- 正式版同步两次测试版的改动，包括 B 站站内视频搜索、按视频合并分 P 进度、隐藏弹幕发送栏、快退 5 秒、快进 15 秒和下一集。
+
 ## [0.8.2] - 2026-12-08
 
 ### 变更
@@ -479,7 +487,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.8.0

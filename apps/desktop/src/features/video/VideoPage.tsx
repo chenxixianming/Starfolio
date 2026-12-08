@@ -282,7 +282,7 @@ function SeekIcon({ seconds }: { seconds: 5 | 15 }) {
   )
 }
 function Controls({ mini }: { mini: boolean }) {
-  const { media: v, fullscreen, drawer } = useVideoStore()
+  const { media: v, fullscreen, drawer, partsHidden } = useVideoStore()
   const next = v?.parts.find(part => part.page === v.page + 1)
   const speeds = [1, 1.25, 1.5, 1.75, 2, 0.75]
   return (
@@ -331,7 +331,10 @@ function Controls({ mini }: { mini: boolean }) {
         {v?.rate ?? 1}×
       </Button>
       {!fullscreen && (
-        <Button label={t.parts} action={() => patch({ drawer: !drawer })}>
+        <Button
+          label={t.parts}
+          action={() => patch(mini ? { drawer: !drawer } : { partsHidden: !partsHidden })}
+        >
           <ListVideo />
         </Button>
       )}
@@ -384,7 +387,7 @@ function Watch({ mini }: { mini: boolean }) {
           )}
           <Controls mini={mini} />
         </div>
-        {!mini && !s.fullscreen && !s.drawer && (s.media?.parts.length ?? 0) > 1 && <Parts />}
+        {!mini && !s.fullscreen && !s.partsHidden && (s.media?.parts.length ?? 0) > 1 && <Parts />}
       </div>
     </>
   )

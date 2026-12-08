@@ -31,6 +31,7 @@ type State = {
   notice: string
   fullscreen: boolean
   drawer: boolean
+  partsHidden: boolean
   generation: number
   scroll: number
   selected: string
@@ -51,6 +52,7 @@ export const useVideoStore = create<State>(() => ({
   notice: "",
   fullscreen: false,
   drawer: false,
+  partsHidden: false,
   generation: 0,
   scroll: 0,
   selected: "",
@@ -61,6 +63,7 @@ let active = false
 let previous: Screen = "home"
 let selectedPage = 1
 let started = 0
+let leftAt = 0
 let lastSave = 0
 let target: Entry | undefined
 let retries = 0
@@ -118,7 +121,7 @@ function save(force = false) {
   })
 }
 export function control(
-  action: "play" | "pause" | "speed" | "skip" | "seek" | "resume",
+  action: "play" | "pause" | "speed" | "skip" | "seek" | "resume" | "suspend" | "restore",
   value = 0,
 ) {
   void send({ op: "control", action, value }).catch(e => patch({ error: fail(e) }))
@@ -145,28 +148,29 @@ function move(screen: Screen) {
 }
 export function enter() {
   active = true
-  const { pending } = read()
-  void refresh()
+  const { pending, owner, screen } = read()
+  if (leftAt) started += Date.now() - leftAt
+  leftAt = 0
+  lastProfileCheck = 0
+  if (!owner) void refresh()
   if (pending) {
     patch({ pending: "" })
     search(pending)
+  } else if (screen === "watch") {
+    control("restore")
   }
 }
 export function leave() {
   active = false
-  if (read().screen === "watch") save(true)
-  if (read().fullscreen) full(false)
-  const { screen } = read()
-  patch({
-    screen: screen === "history" ? "history" : "home",
-    media: null,
-    generation: read().generation + 1,
-    loading: false,
-    drawer: false,
-    origin: "",
-    error: "",
-  })
-  void send({ op: "stop" }).catch(() => {})
+  leftAt = Date.now()
+  const s = read()
+  if (s.screen === "watch") {
+    control("suspend")
+    save(true)
+  }
+  if (s.fullscreen) full(false)
+  // SiteSlot hides the child. Keep its document and invalidate outstanding samples.
+  patch({ generation: s.generation + 1 })
 }
 export function home(screen: "home" | "history" = "home") {
   move(screen)

@@ -27,7 +27,7 @@ export type Request =
   | { op: "full"; enabled: boolean }
   | {
       op: "control"
-      action: "play" | "pause" | "skip" | "speed" | "resume" | "seek"
+      action: "play" | "pause" | "skip" | "speed" | "resume" | "seek" | "suspend" | "restore"
       value: number
     }
   | { op: "bounds"; x: number; y: number; w: number; h: number }

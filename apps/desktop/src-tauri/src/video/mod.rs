@@ -273,7 +273,7 @@ fn execute(app: &AppHandle, request: Request) -> Reply {
         Request::Control { action, value } => {
             if !matches!(
                 action.as_str(),
-                "play" | "skip" | "speed" | "seek" | "pause" | "resume"
+                "play" | "skip" | "speed" | "seek" | "pause" | "resume" | "suspend" | "restore"
             ) || !value.is_finite()
             {
                 return Err("input");

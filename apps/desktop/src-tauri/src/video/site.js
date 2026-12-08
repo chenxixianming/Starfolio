@@ -101,8 +101,32 @@
     },
     true,
   )
+  let suspended = false
+  let wasPlaying = false
+  document.addEventListener(
+    "play",
+    event => {
+      if (suspended && event.target === find()) {
+        wasPlaying = true
+        event.target.pause()
+      }
+    },
+    true,
+  )
   window.__guideControl = (action, value) => {
     const v = find()
+    if (action === "suspend") {
+      if (!suspended) wasPlaying = !!v && !v.paused && !v.ended
+      suspended = true
+      v?.pause()
+      return
+    }
+    if (action === "restore") {
+      const restart = suspended && wasPlaying
+      suspended = false
+      if (restart && v && !v.ended) v.play().catch(() => {})
+      return
+    }
     if (!v) return
     if (action === "pause") v.pause()
     if (action === "play") {
