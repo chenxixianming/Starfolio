@@ -14,7 +14,7 @@ use std::sync::{Mutex, MutexGuard, mpsc};
 
 use anyhow::Context;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::{Update, UpdaterExt};
 

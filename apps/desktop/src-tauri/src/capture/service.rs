@@ -22,7 +22,7 @@ use account::delta::{self, Change};
 use serde::Serialize;
 use serde_json::Value;
 use storage::Session;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 use teyvatme_core::decode::KeyReport;
 use teyvatme_protocol::KeyState;
 
