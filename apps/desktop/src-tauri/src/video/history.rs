@@ -21,7 +21,7 @@ pub struct Entry {
 }
 
 pub(super) fn open(root: &Path) -> rusqlite::Result<Connection> {
-    let db = Connection::open(root.join("video_history.db"))?;
+    let mut db = Connection::open(root.join("video_history.db"))?;
     db.busy_timeout(std::time::Duration::from_secs(2))?;
     let schema: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
     if schema > 1 {
@@ -35,6 +35,18 @@ pub(super) fn open(root: &Path) -> rusqlite::Result<Connection> {
         PRIMARY KEY(account_key,bvid,part_key));
         CREATE INDEX IF NOT EXISTS video_history_recent ON video_history(account_key,watched_at_ms DESC,bvid,part_key);
         PRAGMA user_version=1;")?;
+    // Keep schema v1 readable by the stable build. Consolidate old per-part rows
+    // once, before enforcing the new key, including when timestamps tie.
+    let migrated:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='index' AND name='video_history_series')",[],|r|r.get(0))?;
+    if !migrated {
+        let tx = db.transaction()?;
+        tx.execute_batch("DELETE FROM video_history WHERE rowid IN (
+          SELECT id FROM (SELECT rowid AS id, ROW_NUMBER() OVER (
+            PARTITION BY account_key,bvid ORDER BY watched_at_ms DESC,rowid DESC
+          ) AS ordinal FROM video_history) WHERE ordinal>1);
+          CREATE UNIQUE INDEX IF NOT EXISTS video_history_series ON video_history(account_key,bvid);")?;
+        tx.commit()?;
+    }
     Ok(db)
 }
 
@@ -78,12 +90,6 @@ pub(super) fn save(db: &mut Connection, owner: &str, row: &Entry) -> rusqlite::R
         return Err(rusqlite::Error::InvalidQuery);
     }
     let tx = db.transaction()?;
-    if !row.cid.is_empty() {
-        tx.execute(
-            "DELETE FROM video_history WHERE account_key=? AND bvid=? AND part_key=?",
-            params![owner, row.bvid, key(row.page, "")],
-        )?;
-    }
     tx.execute("INSERT OR REPLACE INTO video_history
         (account_key,bvid,part_key,cid,page_no,title,part_title,author,cover_url,position_ms,duration_ms,completed,watched_at_ms)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,CAST(unixepoch('subsec')*1000 AS INTEGER))",
@@ -94,8 +100,8 @@ pub(super) fn save(db: &mut Connection, owner: &str, row: &Entry) -> rusqlite::R
 pub(super) fn remove(db: &Connection, owner: &str, item: Option<&Entry>) -> rusqlite::Result<()> {
     if let Some(row) = item {
         db.execute(
-            "DELETE FROM video_history WHERE account_key=? AND bvid=? AND part_key=?",
-            params![owner, row.bvid, key(row.page, &row.cid)],
+            "DELETE FROM video_history WHERE account_key=? AND bvid=?",
+            params![owner, row.bvid],
         )?;
     } else {
         db.execute("DELETE FROM video_history WHERE account_key=?", [owner])?;
@@ -106,6 +112,25 @@ pub(super) fn remove(db: &Connection, owner: &str, item: Option<&Entry>) -> rusq
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn upgrade_uses_last_watch_even_when_returning_to_an_earlier_part() {
+        let tmp = tempfile::tempdir().unwrap();
+        let db = open(tmp.path()).unwrap();
+        db.execute_batch(
+            "DROP INDEX video_history_series;
+          INSERT INTO video_history VALUES
+          ('guest','BV1234567890','p:8',NULL,8,'Title','','',NULL,32000,90000,0,100),
+          ('guest','BV1234567890','p:2',NULL,2,'Title','','',NULL,12500,90000,0,200),
+          ('mid:1','BV1234567890','p:8',NULL,8,'Title','','',NULL,56000,90000,0,300);",
+        )
+        .unwrap();
+        drop(db);
+        let db = open(tmp.path()).unwrap();
+        let rows = recent(&db, "guest", 0).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!((rows[0].page, rows[0].position), (2, 12.5));
+        assert_eq!(recent(&db, "mid:1", 0).unwrap()[0].page, 8);
+    }
     #[test]
     fn local_history_is_scoped_and_persistent() {
         let tmp = tempfile::tempdir().unwrap();
@@ -134,9 +159,11 @@ mod tests {
         save(&mut db, "guest", &e).unwrap();
         drop(db);
         let db = open(tmp.path()).unwrap();
-        assert_eq!(recent(&db, "guest", 0).unwrap().len(), 2);
+        let rows = recent(&db, "guest", 0).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!((rows[0].page, rows[0].position), (2, 15.));
         remove(&db, "guest", Some(&e)).unwrap();
-        assert_eq!(recent(&db, "guest", 0).unwrap().len(), 1);
+        assert!(recent(&db, "guest", 0).unwrap().is_empty());
         remove(&db, "guest", None).unwrap();
         assert!(recent(&db, "guest", 0).unwrap().is_empty());
         assert_eq!(recent(&db, "mid:2", 0).unwrap()[0].position, 42.5);

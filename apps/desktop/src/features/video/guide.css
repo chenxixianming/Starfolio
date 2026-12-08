@@ -301,3 +301,12 @@
 .gv-mini .gv-tile strong {
   font-size: 13px;
 }
+
+.gv-controls .gv-seek {
+  width: 22px;
+  height: 22px;
+  font-family: "Segoe UI", sans-serif;
+}
+.gv-controls .gv-button {
+  padding: 5px;
+}

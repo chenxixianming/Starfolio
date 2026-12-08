@@ -7,8 +7,6 @@ import { isRecord } from "@/lib/backend/shared"
 import {
   checkpoint,
   type Entry,
-  type Hit,
-  hits,
   type Movie,
   movie,
   send,
@@ -16,7 +14,7 @@ import {
   validPage,
 } from "@/lib/backend/video"
 
-type Screen = "home" | "history" | "results" | "web" | "watch" | "login"
+type Screen = "home" | "history" | "web" | "watch" | "login"
 type State = {
   screen: Screen
   owner: string
@@ -27,8 +25,6 @@ type State = {
   query: string
   term: string
   page: number
-  pages: number
-  cards: Hit[]
   loading: boolean
   media: Movie | null
   error: string
@@ -49,8 +45,6 @@ export const useVideoStore = create<State>(() => ({
   query: "",
   term: "",
   page: 1,
-  pages: 1,
-  cards: [],
   loading: false,
   media: null,
   error: "",
@@ -115,7 +109,10 @@ function save(force = false) {
   if (stamp === lastSaved || (!force && Date.now() - lastSave < 5000)) return
   lastSaved = stamp
   lastSave = Date.now()
-  void send({ op: "save", owner, entry: checkpoint(media) }).catch(e => {
+  const entry = checkpoint(media)
+  // A part switch must not resume an older checkpoint still in the UI cache.
+  patch({ history: [entry, ...read().history.filter(row => row.bvid !== entry.bvid)] })
+  void send({ op: "save", owner, entry }).catch(e => {
     lastSaved = ""
     if (read().owner === owner) patch({ notice: fail(e) })
   })
@@ -133,14 +130,14 @@ export function full(enabled: boolean) {
 function move(screen: Screen) {
   const state = read()
   if (state.screen === "watch") save(true)
-  if (state.fullscreen) full(false)
+  if (state.fullscreen && screen !== "watch") full(false)
   const generation = state.generation + 1
   target = undefined
   retries = 0
   lastSaved = ""
   started = Date.now()
   patch({ generation, screen, media: null, drawer: false, loading: false, error: "", selected: "" })
-  if (screen === "home" || screen === "history" || screen === "results") {
+  if (screen === "home" || screen === "history") {
     void send({ op: "stop" }).catch(() => {})
     if (state.screen === "watch" || state.screen === "login") void refresh()
   }
@@ -185,24 +182,27 @@ export async function remove(entry: Entry | null) {
     patch({ notice: fail(e) })
   }
 }
-export function search(raw: string, page = 1, web = false) {
+export function search(raw: string, page = 1) {
   const keyword = raw.trim()
   if (!keyword || [...keyword].length > 200) {
     patch({ error: t.badInput })
     return
   }
-  const gen = move(web ? "web" : "results")
-  patch({ query: keyword, term: keyword, page, pages: page, cards: [], loading: !web, scroll: 0 })
+  const gen = move("web")
+  patch({ query: keyword, term: keyword, page, scroll: 0 })
   void send({ op: "search", keyword, page }).catch(e => {
     if (read().generation === gen) patch({ loading: false, error: fail(e) })
   })
 }
-export function play(bvid: string, page = 1, resume?: Entry) {
-  if (!validId(bvid) || !validPage(page)) return
+export function play(bvid: string, page?: number, resume?: Entry) {
+  if (!validId(bvid) || (page !== undefined && !validPage(page))) return
   const s = read()
   if (s.screen !== "watch" && s.screen !== "login") previous = s.screen
-  const row = resume ?? s.history.find(item => item.bvid === bvid && item.page === page)
   const gen = move("watch")
+  const row =
+    resume ??
+    read().history.find(item => item.bvid === bvid && (page === undefined || item.page === page))
+  page = page ?? row?.page ?? 1
   selectedPage = page
   target = row && !row.ended && row.position > 0 ? row : undefined
   lastSave = 0
@@ -222,7 +222,7 @@ export function login() {
 }
 export async function logout() {
   move("home")
-  patch({ history: [], owner: "", more: false, cards: [], term: "", query: "" })
+  patch({ history: [], owner: "", more: false, term: "", query: "" })
   try {
     await send({ op: "logout" })
     for (let i = 0; i < 8; i++) {
@@ -248,8 +248,7 @@ export function back() {
     return
   }
   if (s.screen === "watch" || s.screen === "login") {
-    if (previous === "web" || (s.screen === "login" && previous === "results"))
-      search(s.term, s.page, previous === "web")
+    if (previous === "web") search(s.term, s.page)
     else move(previous === "watch" ? "home" : previous)
     return
   }
@@ -347,32 +346,11 @@ export async function tick() {
     const age = Date.now() - started
     if (isRecord(sample)) {
       if (s.screen === "web") {
+        if (validPage(sample.page) && sample.page <= 50 && sample.page !== s.page)
+          patch({ page: sample.page })
         if (validId(sample.selected)) play(sample.selected)
         else if (sample.kind === "watch" && validId(sample.bvid)) play(sample.bvid)
         return
-      }
-      if (
-        s.screen === "results" &&
-        sample.kind === "search" &&
-        sample.keyword === s.term &&
-        sample.page === s.page
-      ) {
-        if (Array.isArray(sample.rows)) {
-          const cards = hits(sample.rows)
-          if (cards.length || sample.rows.length === 0) {
-            patch({
-              cards,
-              pages: validPage(sample.pages) ? Math.min(sample.pages, 50) : s.page,
-              loading: false,
-            })
-            void send({ op: "stop" }).catch(() => {})
-            return
-          }
-        }
-        if (sample.fallback) {
-          patch({ screen: "web", loading: false })
-          return
-        }
       }
       if (s.screen === "watch") {
         if (sample.kind === "changed" && validId(sample.bvid) && validPage(sample.page)) {
@@ -386,7 +364,6 @@ export async function tick() {
         }
       }
     }
-    if (age > 12500 && s.screen === "results") patch({ screen: "web", loading: false })
     if (age > 24000 && s.screen === "watch" && !read().media?.duration)
       patch({ loading: false, error: t.unavailable })
   } catch (e) {

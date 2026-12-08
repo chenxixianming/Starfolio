@@ -7,7 +7,6 @@
   const here = new URL(location.href)
   const id = /^\/video\/(BV[a-zA-Z0-9]{10})\/?$/.exec(here.pathname)?.[1]
   const short = (text, n = 240) => String(text ?? "").slice(0, n)
-  const videoId = value => /^BV[a-zA-Z0-9]{10}$/.test(value)
   const api = async path => {
     const response = await fetch("https://api.bilibili.com/x/web-interface/" + path, {
       credentials: "include",
@@ -28,93 +27,8 @@
     else document.addEventListener("DOMContentLoaded", apply, { once: true })
   }
   if (here.hostname === "search.bilibili.com" && /^\/video\/?$/.test(here.pathname)) {
-    const keyword = here.searchParams.get("keyword")
-    const page = Number(here.searchParams.get("page")) || 1
-    let state = { kind: "search", keyword, page, loading: true }
-    const accept = data => {
-      if (!Array.isArray(data?.result)) return false
-      const rows = data.result
-        .filter(r => r?.type === "video" && videoId(r.bvid) && !r.is_ad)
-        .slice(0, 50)
-        .map(r => ({
-          bvid: r.bvid,
-          title: short(r.title)
-            .replace(/<[^>]*>/g, "")
-            .replaceAll("&amp;", "&"),
-          cover: short(r.pic, 600),
-          author: short(r.author, 80),
-          duration: short(r.duration, 16),
-          plays: Number(r.play) || 0,
-        }))
-      if (!rows.length && data.result.length) return false
-      state = {
-        kind: "search",
-        keyword,
-        page,
-        rows,
-        pages: Math.min(50, Number(data.numPages) || page),
-      }
-      return true
-    }
-    // Reuse an official video-category response when the SPA fetches it.
-    // The site supplies its own authentication. Never inspect other response bodies.
-    const relevant = uri => {
-      try {
-        const url = new URL(uri, location.href)
-        return (
-          url.origin === "https://api.bilibili.com" &&
-          /^\/x\/web-interface\/(wbi\/)?search\/type$/.test(url.pathname) &&
-          url.searchParams.get("search_type") === "video" &&
-          url.searchParams.get("keyword") === keyword &&
-          Number(url.searchParams.get("page") || 1) === page
-        )
-      } catch {
-        return false
-      }
-    }
-    const original = window.fetch
-    window.fetch = async function (...args) {
-      const response = await original.apply(this, args)
-      if (relevant(response.url))
-        response
-          .clone()
-          .json()
-          .then(body => accept(body?.data))
-          .catch(() => {})
-      return response
-    }
-    const open = XMLHttpRequest.prototype.open
-    XMLHttpRequest.prototype.open = function (...args) {
-      if (relevant(args[1]))
-        this.addEventListener(
-          "load",
-          () => {
-            try {
-              accept(
-                (this.responseType === "json" ? this.response : JSON.parse(this.responseText))
-                  ?.data,
-              )
-            } catch {}
-          },
-          { once: true },
-        )
-      return open.apply(this, args)
-    }
-    // Server-rendered pages may not issue a client-side search request.
-    setTimeout(async () => {
-      if (state.rows) return
-      try {
-        const query = new URLSearchParams({
-          search_type: "video",
-          keyword,
-          page: String(page),
-          order: "totalrank",
-        })
-        const data = await api("search/type?" + query)
-        if (!state.rows) accept(data)
-      } catch {}
-      if (!state.rows) state = { kind: "search", keyword, page, fallback: true }
-    }, 900)
+    // The official page handles search, sorting and pagination directly.
+    let selected = null
     style(
       ".bili-header,.search-header,.search-tabs,.search-navbar,.search-sticky-header,.bili-footer,.fixed-sidenav-storage-item,.ad-report{display:none!important} body{min-width:0!important}.search-content{padding-top:0!important}",
     )
@@ -123,16 +37,24 @@
       event => {
         const link = event.target.closest?.("a[href]")
         if (!link) return
+        const url = new URL(link.href, location.href)
+        if (url.origin === here.origin && /^\/video\/?$/.test(url.pathname)) return
         event.preventDefault()
         event.stopImmediatePropagation()
-        const url = new URL(link.href, location.href)
         const match = /^\/video\/(BV[a-zA-Z0-9]{10})\/?$/.exec(url.pathname)
-        if (url.origin === "https://www.bilibili.com" && match)
-          state = { ...state, selected: match[1] }
+        if (url.origin === "https://www.bilibili.com" && match) selected = match[1]
       },
       true,
     )
-    window.__guideRead = () => state
+    window.__guideRead = () => {
+      const result = {
+        kind: "search",
+        selected,
+        page: Number(new URL(location.href).searchParams.get("page")) || 1,
+      }
+      selected = null
+      return result
+    }
     return
   }
   if (here.hostname !== "www.bilibili.com" || !id) return
@@ -163,6 +85,15 @@
   style(
     "html,body{overflow:hidden!important;margin:0!important;min-width:0!important;background:#000!important} #playerWrap,#playerWrap .player-wrap,#bilibili-player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;z-index:2147483000!important;background:#000!important} .bpx-player-container,.bpx-player-primary-area{height:100%!important;width:100%!important} .bili-header,.mini-player-window,.bpx-player-ctrl-web,.bpx-player-ctrl-full,.bpx-player-ctrl-pip,.bpx-player-ending-related,.bpx-player-ending-recommend{display:none!important}",
   )
+  // Reclaim the sender strip without hiding the video controls or danmaku overlay.
+  style(`
+    #bilibili-player .bpx-player-sending-area, .bpx-player-sending-area,
+    .bilibili-player-video-sendbar { display:none !important; }
+    #bilibili-player .bpx-player-primary-area,
+    #bilibili-player .bpx-player-video-area {
+      height:100% !important; max-height:100% !important; padding-bottom:0 !important;
+    }
+  `)
   document.addEventListener(
     "keydown",
     e => {

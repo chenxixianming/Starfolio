@@ -7,7 +7,7 @@ name: Windows guide preview
 
 on:
   push:
-    branches: ["test/v0.8.1"]
+    branches: ["test/v0.8.2"]
 
 concurrency:
   group: starfolio-preview
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 env:
-  PREVIEW_TAG: v0.8.1
+  PREVIEW_TAG: v0.8.2
   CARGO_TERM_COLOR: always
   RUSTUP_TOOLCHAIN: "1.100.0"
   RUSTUP_AUTO_INSTALL: "0"
@@ -148,7 +148,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           "$RUNNER_TEMP/xtask/xtask" changelog "$PREVIEW_TAG" > "$RUNNER_TEMP/release-notes.md"
-          jq -e '.version == "0.8.1" and (.platforms["windows-x86_64"].url | contains("/download/v0.8.1/"))' "$RUNNER_TEMP/dist/latest.json"
+          jq -e '.version == "0.8.2" and (.platforms["windows-x86_64"].url | contains("/download/v0.8.2/"))' "$RUNNER_TEMP/dist/latest.json"
           gh release create "$PREVIEW_TAG" --prerelease --latest=false --target "$GITHUB_SHA" \
             --title "$PREVIEW_TAG" --notes-file "$RUNNER_TEMP/release-notes.md" \
             "$RUNNER_TEMP/dist"/*

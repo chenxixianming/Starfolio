@@ -13,10 +13,6 @@ export type Entry = Episode & {
   duration: number
   ended: boolean
 }
-export type Hit = Pick<Entry, "bvid" | "title" | "author" | "cover"> & {
-  duration: string
-  plays: number
-}
 export type Movie = Entry & {
   parts: Episode[]
   rate: number
@@ -62,23 +58,6 @@ export function poster(value: string) {
 }
 const text = (s: unknown) => (typeof s === "string" ? s.slice(0, 500) : "")
 const positive = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0)
-export function hits(list: unknown): Hit[] {
-  if (!Array.isArray(list)) return []
-  return list.slice(0, 50).flatMap(row =>
-    isRecord(row) && validId(row.bvid)
-      ? [
-          {
-            bvid: row.bvid,
-            title: text(row.title),
-            author: text(row.author),
-            cover: poster(text(row.cover)),
-            duration: text(row.duration),
-            plays: positive(row.plays),
-          },
-        ]
-      : [],
-  )
-}
 export function movie(value: unknown): Movie | null {
   if (!isRecord(value) || value.kind !== "watch" || !validId(value.bvid) || !validPage(value.page))
     return null

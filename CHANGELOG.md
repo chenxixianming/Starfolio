@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-08
+
+### 变更
+
+- 攻略直接打开 B 站视频搜索，移除搜索切换提示。普通窗口和小窗均隐藏弹幕发送栏。
+- 每个账号下，同一 BV 号只保留最后观看的分 P 和时间。首次打开攻略时自动合并旧记录。
+- 底栏改为快退 5 秒、快进 15 秒，增加下一集按钮。
+
 ## [0.8.1] - 2026-12-08
 
 ### 变更
@@ -471,7 +479,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/chenxixianming/Starfolio/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/chenxixianming/Starfolio/compare/v0.7.3...v0.7.4

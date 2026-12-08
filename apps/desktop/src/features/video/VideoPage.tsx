@@ -3,12 +3,9 @@
 
 import {
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
   CirclePlay,
   Clapperboard,
   CornerUpLeft,
-  FastForward,
   GripHorizontal,
   History,
   ListVideo,
@@ -20,15 +17,15 @@ import {
   PictureInPicture2,
   Play,
   RefreshCw,
-  Rewind,
   Search,
+  SkipForward,
   Trash2,
   UserRound,
   X,
 } from "lucide-react"
 import { type ReactNode, useLayoutEffect, useRef } from "react"
 import { videoText as t } from "@/i18n/zh/video"
-import { clock, type Entry, type Hit, poster } from "@/lib/backend/video"
+import { clock, type Entry, poster } from "@/lib/backend/video"
 import { useMiniStore } from "@/stores/miniStore"
 import {
   back,
@@ -127,22 +124,11 @@ function Toolbar({ mini }: { mini: boolean }) {
     </header>
   )
 }
-function Tile({ entry, erase = false }: { entry: Entry | Hit; erase?: boolean }) {
-  const local = "position" in entry
+function Tile({ entry, erase = false }: { entry: Entry; erase?: boolean }) {
   const url = poster(entry.cover)
-  const resume = local ? entry : undefined
-  const played = local
-    ? null
-    : entry.plays >= 10000
-      ? (entry.plays / 10000).toFixed(1) + t.tenK
-      : entry.plays
   return (
     <article className="gv-tile">
-      <button
-        type="button"
-        className="gv-open"
-        onClick={() => play(entry.bvid, resume?.page ?? 1, resume)}
-      >
+      <button type="button" className="gv-open" onClick={() => play(entry.bvid, entry.page, entry)}>
         <div className="gv-pic">
           <MonitorPlay size={30} />
           {url && (
@@ -156,32 +142,21 @@ function Tile({ entry, erase = false }: { entry: Entry | Hit; erase?: boolean })
               }}
             />
           )}
-          <span>
-            {local
-              ? entry.ended
-                ? t.completed
-                : clock(entry.position) + " / " + clock(entry.duration)
-              : entry.duration}
-          </span>
-          {local && entry.duration > 0 && (
+          <span>{entry.ended ? t.completed : clock(entry.duration)}</span>
+          {entry.duration > 0 && (
             <i style={{ width: Math.min(100, (100 * entry.position) / entry.duration) + "%" }} />
           )}
         </div>
         <strong title={entry.title}>{entry.title}</strong>
         <div className="gv-caption">
-          {local ? (
-            <>
-              <span>P{entry.page}</span> {entry.part || entry.author}
-            </>
-          ) : (
-            <>
-              {entry.author} · {played} {t.watch}
-            </>
-          )}
+          <span>
+            {t.ongoing} P{entry.page} · {clock(entry.position)}
+          </span>{" "}
+          {entry.part || entry.author}
         </div>
       </button>
-      {erase && resume && (
-        <Button label={t.remove} action={() => void remove(resume)}>
+      {erase && (
+        <Button label={t.remove} action={() => void remove(entry)}>
           <X />
         </Button>
       )}
@@ -191,22 +166,14 @@ function Tile({ entry, erase = false }: { entry: Entry | Hit; erase?: boolean })
 function Catalog() {
   const s = useVideoStore()
   const ref = useRef<HTMLDivElement>(null)
-  const results = s.screen === "results",
-    archive = s.screen === "history"
+  const archive = s.screen === "history"
   useLayoutEffect(() => {
     const node = ref.current
     if (!node || s.generation !== useVideoStore.getState().generation) return
     node.scrollTop = useVideoStore.getState().scroll
   }, [s.generation])
-  const latest = [...new Set(s.history.map(row => row.bvid))]
-    .map(id => s.history.find(row => row.bvid === id))
-    .filter((row): row is Entry => !!row && !row.ended)
-    .slice(0, 4)
-  const rows = results
-    ? s.cards
-    : archive
-      ? s.history
-      : s.history.filter(row => !latest.includes(row)).slice(0, 12)
+  const latest = s.history.filter(row => !row.ended).slice(0, 4)
+  const rows = archive ? s.history : s.history.filter(row => !latest.includes(row)).slice(0, 12)
   return (
     <div
       className="gv-catalog"
@@ -228,14 +195,9 @@ function Catalog() {
           </div>
         </>
       )}
-      {(results || archive || rows.length > 0) && (
+      {(archive || rows.length > 0) && (
         <div className="gv-row">
-          <h2>{results ? t.searchResult : archive ? t.history : t.recent}</h2>
-          {results && (
-            <Button label={t.web} action={() => search(s.term, s.page, true)}>
-              {t.web}
-            </Button>
-          )}
+          <h2>{archive ? t.history : t.recent}</h2>
           {archive && rows.length > 0 && (
             <Button
               label={t.clear}
@@ -250,49 +212,20 @@ function Catalog() {
         </div>
       )}
       {archive && <p className="gv-muted">{t.private}</p>}
-      {s.loading ? (
-        <div className="gv-empty">{t.load}</div>
-      ) : rows.length ? (
+      {rows.length ? (
         <div className="gv-grid">
           {rows.map(row => (
-            <Tile
-              key={row.bvid + ("page" in row ? row.cid + "-" + row.page : "")}
-              entry={row}
-              erase={archive}
-            />
+            <Tile key={row.bvid} entry={row} erase={archive} />
           ))}
         </div>
       ) : (
-        (results || archive || !latest.length) && (
+        (archive || !latest.length) && (
           <div className="gv-empty">
             <Clapperboard size={38} />
-            <h2>{results ? t.noResults : archive ? t.empty : t.emptySearch}</h2>
-            {!results && <p>{t.emptyHint}</p>}
+            <h2>{archive ? t.empty : t.emptySearch}</h2>
+            <p>{t.emptyHint}</p>
           </div>
         )
-      )}
-      {results && !s.loading && (
-        <footer className="gv-row">
-          <Button
-            label={t.previous}
-            disabled={s.page <= 1}
-            action={() => search(s.term, s.page - 1)}
-          >
-            <ChevronLeft />
-            {t.previous}
-          </Button>
-          <span>
-            {s.page} / {s.pages}
-          </span>
-          <Button
-            label={t.next}
-            disabled={s.page >= s.pages}
-            action={() => search(s.term, s.page + 1)}
-          >
-            {t.next}
-            <ChevronRight />
-          </Button>
-        </footer>
       )}
       {archive && s.more && (
         <Button label={t.more} action={() => void refresh(true)}>
@@ -329,8 +262,28 @@ function Parts() {
     </aside>
   )
 }
+function SeekIcon({ seconds }: { seconds: 5 | 15 }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="gv-seek">
+      <g
+        transform={seconds === 15 ? "translate(24 0) scale(-1 1)" : undefined}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M21 13a9 9 0 0 0-15.7-6L3 9m0-5v5h5" />
+      </g>
+      <text x="12" y="21" textAnchor="middle" fontSize="13" fontWeight="650" fill="currentColor">
+        {seconds}
+      </text>
+    </svg>
+  )
+}
 function Controls({ mini }: { mini: boolean }) {
   const { media: v, fullscreen, drawer } = useVideoStore()
+  const next = v?.parts.find(part => part.page === v.page + 1)
   const speeds = [1, 1.25, 1.5, 1.75, 2, 0.75]
   return (
     <div className="gv-controls">
@@ -339,14 +292,23 @@ function Controls({ mini }: { mini: boolean }) {
           <ArrowLeft />
         </Button>
       )}
-      <Button label={t.rewind} action={() => control("skip", -10)}>
-        <Rewind />
+      <Button label={t.rewind} action={() => control("skip", -5)}>
+        <SeekIcon seconds={5} />
       </Button>
       <Button label={v?.paused ? t.play : t.pause} action={() => control("play")}>
         {v?.paused ? <Play /> : <Pause />}
       </Button>
-      <Button label={t.forward} action={() => control("skip", 10)}>
-        <FastForward />
+      <Button label={t.forward} action={() => control("skip", 15)}>
+        <SeekIcon seconds={15} />
+      </Button>
+      <Button
+        label={t.nextEpisode}
+        disabled={!next}
+        action={() => {
+          if (v && next) play(v.bvid, next.page)
+        }}
+      >
+        <SkipForward strokeWidth={2.4} />
       </Button>
       <span>{clock(v?.position ?? 0)}</span>
       <input
@@ -463,7 +425,7 @@ export function VideoPage() {
         <Watch mini={mini} />
       ) : s.screen === "login" || s.screen === "web" ? (
         <>
-          <p className="gv-note">{s.screen === "login" ? t.loginHint : t.fallback}</p>
+          {s.screen === "login" && <p className="gv-note">{t.loginHint}</p>}
           <div className="min-h-0 flex-1">
             <SiteSlot />
           </div>
