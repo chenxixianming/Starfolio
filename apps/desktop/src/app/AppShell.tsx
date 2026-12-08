@@ -4,6 +4,7 @@
 import iconUrl from "@logo/icon.svg?url"
 import {
   Backpack,
+  Clapperboard,
   ClipboardList,
   Gem,
   House,
@@ -28,6 +29,7 @@ import { navigate, type PageKey, usePage } from "@/lib/route"
 import { useAccountStore } from "@/stores/accountStore"
 import { useMiniStore } from "@/stores/miniStore"
 import { useUpdateStore } from "@/stores/updateStore"
+import { useVideoStore } from "@/stores/videoStore"
 import { PAGES } from "./route"
 import { SidePanel } from "./SidePanel"
 
@@ -40,6 +42,7 @@ export const NAV_ICONS = {
   collection: Library,
   wishes: Sparkles,
   planner: ClipboardList,
+  video: Clapperboard,
   settings: Settings,
   about: Info,
 } as const
@@ -52,8 +55,10 @@ const LEAVE_MS = 420
 
 type Props = { pages: Record<PageKey, ReactNode> }
 
+const NAV_PAGES = receiver ? PAGES.filter(page => page.key !== "video") : PAGES
+
 function pageIndex(page: PageKey) {
-  return PAGES.findIndex(p => p.key === page)
+  return NAV_PAGES.findIndex(p => p.key === page)
 }
 
 /**
@@ -65,6 +70,7 @@ function pageIndex(page: PageKey) {
  */
 export function AppShell({ pages }: Props) {
   const page = usePage()
+  const fullscreen = useVideoStore(state => state.fullscreen)
   const index = pageIndex(page)
   // Mounted during render, not in an effect, so a first visit shows in the
   // same frame as the switch.
@@ -96,18 +102,20 @@ export function AppShell({ pages }: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <TitleBar />
+      {!fullscreen && <TitleBar />}
       <div className="flex min-h-0 flex-1">
         {/* Scrolls in a window too short for it, rather than squeezing the panel at the bottom. */}
-        <nav
-          aria-label={text.nav.label}
-          className="glass flex w-44 flex-none flex-col overflow-y-auto border-border border-r bg-surface px-2 py-3 [--glass-shadow:none]"
-        >
-          <SideMenu page={page} />
-          <span className="min-h-4 flex-1" />
-          {receiver && <DeviceBadge />}
-          <SidePanel />
-        </nav>
+        {!fullscreen && (
+          <nav
+            aria-label={text.nav.label}
+            className="glass flex w-44 flex-none flex-col overflow-y-auto border-border border-r bg-surface px-2 py-3 [--glass-shadow:none]"
+          >
+            <SideMenu page={page} />
+            <span className="min-h-4 flex-1" />
+            {receiver && <DeviceBadge />}
+            <SidePanel />
+          </nav>
+        )}
         {/* Each page scrolls on its own and main clips, so a page sliding in
             never makes main overflow and flash a scrollbar. */}
         <main
@@ -166,12 +174,12 @@ function SideMenu({ page }: { page: PageKey }) {
           style={{ height: highlight.height, translate: `0 ${highlight.top}px` }}
         />
       )}
-      {PAGES.map((p, i) => {
+      {NAV_PAGES.map((p, i) => {
         const active = p.key === page
         const Icon = NAV_ICONS[p.key]
         return (
           <div key={p.key} className="contents">
-            {p.group && p.group !== PAGES[i - 1]?.group && (
+            {p.group && p.group !== NAV_PAGES[i - 1]?.group && (
               <span className="px-3 pt-3 pb-1 text-[11px] text-muted tracking-[0.08em]">
                 {p.group}
               </span>

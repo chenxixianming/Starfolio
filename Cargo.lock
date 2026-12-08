@@ -2580,50 +2580,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "starfolio"
-version = "0.7.4"
-dependencies = [
- "account",
- "anyhow",
- "base64 0.22.1",
- "chrono",
- "flate2",
- "log",
- "pktmon",
- "reqwest",
- "ring",
- "rsa",
- "rusqlite",
- "rustls",
- "serde",
- "serde_json",
- "sha1",
- "sha2 0.11.1",
- "socket2",
- "storage",
- "tauri",
- "tauri-build",
- "tauri-plugin-decorum",
- "tauri-plugin-dialog",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "tempfile",
- "teyvatme-core",
- "teyvatme-game-data",
- "teyvatme-protocol",
- "tokio",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "webview2-com",
- "windows 0.62.2",
- "windows-sys 0.61.2",
- "zip",
-]
-
-[[package]]
 name = "muda"
 version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4411,6 +4367,50 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+
+[[package]]
+name = "starfolio"
+version = "0.7.4"
+dependencies = [
+ "account",
+ "anyhow",
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "log",
+ "pktmon",
+ "reqwest",
+ "ring",
+ "rsa",
+ "rusqlite",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2 0.11.1",
+ "socket2",
+ "storage",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-decorum",
+ "tauri-plugin-dialog",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "tempfile",
+ "teyvatme-core",
+ "teyvatme-game-data",
+ "teyvatme-protocol",
+ "tokio",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "webview2-com",
+ "windows 0.62.2",
+ "windows-sys 0.61.2",
+ "zip",
+]
 
 [[package]]
 name = "static_vcruntime"

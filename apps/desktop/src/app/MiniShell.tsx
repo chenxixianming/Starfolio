@@ -9,6 +9,7 @@ import { useShownAccount } from "@/features/accounts/AccountSwitcher"
 import { useSyncSide } from "@/features/sync/SyncCard"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
+import { receiver } from "@/lib/platform"
 import { navigate, type PageKey, usePage } from "@/lib/route"
 import { useAccountStore } from "@/stores/accountStore"
 import { useMiniStore } from "@/stores/miniStore"
@@ -27,6 +28,8 @@ const DOT: Record<Tone, string> = {
   bad: "bg-(--err)",
   idle: "bg-(--off)",
 }
+
+const NAV_PAGES = receiver ? PAGES.filter(page => page.key !== "video") : PAGES
 
 type Props = { pages: Record<PageKey, ReactNode> }
 
@@ -53,6 +56,9 @@ export function MiniShell({ pages }: Props) {
         {page === "planner" ? (
           // The planner has its own 640×400 mini layout and normal-sized type.
           <section className="h-full overflow-auto">{pages[page]}</section>
+        ) : page === "video" ? (
+          // Guides lay out their own 640×360 picture and 640×40 controls.
+          <section className="h-full overflow-hidden">{pages[page]}</section>
         ) : (
           <div
             className="absolute top-0 left-0 origin-top-left"
@@ -65,17 +71,25 @@ export function MiniShell({ pages }: Props) {
             <section className="h-full overflow-auto">{pages[page]}</section>
           </div>
         )}
-        {/* A narrow strip for dragging; the page stays clickable below it. */}
-        <span data-tauri-drag-region="" aria-hidden className="absolute inset-x-0 top-0 z-10 h-4" />
-        <button
-          type="button"
-          onClick={() => void useMiniStore.getState().setMini(false)}
-          title={text.settings.restoreWindow}
-          aria-label={text.settings.restoreWindow}
-          className="absolute top-1 right-1 z-[200] flex size-6 cursor-pointer items-center justify-center rounded-[5px] bg-surface/85 text-muted shadow-sm backdrop-blur-sm hover:text-foreground"
-        >
-          <Maximize2 aria-hidden size={14} />
-        </button>
+        {page !== "video" && (
+          <>
+            {/* A narrow strip for dragging; the page stays clickable below it. */}
+            <span
+              data-tauri-drag-region=""
+              aria-hidden
+              className="absolute inset-x-0 top-0 z-10 h-4"
+            />
+            <button
+              type="button"
+              onClick={() => void useMiniStore.getState().setMini(false)}
+              title={text.settings.restoreWindow}
+              aria-label={text.settings.restoreWindow}
+              className="absolute top-1 right-1 z-[200] flex size-6 cursor-pointer items-center justify-center rounded-[5px] bg-surface/85 text-muted shadow-sm backdrop-blur-sm hover:text-foreground"
+            >
+              <Maximize2 aria-hidden size={14} />
+            </button>
+          </>
+        )}
       </div>
     </div>
   )
@@ -92,7 +106,7 @@ function MiniRail({ page }: { page: PageKey }) {
       aria-label={text.nav.label}
       className="flex w-[50px] flex-none flex-col items-center gap-0.5 overflow-hidden border-border border-r bg-surface px-1 py-1"
     >
-      {PAGES.map(p => {
+      {NAV_PAGES.map(p => {
         const Icon = NAV_ICONS[p.key]
         const active = p.key === page
         return (

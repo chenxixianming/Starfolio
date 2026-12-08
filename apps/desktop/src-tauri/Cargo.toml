@@ -40,6 +40,9 @@ tracing-subscriber.workspace = true
 ring = "0.17"
 
 [target.'cfg(windows)'.dependencies]
+# The guide child webview uses Tauri's unstable child-webview API. Keep the
+# feature on Windows only; tests enable it through dev-dependencies.
+tauri = { workspace = true, features = ["unstable"] }
 rsa = "0.9"
 sha1 = "0.10"
 tauri-plugin-decorum.workspace = true
@@ -74,3 +77,8 @@ windows-sys = { workspace = true, features = [
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+# The video module is compiled on Linux only for its tests; the child-webview
+# API it uses is behind this feature.
+tauri = { workspace = true, features = ["unstable"] }

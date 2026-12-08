@@ -11,7 +11,7 @@ use anyhow::{Result, anyhow, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use storage::{Session, Wish};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 
 use super::{Connection, data, wire::Channel};
 use crate::snapshots::{self, Storage};
@@ -293,7 +293,7 @@ pub(super) fn receive(
                 payload,
             } => match data::accept(&store, schema, &hash, &payload) {
                 Ok(true) => {
-                    app.emit("game-data-changed", hash)?;
+                    crate::events::emit_main(app, "game-data-changed", hash)?;
                 }
                 Ok(false) => {}
                 Err(err) => {
@@ -306,7 +306,7 @@ pub(super) fn receive(
                     .with_db(|db| db.add_wishes(uid, &rows))
                     .map_err(|_| anyhow!("wishes"))?;
                 if added > 0 {
-                    app.emit("remote-wishes", uid)?;
+                    crate::events::emit_main(app, "remote-wishes", uid)?;
                 }
             }
             Frame::Documents { plan, tasks } => {
@@ -314,19 +314,19 @@ pub(super) fn receive(
                 let plan = mirror(&store, crate::planner::key(uid), plan)?;
                 let tasks = mirror(&store, crate::tasks::key(uid), tasks)?;
                 if plan || tasks {
-                    app.emit("remote-documents", (uid, plan, tasks))?;
+                    crate::events::emit_main(app, "remote-documents", (uid, plan, tasks))?;
                 }
             }
             frame => {
                 let (next, preview) = decode(frame, previous.take(), uid)?;
                 let first = history.baseline.is_none();
                 if let Some(row) = history.apply(&store, &next, preview)? {
-                    app.emit("snapshot-head", row)?;
+                    crate::events::emit_main(app, "snapshot-head", row)?;
                 } else {
-                    app.emit("snapshots-changed", ())?;
+                    crate::events::emit_main(app, "snapshots-changed", ())?;
                 }
                 if first {
-                    app.emit("remote-account", uid)?;
+                    crate::events::emit_main(app, "remote-account", uid)?;
                 }
                 previous = Some(next);
                 link.updated();

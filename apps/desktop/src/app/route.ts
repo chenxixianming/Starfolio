@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { text } from "@/i18n"
+import { videoText } from "@/i18n/zh/video"
 import type { PageKey } from "@/lib/route"
 
 /**
@@ -17,6 +18,7 @@ export const PAGES: { key: PageKey; label: string; group?: string; divider?: tru
   { key: "collection", label: text.nav.collection, group: text.nav.accountGroup },
   { key: "wishes", label: text.wishes.nav, group: text.nav.accountGroup },
   { key: "planner", label: text.nav.planner, group: text.nav.growGroup },
+  { key: "video", label: videoText.nav, group: text.nav.growGroup },
   { key: "settings", label: text.nav.settings, divider: true },
   { key: "about", label: text.nav.about },
 ]

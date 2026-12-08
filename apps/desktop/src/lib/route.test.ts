@@ -13,6 +13,7 @@ describe("parseRoute", () => {
     expect(parseRoute("#/overview")).toEqual({ page: "overview" })
     expect(parseRoute("#/characters/FakeHero")).toEqual({ page: "characters", param: "FakeHero" })
     expect(parseRoute("#/characters/Caf%C3%A9")).toEqual({ page: "characters", param: "Café" })
+    expect(parseRoute("#/video")).toEqual({ page: "video" })
   })
 
   it("falls back to the home page, and to the page itself on a bad escape", () => {

@@ -11,6 +11,7 @@ mod background;
 mod capture;
 #[cfg(windows)]
 mod data_location;
+mod events;
 #[cfg(windows)]
 mod hutao;
 mod icons;
@@ -30,6 +31,8 @@ mod update;
 #[cfg(windows)]
 mod update_route;
 mod user_agent;
+#[cfg(any(windows, test))]
+mod video;
 #[cfg(windows)]
 mod webview2;
 #[cfg(windows)]
@@ -132,10 +135,14 @@ fn main() {
             );
             app.manage(snapshots::Storage::open(data));
             app.manage(win::mini::Mini::default());
+            app.manage(video::Video::new(app.handle()));
             sharing::init(app.handle());
             let window = app
                 .get_webview_window("main")
                 .context("the main window is missing")?;
+            // Startup only, before the guide child exists: `get_webview_window`
+            // requires every webview label to match the window. Later native
+            // paths use `get_window` and the trusted renderer uses `get_webview`.
             // Frameless window with title bar buttons drawn in the page (see
             // AppShell). Hovering maximize opens Snap Layouts by simulating
             // Win+Z, which the user accepted knowingly.
@@ -232,6 +239,18 @@ fn main() {
             capture::npcap::check_npcap,
             capture::settings::sync_grant,
             capture::settings::set_sync_grant,
+            video::video_status,
+            video::video_login,
+            video::video_logout,
+            video::video_search,
+            video::video_open,
+            video::video_layout,
+            video::video_control,
+            video::video_leave,
+            video::video_back,
+            video::video_history_list,
+            video::video_history_remove,
+            video::video_history_clear,
         ])
         .build(context);
 
@@ -250,6 +269,7 @@ fn main() {
 /// exit at once; the capture mode then sees its pipe close and exits too).
 #[cfg(windows)]
 fn on_exit(app: &tauri::AppHandle) {
+    video::shutdown(app);
     if let Some(sync) = app.try_state::<capture::service::AutoSync>() {
         sync.shutdown();
     }

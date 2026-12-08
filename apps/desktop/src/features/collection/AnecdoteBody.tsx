@@ -24,8 +24,9 @@ import {
   visibleRows,
 } from "@/domain/anecdotes"
 import { lookup } from "@/domain/names"
+import { openGuideSearch } from "@/features/video/openGuide"
 import { text } from "@/i18n"
-import { openTravelersTales, openVideoSearch, toBackendError } from "@/lib/backend"
+import { openTravelersTales, toBackendError } from "@/lib/backend"
 import { cn } from "@/lib/cn"
 import { useAnecdoteListStore } from "@/stores/anecdoteListStore"
 
@@ -307,7 +308,7 @@ function VideoGuide({ title }: { title: string }) {
       type="button"
       aria-label={label}
       onClick={() => {
-        openVideoSearch(t.videoKeyword(title)).catch((error: unknown) => {
+        openGuideSearch(t.videoKeyword(title)).catch((error: unknown) => {
           toast(t.openFailed, {
             description: toBackendError(error).message,
             variant: "danger",

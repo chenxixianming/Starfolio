@@ -5,9 +5,7 @@
 
 use std::sync::Mutex;
 
-use tauri::{
-    AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, State, WebviewWindow,
-};
+use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, State, Window};
 use windows_sys::Win32::Foundation::RECT;
 use windows_sys::Win32::UI::WindowsAndMessaging::{SPI_GETWORKAREA, SystemParametersInfoW};
 
@@ -30,7 +28,7 @@ struct Normal {
 #[tauri::command]
 pub fn set_mini(app: AppHandle, mini: State<'_, Mini>, on: bool) -> Result<(), String> {
     let window = app
-        .get_webview_window("main")
+        .get_window("main")
         .ok_or_else(|| "main window missing".to_owned())?;
     let mut normal = mini
         .normal
@@ -43,7 +41,7 @@ pub fn set_mini(app: AppHandle, mini: State<'_, Mini>, on: bool) -> Result<(), S
     }
 }
 
-fn enter(window: &WebviewWindow, normal: &mut Option<Normal>) -> Result<(), String> {
+fn enter(window: &Window, normal: &mut Option<Normal>) -> Result<(), String> {
     if normal.is_some() {
         return Ok(());
     }
@@ -71,7 +69,7 @@ fn enter(window: &WebviewWindow, normal: &mut Option<Normal>) -> Result<(), Stri
     Ok(())
 }
 
-fn leave(window: &WebviewWindow, normal: &mut Option<Normal>) -> Result<(), String> {
+fn leave(window: &Window, normal: &mut Option<Normal>) -> Result<(), String> {
     let Some(saved) = normal.take() else {
         return Ok(());
     };
@@ -90,7 +88,7 @@ fn leave(window: &WebviewWindow, normal: &mut Option<Normal>) -> Result<(), Stri
 }
 
 /// The primary monitor's work area, so the taskbar does not cover the window.
-fn position_bottom_left(window: &WebviewWindow) -> Result<(), String> {
+fn position_bottom_left(window: &Window) -> Result<(), String> {
     let mut work = RECT::default();
     // SAFETY: `work` is a valid writable RECT for the duration of the call.
     let ok = unsafe {

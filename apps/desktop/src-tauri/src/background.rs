@@ -28,7 +28,7 @@ static CLOSE_QUITS: AtomicBool = AtomicBool::new(false);
 
 /// Shows, restores and focuses the main window.
 pub fn show_main(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         // Each step is worth trying when another fails.
         let _ = window.unminimize();
         let _ = window.show();
@@ -46,15 +46,20 @@ fn set_page_shown(app: &AppHandle, shown: bool) {
     if PAGE_SHOWN.swap(shown, Ordering::Relaxed) == shown {
         return;
     }
-    if let Some(window) = app.get_webview_window("main") {
-        crate::win::set_webview_visible(&window, shown);
+    if let Some(webview) = app.get_webview("main") {
+        crate::win::set_webview_visible(&webview, shown);
+    }
+    if shown {
+        crate::video::on_main_shown(app);
+    } else {
+        crate::video::on_main_hidden(app);
     }
 }
 
 /// Quits the app, hiding the window at once: stopping auto sync on the way
 /// out can take seconds.
 fn quit_app(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         let _ = window.hide();
     }
     app.exit(0);
@@ -225,7 +230,7 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
             tracing::warn!(%err, "could not hide the window");
         }
         set_page_shown(window.app_handle(), false);
-        if let Err(err) = window.emit(HIDDEN_EVENT, ()) {
+        if let Err(err) = crate::events::emit_main(window.app_handle(), HIDDEN_EVENT, ()) {
             tracing::warn!(%err, "could not tell the page the window was hidden");
         }
     }
@@ -242,7 +247,7 @@ pub fn on_notification_click(app: &AppHandle) -> tauri::Result<()> {
                 .and_then(|notification| notification.extra().get("page"))
                 .and_then(|page| page.as_str());
             if let Some(page) = page
-                && let Err(err) = handle.emit(OPEN_PAGE_EVENT, page)
+                && let Err(err) = crate::events::emit_main(&handle, OPEN_PAGE_EVENT, page)
             {
                 tracing::warn!(%err, "could not open the notification's page");
             }

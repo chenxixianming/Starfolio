@@ -178,7 +178,7 @@ pub struct PickedFile {
 #[tauri::command]
 pub async fn read_wish_file(app: AppHandle) -> Result<Option<PickedFile>, WishFileError> {
     let mut dialog = app.dialog().file().add_filter("UIGF", &["json"]);
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         dialog = dialog.set_parent(&window);
     }
     let Some(picked) = dialog.blocking_pick_file() else {
@@ -281,7 +281,7 @@ pub async fn export_wish_file(
         .file()
         .set_file_name(&file_name)
         .add_filter("UIGF", &["json"]);
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         dialog = dialog.set_parent(&window);
     }
     let Some(picked) = dialog.blocking_save_file() else {

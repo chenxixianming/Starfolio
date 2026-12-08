@@ -23,8 +23,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 /// does not: the page kept drawing every frame and never saw itself hidden.
 /// Told it is hidden, it stops drawing and its timers slow down, and with a
 /// low memory target it hands back what it can.
-pub fn set_webview_visible(window: &tauri::WebviewWindow, visible: bool) {
-    let sent = window.with_webview(move |webview| {
+pub fn set_webview_visible(webview: &tauri::Webview, visible: bool) {
+    let sent = webview.with_webview(move |webview| {
         let level = if visible {
             COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
         } else {

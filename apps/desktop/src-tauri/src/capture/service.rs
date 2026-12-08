@@ -763,7 +763,7 @@ impl Supervisor {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .clear();
-        let _ = self.app.emit(CHANGES_CLEARED_EVENT, ());
+        let _ = crate::events::emit_main(&self.app, CHANGES_CLEARED_EVENT, ());
     }
 
     fn on_link_closed(&mut self) {
@@ -862,7 +862,7 @@ impl Supervisor {
                 {
                     let storage = self.app.state::<snapshots::Storage>();
                     if let Some(head) = storage.preview(session, &export, json) {
-                        let _ = self.app.emit(HEAD_EVENT, head);
+                        let _ = crate::events::emit_main(&self.app, HEAD_EVENT, head);
                     }
                 }
             }
@@ -870,7 +870,7 @@ impl Supervisor {
                 let preview = self.app.state::<snapshots::Storage>().clear_preview();
                 self.on_batch(exported);
                 if preview {
-                    let _ = self.app.emit(SAVED_EVENT, ());
+                    let _ = crate::events::emit_main(&self.app, SAVED_EVENT, ());
                 }
             }
             Output::ExportFailed => tracing::error!("an export failed"),
@@ -1095,7 +1095,7 @@ impl Supervisor {
             Appended::Stored(batch) => {
                 let storage = self.app.state::<snapshots::Storage>();
                 if let Some(head) = storage.set_live(batch, json) {
-                    let _ = self.app.emit(HEAD_EVENT, head);
+                    let _ = crate::events::emit_main(&self.app, HEAD_EVENT, head);
                 }
                 true
             }
@@ -1184,7 +1184,7 @@ impl Supervisor {
         // page reads the history again to stop showing the head as live.
         let cleared = self.app.state::<snapshots::Storage>().clear_live();
         if cleared && !saved.is_some_and(|saved| saved.saved) {
-            let _ = self.app.emit(SAVED_EVENT, ());
+            let _ = crate::events::emit_main(&self.app, SAVED_EVENT, ());
         }
     }
 
@@ -1223,7 +1223,7 @@ impl Supervisor {
         let captured = snapshots::import_capture(&storage, export, json, session)?;
         if captured.saved {
             self.status.saved_at = Some(now_ms());
-            let _ = self.app.emit(SAVED_EVENT, ());
+            let _ = crate::events::emit_main(&self.app, SAVED_EVENT, ());
         }
         Some(captured)
     }
@@ -1264,7 +1264,7 @@ impl Supervisor {
     /// Lists a batch in the panel.
     fn show(&mut self, at: i64, changes: Vec<Change>) {
         let batch = Batch { at, changes };
-        let _ = self.app.emit(CHANGE_EVENT, &batch);
+        let _ = crate::events::emit_main(&self.app, CHANGE_EVENT, &batch);
         self.batches
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -1276,7 +1276,7 @@ impl Supervisor {
         self.chain = None;
         // The page still shows the head row as live.
         if self.app.state::<snapshots::Storage>().clear_live() {
-            let _ = self.app.emit(SAVED_EVENT, ());
+            let _ = crate::events::emit_main(&self.app, SAVED_EVENT, ());
         }
     }
 
@@ -1384,7 +1384,7 @@ impl Supervisor {
         }
         *self.shared.lock().unwrap_or_else(|e| e.into_inner()) = status.clone();
         crate::background::sync_status(&self.app, &status);
-        let _ = self.app.emit(STATUS_EVENT, status);
+        let _ = crate::events::emit_main(&self.app, STATUS_EVENT, status);
     }
 
     /// The running game's server, by its version once it said, else by its

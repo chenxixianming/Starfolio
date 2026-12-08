@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { useSyncExternalStore } from "react"
+import { receiver } from "@/lib/platform"
 
 /** The page lives in the URL hash: #/overview, #/characters/<key>, #/collection/<part>, #/wishes/<view>, #/planner. */
 export const PAGE_KEYS = [
@@ -13,6 +14,7 @@ export const PAGE_KEYS = [
   "collection",
   "wishes",
   "planner",
+  "video",
   "settings",
   "about",
 ] as const
@@ -28,6 +30,7 @@ export function isPageKey(value: string): value is PageKey {
 export function parseRoute(hash: string): Route {
   const [page = "", param] = hash.replace(/^#\/?/, "").split("/")
   if (!isPageKey(page)) return { page: "overview" }
+  if (page === "video" && receiver) return { page: "overview" }
   if (!param) return { page }
   try {
     return { page, param: decodeURIComponent(param) }

@@ -20,7 +20,7 @@ use reqwest::Client;
 use serde::Serialize;
 use tauri::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use tauri::http::{HeaderValue, Request, Response, StatusCode};
-use tauri::{AppHandle, Emitter, Manager, Runtime, UriSchemeContext, UriSchemeResponder};
+use tauri::{AppHandle, Manager, Runtime, UriSchemeContext, UriSchemeResponder};
 
 pub const SCHEME: &str = "icon";
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -247,7 +247,7 @@ async fn prefetch<R: Runtime>(app: AppHandle<R>, run: Arc<Run>) {
         }
         let progress = run.progress(true);
         if current() && (progress.done + progress.failed).is_multiple_of(PREFETCH_REPORT_EVERY) {
-            let _ = app.emit(PREFETCH_EVENT, progress);
+            let _ = crate::events::emit_main(&app, PREFETCH_EVENT, progress);
         }
     }
     // The last worker out says where the prefetch ended.
@@ -264,7 +264,7 @@ async fn prefetch<R: Runtime>(app: AppHandle<R>, run: Arc<Run>) {
         if let Err(err) = write_missing(&run.dir, &icons.missing()) {
             tracing::warn!(error = %err, "saving the missing icons failed");
         }
-        let _ = app.emit(PREFETCH_EVENT, progress);
+        let _ = crate::events::emit_main(&app, PREFETCH_EVENT, progress);
     }
 }
 

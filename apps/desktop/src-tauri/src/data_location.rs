@@ -242,7 +242,7 @@ pub async fn plan_data_dir(
             .dialog()
             .file()
             .set_title(crate::text::text().pick_data_dir);
-        if let Some(window) = app.get_webview_window("main") {
+        if let Some(window) = app.get_window("main") {
             dialog = dialog.set_parent(&window);
         }
         let Some(picked) = dialog.blocking_pick_folder() else {

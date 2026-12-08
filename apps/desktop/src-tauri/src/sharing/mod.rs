@@ -145,8 +145,7 @@ pub fn stop_link(app: AppHandle) -> Result<(), String> {
         link.stop();
     }
     if cfg!(target_os = "linux") && app.state::<Storage>().clear_live() {
-        use tauri::Emitter;
-        let _ = app.emit("snapshots-changed", ());
+        let _ = crate::events::emit_main(&app, "snapshots-changed", ());
     }
     app.state::<Storage>()
         .set_setting(LINK, "null")
@@ -283,8 +282,7 @@ fn launch(app: &AppHandle, config: Config, save: bool) -> Result<(), String> {
                     } else {
                         let _ = replica::receive(&app, &link, config.uid, &mut channel);
                         if link.active() && app.state::<Storage>().clear_live() {
-                            use tauri::Emitter;
-                            let _ = app.emit("snapshots-changed", ());
+                            let _ = crate::events::emit_main(&app, "snapshots-changed", ());
                         }
                     }
                     link.phase(if listener.is_some() {

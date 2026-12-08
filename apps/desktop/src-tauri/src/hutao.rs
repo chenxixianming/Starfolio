@@ -99,7 +99,7 @@ pub async fn pick_hutao_folder(app: AppHandle) -> Result<Option<String>, ImportE
         .dialog()
         .file()
         .set_title(crate::text::text().pick_hutao_dir);
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         dialog = dialog.set_parent(&window);
     }
     if let Ok(documents) = app.path().document_dir() {

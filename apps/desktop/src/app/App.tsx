@@ -17,6 +17,8 @@ import { SettingsPage } from "@/features/settings/SettingsPage"
 import { AutoStartDialog } from "@/features/sync/AutoStartDialog"
 import { ReceiverEvents } from "@/features/sync/ReceiverEvents"
 import { SyncEvents } from "@/features/sync/SyncEvents"
+import { VideoPage } from "@/features/video/VideoPage"
+import { VideoSession } from "@/features/video/VideoSession"
 import { WeaponsPage } from "@/features/weapons/WeaponsPage"
 import { WelcomeGuide } from "@/features/welcome/WelcomeGuide"
 import { WishEvents } from "@/features/wishes/WishEvents"
@@ -41,12 +43,14 @@ export function App() {
     collection: <CollectionPage key={numbers} />,
     wishes: <WishesPage key={numbers} />,
     planner: <PlannerPage key={numbers} />,
+    video: <VideoPage />,
     settings: <SettingsPage />,
     about: <AboutPage />,
   }
   return (
     <>
       {mini ? <MiniShell pages={pages} /> : <AppShell pages={pages} />}
+      <VideoSession />
       <ToastProvider placement="bottom end" width={360} gap={8} maxVisibleToasts={3} isExpanded />
       <RestartDialog />
       <ConfirmImport />

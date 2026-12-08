@@ -347,7 +347,7 @@ impl Reader {
                     let key = crate::wishes::read_at_key(u64::from(end.uid));
                     let _ = app.state::<Storage>().set_setting(&key, &at);
                 }
-                let _ = app.emit(READ_EVENT, end);
+                let _ = crate::events::emit_main(&app, READ_EVENT, end);
                 busy.store(false, Ordering::Release);
             });
         if spawned.is_err() {
@@ -393,7 +393,7 @@ async fn read(
     };
     let endpoint = key.endpoint().to_owned();
     let mut log = LogClient::new(http, endpoint, key, ThreadSleep, Pacing::default());
-    let _ = app.emit(PROGRESS_EVENT, &progress);
+    let _ = crate::events::emit_main(app, PROGRESS_EVENT, &progress);
     for (index, &banner) in banners.iter().enumerate() {
         log.next_banner();
         let read = read_banner(
@@ -406,7 +406,7 @@ async fn read(
             |uid, added| {
                 progress.uid = uid;
                 progress.banners[index].added = added;
-                let _ = app.emit(PROGRESS_EVENT, &progress);
+                let _ = crate::events::emit_main(app, PROGRESS_EVENT, &progress);
             },
         )
         .await;
@@ -416,7 +416,7 @@ async fn read(
             Ok(added) => {
                 tracing::info!(banner, added, "wish history: banner read");
                 progress.banners[index].done = true;
-                let _ = app.emit(PROGRESS_EVENT, &progress);
+                let _ = crate::events::emit_main(app, PROGRESS_EVENT, &progress);
                 end.added.push((banner, added));
             }
             Err(error) => {

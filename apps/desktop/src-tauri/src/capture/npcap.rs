@@ -39,7 +39,7 @@ pub enum NpcapError {
 
 #[tauri::command]
 pub async fn install_npcap(app: AppHandle) -> Result<(), NpcapError> {
-    let _ = app.emit(EVENT, "downloading");
+    let _ = crate::events::emit_main(&app, EVENT, "downloading");
     let file = download(&app).await.map_err(|err| {
         tracing::warn!(error = %format!("{err:#}"), "the Npcap installer did not download");
         NpcapError::Download(format!("{err:#}"))
@@ -90,7 +90,7 @@ fn install(file: &Path, owner: Option<isize>, app: &AppHandle) -> Result<(), Npc
     if !win::trust::signed_by(file, SIGNER) {
         return Err(NpcapError::Unsigned);
     }
-    let _ = app.emit(EVENT, "installing");
+    let _ = crate::events::emit_main(app, EVENT, "installing");
     let installer = match win::capture::run_installer(file, owner) {
         Ok(installer) => installer,
         Err(win::capture::ElevateError::Declined) => return Err(NpcapError::Declined),

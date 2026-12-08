@@ -275,7 +275,8 @@ pub async fn download_update(
             move |chunk, total| {
                 downloaded += chunk as u64;
                 // Progress is cosmetic; a dropped event only freezes the bar.
-                let _ = app.emit(PROGRESS_EVENT, Progress { downloaded, total });
+                let _ =
+                    crate::events::emit_main(&app, PROGRESS_EVENT, Progress { downloaded, total });
             },
             || {},
         )
