@@ -21,9 +21,9 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State, Webview};
 
 use crate::events;
+pub use session::Video;
 use session::{
-    Current, HISTORY_EVENT, Identity, PendingResume, Rect, STATUS_EVENT, Search, Status, Video,
-    View,
+    Current, HISTORY_EVENT, Identity, PendingResume, Rect, STATUS_EVENT, Search, Status, View,
 };
 
 pub use history::Row;
