@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-09
+
+### Added
+
+- The home calendar now reads the in-game notices, showing current wishes and events with details, images, rate-up characters and weapons, and links to the to-do list.
+- The calendar includes the Spiral Abyss, Imaginarium Theater, Paimon's Bargains, daily commissions, weekly boss discounts and the in-game notice's Stygian Onslaught, each with its completion.
+- The character page adds a 5★ / 4★ rarity filter that combines with the element filter and search; the detail page's previous and next follow it too.
+- Adding a plan goal supports "max level only" and "equipped only"; adding a character can add its equipped weapon at the same time.
+- The weapon page adds a "Show refinable (4★ and above)" filter: two or more copies of the same 4★ or 5★ weapon below refinement 5; the button matches "Unequipped only".
+- A "Reset" button in the calendar's header returns the timeline to its default position.
+
+### Changed
+
+- The side bar is a flat list without the "Account data" and "Development" group titles; the notification bells and reminder settings left on the home daily, current challenges and to-do cards are removed.
+- The home totals drop their comparison with the previous snapshot and are shorter; Realm Currency is a sixth tile showing the amount over its cap between Primogems and Characters; the mini window fits all six on one row with less padding.
+- Welkin days left, and the Original Resin count and refill time, move to the header left of the daily reset.
+- Paimon's Bargains moves from the to-do card to the calendar, on the monthly reset at 04:00 on the 1st; it is done once every limited Fate is bought.
+- Daily commissions and weekly boss discounts move to the calendar; the commissions label sits left of its bar and it leads the done periods; the boss discounts reset on Monday at 04:00, show a green check at three uses and a brown half check at two, between unfinished and done.
+- The calendar keeps wishes at the top and puts unfinished before done; countdowns over 24 hours show whole days; it opens with the current time a quarter into the visible width, and returns there when the home page is shown again or Reset is pressed.
+- The calendar no longer shows Adventure Rank tags or Genius Invokation TCG events; the Stygian Onslaught keeps the in-game notice instead of a period of its own, and counts as done at difficulty 3 or higher; "Event calendar" is renamed "Calendar".
+- Removed the home page's "Current Challenges" card; challenge history can still be opened from the home page; the calendar moves above the daily card.
+- The "add the equipped weapon too" option moves to the top right of the character editor; checked by default, it adds on Done, and cancelling only undoes the character.
+
+### Fixed
+
+- Sync authorisation no longer locks the app's own directory under `Program Files\Starfolio` as read-only; an unwritable portable data directory is explained at startup.
+- The new plan goal editor can be cancelled; clicking the backdrop no longer confirms it.
+- On first launch, the calendar's now line no longer starts to the right of the visible area; it starts a quarter in from the left.
+
+### Security
+
+- `serde_json` updated to 1.0.157, fixing RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+
 ## [0.8.6-beta6] - 2026-12-09
 
 ### Fixed
@@ -735,7 +768,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta6...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...HEAD
+[0.8.6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.6
 [0.8.6-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...v0.8.6-beta6
 [0.8.6-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...v0.8.6-beta5
 [0.8.6-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...v0.8.6-beta4
