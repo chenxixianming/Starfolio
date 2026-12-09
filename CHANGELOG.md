@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.8.6-alpha1] - 2026-12-09
+
 ### 新增
 
 - 角色页新增 5★ / 4★ 星级筛选，可与元素、搜索组合使用，详情页的上一个和下一个也按该筛选排序。
@@ -546,7 +548,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...HEAD
+[0.8.6-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...v0.8.6-alpha1
 [0.8.5-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta1...v0.8.5-beta2
 [0.8.5-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-alpha1...v0.8.5-beta1
 [0.8.5-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.5-alpha1
