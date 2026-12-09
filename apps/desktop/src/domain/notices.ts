@@ -255,19 +255,24 @@ export type NoticeRank = 0 | 1 | 2
 /**
  * The timeline's rows: wishes first, then the other periods unfinished before
  * half done and done, each in the first row of its group that ends long enough
- * before it starts, or that it follows on from.
+ * before it starts, or that it follows on from. `first` notices lead their
+ * group, as a done day's commissions lead the done periods.
  */
 export function timelineRows(
   notices: readonly ShownNotice[],
   rank: (notice: ShownNotice) => NoticeRank = () => 0,
+  first: (notice: ShownNotice) => boolean = () => false,
 ): ShownNotice[][] {
   const rows: ShownNotice[][] = []
   for (const wish of [true, false]) {
     for (const order of [0, 1, 2] as const) {
+      const group = notices.filter(n => n.wish === wish && rank(n) === order)
+      const ordered = [
+        ...group.filter(first).toSorted((a, b) => a.start - b.start),
+        ...group.filter(n => !first(n)).toSorted((a, b) => a.start - b.start),
+      ]
       const own: ShownNotice[][] = []
-      for (const notice of notices
-        .filter(n => n.wish === wish && rank(n) === order)
-        .toSorted((a, b) => a.start - b.start)) {
+      for (const notice of ordered) {
         const row = own.find(r => {
           const gap = notice.start - (r.at(-1)?.end ?? 0)
           return gap >= ROOM || Math.abs(gap) < FOLLOWS

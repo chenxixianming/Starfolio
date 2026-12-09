@@ -103,7 +103,7 @@ export const zh = {
     tasksLeft: (n: number) => `待办剩余 ${n} 项`,
     tasksDone: "待办均已完成",
     notices: {
-      title: "活动日历",
+      title: "日历",
       source: "来自游戏内公告，每 3 小时读取一次",
       readAt: (when: string) => `${when} 读取`,
       stale: (when: string) => `读取失败，显示 ${when} 的内容`,

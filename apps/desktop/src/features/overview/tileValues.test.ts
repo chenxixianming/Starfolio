@@ -77,7 +77,7 @@ describe("countTiles", () => {
     const who = account({}, { tasks: { realm } })
     const tile = countTiles(source, who, 3 * 3_600_000)[3]
     expect(tile?.label).toBe(tiles.realm)
-    expect(tile?.numbers?.[0]).toBe(450 + 3 * top.perHour)
+    expect(tile?.numbers).toEqual([450 + 3 * top.perHour, realm.limit])
   })
 
   it("shows a dash for a currency no snapshot knew", () => {

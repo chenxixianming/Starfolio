@@ -241,6 +241,15 @@ describe("timelineRows", () => {
     expect(rows.map(r => r.map(n => n.id))).toEqual([[4, 5], [1, 3], [2]])
   })
 
+  it("lets a first notice lead its rank group", () => {
+    const rows = timelineRows(
+      [shown(1, false, at(1), at(2)), shown(2, false, at(3), at(4))],
+      () => 2,
+      notice => notice.id === 2,
+    )
+    expect(rows.map(r => r.map(n => n.id))).toEqual([[2], [1]])
+  })
+
   it("keeps wishes on top, then unfinished, half-done and done events", () => {
     const rows = timelineRows(
       [

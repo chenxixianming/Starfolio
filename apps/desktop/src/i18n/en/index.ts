@@ -122,7 +122,7 @@ export const en: Text = {
     tasksLeft: (n: number) => `To-do: ${n} left`,
     tasksDone: "To-do: all done",
     notices: {
-      title: "Event calendar",
+      title: "Calendar",
       source: "From the in-game notices, read every 3 hours",
       readAt: (when: string) => `Read ${when}`,
       stale: (when: string) => `Could not read; showing ${when}`,

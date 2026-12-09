@@ -104,7 +104,11 @@ function Timeline({ notices, now, board }: TimelineProps) {
   const [opened, setOpened] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { from, days } = timelineDays(notices, now)
-  const rows = timelineRows(notices, notice => rankOf(board, notice))
+  const rows = timelineRows(
+    notices,
+    notice => rankOf(board, notice),
+    notice => rankOf(board, notice) === 2 && notice.challenge === "commissions",
+  )
   const nowX = x(now, from)
   // Opens with now a quarter into the visible width. The page is frozen while
   // it is not shown, so this runs again when the home page comes back.
@@ -279,6 +283,8 @@ type BarProps = {
 function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
+  // A day is too narrow for the label inside; the commissions' goes to its left.
+  const commissions = notice.challenge === "commissions"
   const tip = [
     pool ? `${t.wish(text.wishes.pools[pool])} · ${notice.label}` : notice.label,
     notice.detail,
@@ -295,6 +301,14 @@ function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }
     : t.startsIn(formatCountdown(notice.start - now))
   return (
     <>
+      {commissions && (
+        <span
+          className="pointer-events-none absolute -translate-x-full whitespace-nowrap rounded-[4px] bg-surface px-1 font-semibold text-[12px] text-muted leading-[18px]"
+          style={{ left: left - 6, top: top + (BAR_HEIGHT - 18) / 2 }}
+        >
+          {notice.label}
+        </span>
+      )}
       <Tip
         as="div"
         role="button"
@@ -328,9 +342,11 @@ function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }
             ) : (
               <Circle aria-hidden size={14} className="flex-none text-muted" />
             ))}
-          <span className={cn("truncate font-semibold text-[13px]", done && "text-muted")}>
-            {notice.label}
-          </span>
+          {!commissions && (
+            <span className={cn("truncate font-semibold text-[13px]", done && "text-muted")}>
+              {notice.label}
+            </span>
+          )}
           {notice.banner && <UpIcons fives={notice.banner.up5} />}
         </span>
       </Tip>

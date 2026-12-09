@@ -56,8 +56,11 @@ export function countTiles(snapshot: Snapshot, account: Account | undefined, now
   const value = realm ? projectRealm(realm, snapshot.takenAt, now).value : undefined
   const realmTile: Tile = {
     label: tiles.realm,
-    value: value === undefined ? text.number.missing : formatNumber(value),
-    numbers: value === undefined ? undefined : [value],
+    value:
+      realm && value !== undefined
+        ? `${formatNumber(value)} / ${formatNumber(realm.limit)}`
+        : text.number.missing,
+    numbers: realm && value !== undefined ? [value, realm.limit] : undefined,
   }
 
   return [
