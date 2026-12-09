@@ -10,6 +10,8 @@
 import type { Account } from "@/domain/account"
 import { calendar } from "@/domain/calendar"
 import { allStars } from "@/domain/challenges"
+import { lookup } from "@/domain/names"
+import { standing } from "@/domain/standingTasks"
 import { BANNERS, type Banner } from "@/domain/wishes"
 import { text } from "@/i18n"
 import type { GameNotice, Region } from "@/lib/backend/notices"
@@ -23,8 +25,8 @@ const WISH_ORDER = [301, 400, 302, 500]
 export type ShownNotice = GameNotice & {
   /** The bundled data's banner, for a wish it knows. */
   banner?: Banner
-  /** A challenge period folded into the timeline, rather than a game notice. */
-  challenge?: "abyss" | "theater"
+  /** A period folded into the timeline, rather than a game notice. */
+  challenge?: "abyss" | "theater" | "shop"
   /** Whether the period is done, for a challenge without a to-do row. */
   done?: boolean
   /** The name without the brackets wrapping all of it. */
@@ -103,38 +105,61 @@ export function noticeFor<T extends GameNotice>(name: string, notices: readonly 
   return events.find(n => key(n.name) === key(name)) ?? events.find(n => sameEvent(name, n.name))
 }
 
-/** The challenge periods from the account's overview, as timeline entries. */
+/** The periods the home page adds besides the game's notices: the Abyss, the theater and Paimon's Bargains. */
 export function challengeNotices(account: Account | undefined, now: number): ShownNotice[] {
   const abyss = account?.tasks?.abyss
   const theater = account?.endgame?.theater
+  const shop = standing("shop", account, now)
+  const fates = shop.detail?.task === "shop" ? shop.detail.fates : undefined
   const done = {
     abyss: abyss ? allStars(abyss.stars, abyss.maxStars) : undefined,
     theater: theater ? allStars(theater.stars, theater.maxStars) : undefined,
+    shop: shop.auto === "done" ? true : shop.auto === "notDone" ? false : undefined,
   }
-  return calendar(account, now).items.flatMap(item => {
-    if (item.kind !== "abyss" && item.kind !== "theater") return []
-    const kind = item.kind
-    const label = text.challenges[kind]
-    return [
-      {
-        id: -(
-          1_000_000 +
-          ["abyss", "theater"].indexOf(kind) * 1_000_000 +
-          Math.floor(item.start / 1000)
-        ),
-        wish: false,
-        name: label,
-        title: label,
-        start: item.start,
-        end: item.end,
-        image: null,
-        sections: [],
-        label,
-        detail: "",
-        challenge: kind,
-        done: done[kind],
-      },
-    ]
+  const periods: { kind: "abyss" | "theater" | "shop"; start: number; end: number }[] = calendar(
+    account,
+    now,
+  ).items.flatMap(item =>
+    item.kind === "abyss" || item.kind === "theater"
+      ? [{ kind: item.kind, start: item.start, end: item.end }]
+      : [],
+  )
+  periods.push({ kind: "shop", start: shop.start, end: shop.endsAt ?? now })
+  return periods.map(({ kind, start, end }) => {
+    const label = kind === "shop" ? text.tasks.standing.shop : text.challenges[kind]
+    return {
+      id: -(
+        1_000_000 +
+        ["abyss", "theater", "shop"].indexOf(kind) * 1_000_000 +
+        Math.floor(start / 1000)
+      ),
+      wish: false,
+      name: label,
+      title: label,
+      start,
+      end,
+      image: null,
+      sections:
+        kind === "shop" && fates
+          ? [
+              {
+                heading: "",
+                lines: fates.map(fate =>
+                  text.tasks.detail.fate(
+                    lookup("materials", fate.item).name,
+                    fate.bought,
+                    fate.limit,
+                  ),
+                ),
+                images: [],
+              },
+            ]
+          : [],
+      label,
+      detail: kind === "shop" ? text.tasks.standingTips.shop : "",
+      challenge: kind,
+      done: done[kind],
+    }
   })
 }
 
@@ -189,24 +214,30 @@ const FOLLOWS = 3 * 3_600_000
 export const serverMidnight = (ms: number) => Math.floor((ms + UTC8) / DAY) * DAY - UTC8
 
 /**
- * The timeline's rows: wishes first, then events, each in the first row of
- * its kind that ends long enough before it starts, or that it follows on from.
+ * The timeline's rows: wishes first, then the other periods unfinished before
+ * done, each in the first row of its group that ends long enough before it
+ * starts, or that it follows on from.
  */
-export function timelineRows(notices: readonly ShownNotice[]): ShownNotice[][] {
+export function timelineRows(
+  notices: readonly ShownNotice[],
+  done: (notice: ShownNotice) => boolean = () => false,
+): ShownNotice[][] {
   const rows: ShownNotice[][] = []
   for (const wish of [true, false]) {
-    const own: ShownNotice[][] = []
-    for (const notice of notices
-      .filter(n => n.wish === wish)
-      .toSorted((a, b) => a.start - b.start)) {
-      const row = own.find(r => {
-        const gap = notice.start - (r.at(-1)?.end ?? 0)
-        return gap >= ROOM || Math.abs(gap) < FOLLOWS
-      })
-      if (row) row.push(notice)
-      else own.push([notice])
+    for (const finished of [false, true]) {
+      const own: ShownNotice[][] = []
+      for (const notice of notices
+        .filter(n => n.wish === wish && done(n) === finished)
+        .toSorted((a, b) => a.start - b.start)) {
+        const row = own.find(r => {
+          const gap = notice.start - (r.at(-1)?.end ?? 0)
+          return gap >= ROOM || Math.abs(gap) < FOLLOWS
+        })
+        if (row) row.push(notice)
+        else own.push([notice])
+      }
+      rows.push(...own)
     }
-    rows.push(...own)
   }
   return rows
 }

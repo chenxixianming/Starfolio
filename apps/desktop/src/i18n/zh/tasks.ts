@@ -5,7 +5,7 @@
 
 export const tasks = {
   countdown: {
-    days: (days: number, hours: number) => `${days} 天 ${hours} 小时`,
+    days: (days: number) => `${days} 天`,
     hours: (hours: number, minutes: number) => `${hours} 小时 ${minutes} 分`,
     minutes: (minutes: number) => `${minutes} 分`,
   },

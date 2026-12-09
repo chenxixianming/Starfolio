@@ -17,7 +17,6 @@ import { useAccountStore, useCurrentSnapshot } from "@/stores/accountStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { AccountCard } from "./AccountCard"
 import { AnecdoteCard } from "./AnecdoteCard"
-import { ChallengeCard } from "./ChallengeCard"
 import { ChallengeHistory } from "./ChallengeHistory"
 import { CountTiles } from "./CountTiles"
 import { DailyCard } from "./DailyCard"
@@ -124,16 +123,13 @@ type TodayProps = {
 }
 
 /**
- * Today's tasks next to the current challenges, then the to-do card next to
- * the resin plan, those two for the newest snapshot only.
+ * Today's tasks, then the to-do card next to the resin plan, those two for
+ * the newest snapshot only.
  */
 function TodayBlocks({ account, snapshot, latest }: TodayProps) {
   return (
     <>
-      <div className="flex flex-wrap items-stretch gap-4">
-        <DailyCard account={account} takenAt={snapshot.takenAt} />
-        <ChallengeCard account={account} takenAt={snapshot.takenAt} />
-      </div>
+      <DailyCard account={account} takenAt={snapshot.takenAt} />
       {latest ? <Plans account={account} snapshot={snapshot} /> : <LatestOnly />}
     </>
   )

@@ -12,7 +12,7 @@ const counted = (value: number, one: string, many = `${one}s`) =>
 
 export const tasks: Text["tasks"] = {
   countdown: {
-    days: (days: number, hours: number) => `${days}d ${hours}h`,
+    days: (days: number) => `${days}d`,
     hours: (hours: number, minutes: number) => `${hours}h ${minutes}m`,
     minutes: (minutes: number) => `${minutes}m`,
   },

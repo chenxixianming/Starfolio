@@ -17,9 +17,9 @@ import {
   nextWeeklyReset,
 } from "@/domain/gameTime"
 
-/** In the order the to-do card lists them. */
-export const STANDING_TASKS = ["battlePass", "reputation", "shop", "arRewards"] as const
-export type StandingTask = (typeof STANDING_TASKS)[number]
+/** In the order the to-do card lists them; Paimon's Bargains moves to the home calendar. */
+export const STANDING_TASKS = ["battlePass", "reputation", "arRewards"] as const
+export type StandingTask = (typeof STANDING_TASKS)[number] | "shop"
 
 /** When a task starts over: at a reset, or never by itself. */
 export type Period = "weekly" | "monthly" | "none"
@@ -66,10 +66,10 @@ const judged = (done: boolean, detail: StandingDetail): Judged => ({
   detail,
 })
 
-export function standing(task: StandingTask, account: Account, now: number): Standing {
+export function standing(task: StandingTask, account: Account | undefined, now: number): Standing {
   const period = PERIODS[task]
   const span = spanOf(period, now)
-  const ar = account.player?.ar
+  const ar = account?.player?.ar
   // A new rank brings a new reward, so a tick lasts till the rank goes up.
   const key = task === "arRewards" && ar !== undefined ? `ar${ar}` : undefined
   return { period, ...span, key, ...judge(task, account, span.start) }
@@ -87,8 +87,8 @@ function spanOf(period: Period, now: number): Span {
   }
 }
 
-function judge(task: StandingTask, account: Account, start: number): Judged {
-  const tasks = account.tasks
+function judge(task: StandingTask, account: Account | undefined, start: number): Judged {
+  const tasks = account?.tasks
   switch (task) {
     case "battlePass":
     case "reputation":
@@ -106,7 +106,7 @@ function judge(task: StandingTask, account: Account, start: number): Judged {
     }
     case "arRewards": {
       const claimed = tasks?.arRewards
-      const ar = account.player?.ar
+      const ar = account?.player?.ar
       if (!claimed || ar === undefined) return NOT_READ
       const taken = new Set(claimed)
       let claimable = 0

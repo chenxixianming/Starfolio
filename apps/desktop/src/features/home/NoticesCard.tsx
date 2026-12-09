@@ -20,7 +20,6 @@ import {
   timelineDays,
   timelineRows,
 } from "@/domain/notices"
-import type { TaskRow } from "@/domain/tasks"
 import { itemOf, poolOf } from "@/domain/wishes"
 import { NoticeDialog } from "@/features/tasks/NoticeDialog"
 import { formatCountdown } from "@/features/tasks/taskText"
@@ -88,16 +87,24 @@ type TimelineProps = { notices: ShownNotice[]; now: number; board: TaskBoard | n
 const rowsOf = (board: TaskBoard | null, id: number | null) =>
   board?.rows.filter(r => r.kind === "event" && r.notice?.id === id) ?? []
 
+/** Whether a notice is done: its rows all done, or a period's own record. */
+const doneOf = (board: TaskBoard | null, notice: ShownNotice) => {
+  const rows = rowsOf(board, notice.id)
+  return rows.length > 0 ? rows.every(row => row.done) : notice.done
+}
+
 function Timeline({ notices, now, board }: TimelineProps) {
   const [opened, setOpened] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { from, days } = timelineDays(notices, now)
-  const rows = timelineRows(notices)
+  const rows = timelineRows(notices, notice => doneOf(board, notice) === true)
   const nowX = x(now, from)
-  // Opens with a few days before now in view.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only on the first layout
+  // Opens with now a quarter into the visible width. The page is frozen while
+  // it is not shown, so this runs again when the home page comes back.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when shown
   useLayoutEffect(() => {
-    if (scroller.current) scroller.current.scrollLeft = nowX - 3 * DAY_WIDTH
+    const element = scroller.current
+    if (element) element.scrollLeft = nowX - element.clientWidth / 4
   }, [])
   const { dragged, ...dragToScroll } = useDragToScroll(scroller)
   const height = AXIS_HEIGHT + rows.length * (BAR_HEIGHT + ROW_GAP)
@@ -162,7 +169,7 @@ function Timeline({ notices, now, board }: TimelineProps) {
                 left={x(notice.start, from)}
                 width={x(notice.end, from) - x(notice.start, from)}
                 top={AXIS_HEIGHT + r * (BAR_HEIGHT + ROW_GAP)}
-                rows={rowsOf(board, notice.id)}
+                done={doneOf(board, notice)}
                 onOpen={() => dragged() || setOpened(notice.id)}
               />
             )),
@@ -248,8 +255,8 @@ type BarProps = {
   left: number
   width: number
   top: number
-  /** The event's rows on the to-do. */
-  rows: readonly TaskRow[]
+  /** Whether the period is done; none when nothing judges it. */
+  done?: boolean
   onOpen: () => void
 }
 
@@ -259,10 +266,9 @@ type BarProps = {
  * starts leads it. An event on the to-do is marked done or not, a challenge
  * by the account's own record.
  */
-function TimelineBar({ notice, next, now, left, width, top, rows, onOpen }: BarProps) {
+function TimelineBar({ notice, next, now, left, width, top, done, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
-  const done = rows.length > 0 ? rows.every(r => r.done) : notice.done
   const tip = [
     pool ? `${t.wish(text.wishes.pools[pool])} · ${notice.label}` : notice.label,
     notice.detail,

@@ -18,10 +18,7 @@ const DAY_MINUTES = 24 * HOUR_MINUTES
  */
 export function formatCountdown(ms: number) {
   const minutes = Math.max(1, Math.ceil(ms / MINUTE))
-  if (minutes >= DAY_MINUTES) {
-    const hours = Math.floor((minutes % DAY_MINUTES) / HOUR_MINUTES)
-    return t.countdown.days(Math.floor(minutes / DAY_MINUTES), hours)
-  }
+  if (minutes >= DAY_MINUTES) return t.countdown.days(Math.floor(minutes / DAY_MINUTES))
   if (minutes >= HOUR_MINUTES) {
     return t.countdown.hours(Math.floor(minutes / HOUR_MINUTES), minutes % HOUR_MINUTES)
   }

@@ -60,6 +60,26 @@ describe("the to-do card's standing tasks", () => {
     expect(judge("shop", unlimited).auto).toBe("notRead")
   })
 
+  it("starts the shop's month over at 04:00 on the 1st", () => {
+    const bought = withTasks({
+      bargains: {
+        at: cst(11, 2, 12),
+        fates: [{ item: "FakeFate", currency: "FakeDust", bought: 5, limit: 5 }],
+      },
+    })
+    expect(judge("shop", bought, cst(12, 1, 3, 59))).toMatchObject({
+      start: cst(11, 1, 4),
+      endsAt: cst(12, 1, 4),
+      auto: "done",
+    })
+    // The snapshot's counts are last month's, so the new month starts not done.
+    expect(judge("shop", bought, cst(12, 1, 4))).toMatchObject({
+      start: cst(12, 1, 4),
+      endsAt: Date.UTC(2027, 0, 1, 4) - 8 * 3_600_000,
+      auto: "notDone",
+    })
+  })
+
   it("counts the rank rewards left to claim up to the player's rank", () => {
     const ranks = (to: number) => Array.from({ length: to - 1 }, (_, i) => i + 2)
     const all = withTasks({ arRewards: ranks(45) }, { player: { ar: 45 } })

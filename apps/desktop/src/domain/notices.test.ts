@@ -2,8 +2,10 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { describe, expect, it } from "vitest"
+import { text } from "@/i18n"
 import type { GameNotice } from "@/lib/backend/notices"
 import type { Account } from "./account"
+import { lookup } from "./names"
 import {
   challengeNotices,
   detailOf,
@@ -68,22 +70,47 @@ const account = (parts: Partial<Account> = {}): Account => ({
 })
 
 describe("the challenge periods", () => {
-  it("folds the Abyss and Theater periods into the timeline, not the Stygian Onslaught's notice", () => {
+  const doneOf = (source: Account | undefined) =>
+    Object.fromEntries(
+      challengeNotices(source, now).flatMap(n => (n.challenge ? [[n.challenge, n.done]] : [])),
+    )
+
+  it("folds the Abyss, Theater and Paimon's Bargains into the timeline, not the Stygian Onslaught's notice", () => {
     const challenges = challengeNotices(undefined, now)
-    expect(challenges.map(n => n.challenge)).toEqual(["abyss", "theater"])
+    expect(challenges.map(n => n.challenge)).toEqual(["abyss", "theater", "shop"])
     expect(challenges.every(n => n.label.length > 0 && n.done === undefined)).toBe(true)
+    const shop = challenges.find(n => n.challenge === "shop")
+    expect(shop).toMatchObject({ label: text.tasks.standing.shop, done: undefined })
+    expect(shop?.start).toBeLessThanOrEqual(now)
+    expect(shop?.end).toBeGreaterThan(now)
   })
 
   it("marks each done by the stars the account won of all", () => {
     const abyss = { stars: 36, maxStars: 36, start: now - DAY, end: now + DAY }
     const theater = { season: 30, acts: 10, stars: 10, maxStars: 10 }
     const source = account({ tasks: { abyss }, endgame: { theater } })
-    expect(challengeNotices(source, now).map(n => n.done)).toEqual([true, true])
+    expect(doneOf(source)).toEqual({ abyss: true, theater: true, shop: undefined })
     const less = account({
       tasks: { abyss: { ...abyss, stars: 35 } },
       endgame: { theater: { ...theater, stars: 9 } },
     })
-    expect(challengeNotices(less, now).map(n => n.done)).toEqual([false, false])
+    expect(doneOf(less)).toEqual({ abyss: false, theater: false, shop: undefined })
+  })
+
+  it("marks Paimon's Bargains done once every Fate with a limit is bought out", () => {
+    const source = account({
+      tasks: {
+        bargains: {
+          at: now,
+          fates: [{ item: "IntertwinedFate", currency: "Stardust", bought: 5, limit: 5 }],
+        },
+      },
+    })
+    const shop = challengeNotices(source, now).find(n => n.challenge === "shop")
+    expect(shop?.done).toBe(true)
+    expect(shop?.sections[0]?.lines).toEqual([
+      text.tasks.detail.fate(lookup("materials", "IntertwinedFate").name, 5, 5),
+    ])
   })
 })
 
@@ -171,5 +198,13 @@ describe("timelineRows", () => {
       shown(5, true, at(10), at(20)),
     ])
     expect(rows.map(r => r.map(n => n.id))).toEqual([[4, 5], [1, 3], [2]])
+  })
+
+  it("keeps wishes on top, then the unfinished events above the done ones", () => {
+    const rows = timelineRows(
+      [shown(1, false, at(1), at(2)), shown(2, false, at(3), at(4)), shown(3, true, at(1), at(10))],
+      notice => notice.id === 2,
+    )
+    expect(rows.map(r => r.map(n => n.id))).toEqual([[3], [1], [2]])
   })
 })

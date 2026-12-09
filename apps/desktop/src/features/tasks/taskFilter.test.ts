@@ -59,7 +59,10 @@ const prefs = (fields: Partial<Prefs> = {}): Prefs => ({
 
 describe("stored switches", () => {
   it("keeps only the ids it knows", () => {
-    expect([...parseHidden('["shop","abyss","nope",3]', STANDING_TASKS)]).toEqual(["shop"])
+    expect([...parseHidden('["arRewards","abyss","nope",3]', STANDING_TASKS)]).toEqual([
+      "arRewards",
+    ])
+    expect([...parseHidden('["shop"]', STANDING_TASKS)]).toEqual([])
     expect([...parseHidden('["gcg"]', ACTIVITY_GROUPS)]).toEqual(["gcg"])
   })
 

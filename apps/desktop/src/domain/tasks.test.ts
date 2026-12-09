@@ -175,21 +175,16 @@ describe("events", () => {
 })
 
 describe("ticks by hand", () => {
-  /** The shop bought out this month: judged done. */
-  const boughtOut = withTasks({
-    bargains: {
-      at: cst(11, 2, 12),
-      fates: [{ item: "FakeFate", currency: "FakeDust", bought: 5, limit: 5 }],
-    },
-  })
-  const month = String(day(11, 1))
+  /** Every Adventure Rank reward through `ar` claimed: judged done. */
+  const allRanks = (ar: number) =>
+    withTasks({ arRewards: Array.from({ length: ar - 1 }, (_, i) => i + 2) }, { player: { ar } })
 
   it("count for their own period only, and not on a row the snapshot judges", () => {
     const no: TasksDoc = {
       ...EMPTY_TASKS,
-      checks: [{ taskId: "shop", period: month, done: false }],
+      checks: [{ taskId: "arRewards", period: "ar45", done: false }],
     }
-    expect(standingRow("shop", boughtOut, no)).toMatchObject({
+    expect(standingRow("arRewards", allRanks(45), no)).toMatchObject({
       auto: "done",
       judged: true,
       done: true,
@@ -207,8 +202,8 @@ describe("ticks by hand", () => {
   })
 
   it("leave a row the snapshot judges alone, and are stored only as ticks", () => {
-    const rows = taskRows(boughtOut, EMPTY_TASKS, NOW)
-    const row = rows.find(r => r.id === "shop")
+    const rows = taskRows(allRanks(45), EMPTY_TASKS, NOW)
+    const row = rows.find(r => r.id === "arRewards")
     if (!row) throw new Error("no row")
     expect(toggleCheck(EMPTY_TASKS, rows, row, NOW)).toBe(EMPTY_TASKS)
     const reputation = rows.find(r => r.id === "reputation")
@@ -216,7 +211,7 @@ describe("ticks by hand", () => {
     const ticked = toggleCheck(EMPTY_TASKS, rows, reputation, NOW)
     const week = String(day(11, 16))
     expect(ticked.checks).toEqual([{ taskId: "reputation", period: week, done: true }])
-    const again = taskRows(boughtOut, ticked, NOW)
+    const again = taskRows(allRanks(45), ticked, NOW)
     const back = again.find(r => r.id === "reputation")
     if (!back) throw new Error("no row")
     expect(back.done).toBe(true)
@@ -227,7 +222,7 @@ describe("ticks by hand", () => {
     const doc: TasksDoc = {
       ...EMPTY_TASKS,
       checks: [
-        { taskId: "shop", period: String(day(10, 1)), done: true },
+        { taskId: "arRewards", period: "ar44", done: true },
         { taskId: "event:5148", period: String(day(10, 1)), done: true, until: cst(11, 20, 4) },
         { taskId: "reputation", period: String(day(11, 16)), done: true },
       ],
@@ -266,55 +261,50 @@ describe("ticks by hand", () => {
 })
 
 describe("turning the snapshot's judging off", () => {
-  const boughtOut = withTasks({
-    bargains: {
-      at: cst(11, 2, 12),
-      fates: [{ item: "FakeFate", currency: "FakeDust", bought: 5, limit: 5 }],
-    },
-  })
-  const month = String(day(11, 1))
+  const ranks = (ar: number) =>
+    withTasks({ arRewards: Array.from({ length: ar - 1 }, (_, i) => i + 2) }, { player: { ar } })
 
   it("keeps what the snapshot said as this period's tick, then follows ticks", () => {
-    const off = toggleJudging(EMPTY_TASKS, standingRow("shop", boughtOut))
+    const all = ranks(45)
+    const off = toggleJudging(EMPTY_TASKS, standingRow("arRewards", all))
     expect(off).toEqual({
       ...EMPTY_TASKS,
-      manual: ["shop"],
-      checks: [{ taskId: "shop", period: month, done: true }],
+      manual: ["arRewards"],
+      checks: [{ taskId: "arRewards", period: "ar45", done: true }],
     })
-    const row = standingRow("shop", boughtOut, off)
+    const row = standingRow("arRewards", all, off)
     expect(row).toMatchObject({ judged: false, done: true })
-    const rows = taskRows(boughtOut, off, NOW)
+    const rows = taskRows(all, off, NOW)
     const unticked = toggleCheck(off, rows, row, NOW)
     expect(unticked.checks).toEqual([])
-    expect(standingRow("shop", boughtOut, unticked).done).toBe(false)
-    const nextMonth = cst(12, 1, 5)
-    expect(standingRow("shop", boughtOut, off, nextMonth).judged).toBe(false)
+    expect(standingRow("arRewards", all, unticked).done).toBe(false)
+    const nextRank = cst(11, 27, 12)
+    expect(standingRow("arRewards", ranks(46), off, nextRank).judged).toBe(false)
   })
 
   it("starts not done where the snapshot said not done", () => {
-    const pending = withTasks({
-      bargains: {
-        at: cst(11, 2, 12),
-        fates: [{ item: "FakeFate", currency: "FakeDust", bought: 1, limit: 5 }],
-      },
-    })
-    const off = toggleJudging(EMPTY_TASKS, standingRow("shop", pending))
-    expect(off).toEqual({ ...EMPTY_TASKS, manual: ["shop"] })
+    const pending = withTasks(
+      { arRewards: Array.from({ length: 43 }, (_, i) => i + 2) },
+      { player: { ar: 45 } },
+    )
+    const off = toggleJudging(EMPTY_TASKS, standingRow("arRewards", pending))
+    expect(off).toEqual({ ...EMPTY_TASKS, manual: ["arRewards"] })
   })
 
   it("turns back on, dropping the task's ticks", () => {
-    const off = toggleJudging(EMPTY_TASKS, standingRow("shop", boughtOut))
-    const back = toggleJudging(off, standingRow("shop", boughtOut, off))
+    const all = ranks(45)
+    const off = toggleJudging(EMPTY_TASKS, standingRow("arRewards", all))
+    const back = toggleJudging(off, standingRow("arRewards", all, off))
     expect(back).toEqual(EMPTY_TASKS)
-    expect(standingRow("shop", boughtOut, back)).toMatchObject({ judged: true, done: true })
+    expect(standingRow("arRewards", all, back)).toMatchObject({ judged: true, done: true })
   })
 
   it("is kept with the tasks, standing tasks only, each once", () => {
-    // Tasks the to-do card no longer lists are dropped too.
+    // Tasks the to-do card no longer lists, like the shop, are dropped too.
     const text = JSON.stringify({
       manual: ["arRewards", "shop", "shop", "realm", "nope", 3, "event:7", "event:7", "event:x"],
     })
-    expect(parseTasksDoc(text).manual).toEqual(["shop", "arRewards", "event:7"])
+    expect(parseTasksDoc(text).manual).toEqual(["arRewards", "event:7"])
     expect(parseTasksDoc(JSON.stringify({ custom: [] })).manual).toEqual([])
   })
 

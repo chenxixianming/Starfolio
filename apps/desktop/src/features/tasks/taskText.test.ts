@@ -60,9 +60,11 @@ describe("countdowns", () => {
     expect(formatCountdown(3 * HOUR + 20 * MINUTE + 1)).toBe(t.countdown.hours(3, 21))
   })
 
-  it("counts days and hours from a day on", () => {
-    expect(formatCountdown(24 * HOUR)).toBe(t.countdown.days(1, 0))
-    expect(formatCountdown(2 * 24 * HOUR + 5 * HOUR + 30 * MINUTE)).toBe(t.countdown.days(2, 5))
+  it("counts whole days from a day on, dropping the hours", () => {
+    expect(formatCountdown(24 * HOUR)).toBe(t.countdown.days(1))
+    expect(formatCountdown(2 * 24 * HOUR + 5 * HOUR + 30 * MINUTE)).toBe(t.countdown.days(2))
+    expect(formatCountdown(5 * 24 * HOUR + 6 * HOUR)).toBe(t.countdown.days(5))
+    expect(formatCountdown(23 * HOUR + 59 * MINUTE)).toBe(t.countdown.hours(23, 59))
   })
 
   it("never reads zero", () => {
