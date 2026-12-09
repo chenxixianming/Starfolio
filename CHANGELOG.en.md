@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.6-beta4] - 2026-12-09
+
+### Changed
+
+- The home totals drop their comparison with the previous snapshot and are shorter; Realm Currency is a sixth tile between Primogems and Characters.
+- The mini window fits all totals on one row, with less padding.
+- Welkin days left, and the Original Resin count and refill time, move to the header left of the daily reset.
+- Daily commissions and weekly boss discounts move to the event calendar; two of three boss uses show a brown half-done check between unfinished and done.
+- The event calendar moves above the daily card.
+
 ## [0.8.6-beta3] - 2026-12-09
 
 ### Changed
@@ -710,7 +720,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...HEAD
+[0.8.6-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...v0.8.6-beta4
 [0.8.6-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...v0.8.6-beta3
 [0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2
 [0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1

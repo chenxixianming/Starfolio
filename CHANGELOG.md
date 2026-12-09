@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+## [0.8.6-beta4] - 2026-12-09
+
+### 变更
+
+- 首页数量卡片去掉较上一份的比较并降低高度；洞天宝钱成为第六张卡片，放在原石和角色之间。
+- 小窗模式下数量卡片排成一行，并缩小内边距。
+- 空月祝福剩余天数、原粹树脂数量和回满时间移到顶部“每日刷新还有”左侧。
+- 每日委托和周本减半次数移到活动日历；周本减半两次显示棕色半完成勾，排在未完成和已完成之间。
+- 活动日历移到“日常”上方。
+
 ## [0.8.6-beta3] - 2026-12-09
 
 ### 变更
@@ -580,7 +590,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...HEAD
+[0.8.6-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...v0.8.6-beta4
 [0.8.6-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...v0.8.6-beta3
 [0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2
 [0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1
