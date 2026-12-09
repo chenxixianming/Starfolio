@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.8.6-beta5] - 2026-12-09
+
+### 变更
+
+- 洞天宝钱卡片显示为“现有数量 / 储存上限”，标签仍为“洞天宝钱”。
+- “每日委托”在日历中的文字移到条左侧，避免一天宽度显示不全；完成时仍排在已完成任务的最上面。
+- “活动日历”改名为“日历”。
+
 ## [0.8.6-beta4] - 2026-12-09
 
 ### 变更
@@ -590,7 +598,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...HEAD
+[0.8.6-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...v0.8.6-beta5
 [0.8.6-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...v0.8.6-beta4
 [0.8.6-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...v0.8.6-beta3
 [0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2

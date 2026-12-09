@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.6-beta5] - 2026-12-09
+
+### Changed
+
+- The Realm Currency tile shows the amount over its cap, while its label stays "Realm Currency".
+- The daily commissions label sits to the left of its day-wide bar in the calendar, and it stays at the top of the done periods once completed.
+- "Event calendar" is renamed "Calendar".
+
 ## [0.8.6-beta4] - 2026-12-09
 
 ### Changed
@@ -720,7 +728,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...HEAD
+[0.8.6-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...v0.8.6-beta5
 [0.8.6-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...v0.8.6-beta4
 [0.8.6-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...v0.8.6-beta3
 [0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2
