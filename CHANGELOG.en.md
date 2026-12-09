@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The Characters page has 5★ / 4★ rarity filters that combine with element and search filters; the detail page's previous and next buttons follow the same order.
+- The planner's Add Goal dialog can show only targets below max level or only equipped weapons; adding a character can also add the weapon it has equipped, with a checkbox to turn that off.
+
+### Fixed
+
+- Authorizing the sync helper no longer makes Starfolio's own `Program Files\Starfolio` folder read-only; a portable build whose data folder cannot be written now explains the problem at startup.
+- A newly added planner goal's editor can now be cancelled, and clicking the backdrop no longer counts as Done.
+
+### Security
+
+- Updated `serde_json` to 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+
 ## [0.8.5-beta2] - 2026-12-09
 
 ### Changed
