@@ -91,9 +91,7 @@ function Weapons({ rows }: { rows: readonly WeaponRow[] }) {
         <TypeFilter />
         <div className="flex flex-wrap items-center gap-3">
           <SearchBox value={query} label={t.search} onChange={setQuery} />
-          <FilterChip pressed={refinable} onPress={() => setRefinable(!refinable)}>
-            {t.refinable}
-          </FilterChip>
+          <CheckboxField checked={refinable} label={t.refinable} onChange={setRefinable} />
           <CheckboxField checked={onlyFree} label={t.onlyFree} onChange={setOnlyFree} />
           <LabeledSelect
             label={t.sort}

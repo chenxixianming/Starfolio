@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Weapons page's refinable filter now uses the same checkbox style as "Unequipped only".
+
 ## [0.8.5-beta1] - 2026-12-09
 
 ### Added
