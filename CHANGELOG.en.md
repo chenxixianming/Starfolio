@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The side menu is now a flat list without the "Account" and "Progression" group labels.
+- Removed the leftover reminder bells and reminder settings from the Daily, Current Challenges and To-do cards.
+
 ## [0.8.4] - 2026-12-09
 
 ### Added

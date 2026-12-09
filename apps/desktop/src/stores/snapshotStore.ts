@@ -15,7 +15,6 @@ import {
   type Snapshot,
   toBackendError,
 } from "@/lib/backend"
-import { useRemindersStore } from "@/stores/remindersStore"
 
 type FileOutcome =
   | { file: string; status: "saved" | "skipped" }
@@ -163,8 +162,6 @@ export const useSnapshotStore = create<SnapshotState>((set, get) => ({
 
   async removeAccount(uid) {
     await deleteAccount(uid)
-    // The database dropped its reminder settings, so the copy read before goes too.
-    if (uid !== null) useRemindersStore.getState().forget(uid)
     await get().load()
   },
 }))

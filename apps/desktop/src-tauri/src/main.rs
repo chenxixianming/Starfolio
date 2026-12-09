@@ -21,7 +21,6 @@ mod planner;
 mod portable;
 #[cfg(target_os = "linux")]
 mod receiver;
-mod reminders;
 mod sharing;
 mod snapshots;
 mod tasks;
@@ -210,8 +209,6 @@ fn main() {
             planner::save_planner_data,
             tasks::tasks_data,
             tasks::save_tasks_data,
-            reminders::reminders_data,
-            reminders::save_reminders_data,
             wishes::wish_records,
             wishes::wish_uids,
             wishes::refile_wishes,

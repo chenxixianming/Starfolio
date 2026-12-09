@@ -69,7 +69,7 @@ export function newestAccount(accounts: readonly AccountGroup[], snapshots: read
   return accounts.find(group => group.snapshots[0] === snapshots[0])
 }
 
-/** The account's newest snapshot whose export is kept: it names the account and gives its reminders. */
+/** The account's newest snapshot whose export is kept; it names the account. */
 export function latestKept(group: AccountGroup) {
   return group.snapshots.find(s => s.hasRaw)
 }

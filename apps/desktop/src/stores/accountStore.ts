@@ -62,7 +62,7 @@ type AccountState = {
   selectLogin: (uid: number | null) => void
   /**
    * Reads a snapshot's export once. The head row that comes every 15 s while
-   * playing is read with the window hidden too: the reminders go by it.
+   * playing is read with the window hidden too.
    */
   load: (id: number) => Promise<void>
 }
@@ -259,8 +259,8 @@ export function useUidLabel(masked: boolean) {
 /**
  * Moves `shown` on to the current snapshot once it can be shown, dropping the
  * exports of rows no longer listed then, and reads what the current one and
- * each account's name and reminders need. A switch to another account starts
- * at its newest snapshot.
+ * each account's name need. A switch to another account starts at its newest
+ * snapshot.
  */
 function follow() {
   const snapshots = useSnapshotStore.getState().snapshots ?? NONE

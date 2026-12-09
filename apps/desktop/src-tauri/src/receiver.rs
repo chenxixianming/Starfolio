@@ -2,7 +2,7 @@
 // Copyright (c) 2026 chenxixianming
 
 //! Linux uses native decorations. Never launch or expose Windows capture commands.
-use crate::{icons, logging, planner, reminders, sharing, snapshots, tasks, text, wishes};
+use crate::{icons, logging, planner, sharing, snapshots, tasks, text, wishes};
 use serde_json::{Value, json};
 use snapshots::{SnapshotError, Storage};
 use tauri::{Manager, State};
@@ -83,8 +83,6 @@ pub fn run() {
             planner::save_planner_data,
             tasks::tasks_data,
             tasks::save_tasks_data,
-            reminders::reminders_data,
-            reminders::save_reminders_data,
             wishes::wish_records,
             wishes::wish_uids,
             wishes::refile_wishes,

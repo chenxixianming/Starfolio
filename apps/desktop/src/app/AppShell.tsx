@@ -174,16 +174,11 @@ function SideMenu({ page }: { page: PageKey }) {
           style={{ height: highlight.height, translate: `0 ${highlight.top}px` }}
         />
       )}
-      {NAV_PAGES.map((p, i) => {
+      {NAV_PAGES.map(p => {
         const active = p.key === page
         const Icon = NAV_ICONS[p.key]
         return (
           <div key={p.key} className="contents">
-            {p.group && p.group !== NAV_PAGES[i - 1]?.group && (
-              <span className="px-3 pt-3 pb-1 text-[11px] text-muted tracking-[0.08em]">
-                {p.group}
-              </span>
-            )}
             {p.divider && <span aria-hidden className="mx-3 my-2 h-px bg-(--separator)" />}
             <button
               ref={element => {

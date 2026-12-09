@@ -19,7 +19,6 @@ import {
 import { faq } from "./faq"
 import { hutao } from "./hutao"
 import { planner } from "./planner"
-import { reminders } from "./reminders"
 import { resinPlan, tasks, upgrade } from "./tasks"
 import { welcome } from "./welcome"
 import { wishes } from "./wishes"
@@ -70,14 +69,11 @@ export const zh = {
   nav: {
     label: "主菜单",
     home: "首页",
-    accountGroup: "账号数据",
-    overview: "总览",
     characters: "角色",
     weapons: "武器",
     artifacts: "圣遗物",
     materials: "背包",
     collection: "收集",
-    growGroup: "养成",
     planner: "规划",
     settings: "设置",
     about: "关于",
@@ -222,7 +218,7 @@ export const zh = {
     deleteSyncing: "正在同步此账号，停止同步后才能删除",
     deleteTitle: "删除此账号？",
     deleteBody: (name: string, uid: string, snapshots: number) =>
-      `将删除「${name}」（UID ${uid}）的全部 ${snapshots.toLocaleString("en-US")} 份快照、同步时间线（含引起变化的游戏消息）、祈愿记录，以及此账号的规划、待办和提醒设置。删除后无法恢复。`,
+      `将删除「${name}」（UID ${uid}）的全部 ${snapshots.toLocaleString("en-US")} 份快照、同步时间线（含引起变化的游戏消息）、祈愿记录，以及此账号的规划和待办设置。删除后无法恢复。`,
     deleteFailed: "删除失败",
   },
   tiles: {
@@ -355,7 +351,6 @@ export const zh = {
   cookingPage,
   planner,
   tasks,
-  reminders,
   resinPlan,
   upgrade,
   welcome,

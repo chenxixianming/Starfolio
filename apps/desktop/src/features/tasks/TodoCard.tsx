@@ -3,7 +3,7 @@
 
 import { Button } from "@heroui/react"
 import { Plus } from "lucide-react"
-import { type ReactNode, useId, useState } from "react"
+import { useId, useState } from "react"
 import { CardHeader } from "@/components/CardHeader"
 import { CheckboxField } from "@/components/CheckboxField"
 import { Panel } from "@/components/Panel"
@@ -26,8 +26,6 @@ type Props = {
   board: TaskBoard
   uid: number | null
   now: number
-  /** The overview's reminder bell for the to-do. */
-  bell: ReactNode
 }
 
 /**
@@ -35,7 +33,7 @@ type Props = {
  * the challenge card), the standing tasks and the player's own, by tab. Done
  * ones fade where they are, unless hidden. Two columns from the default window up.
  */
-export function TodoCard({ board, uid, now, bell }: Props) {
+export function TodoCard({ board, uid, now }: Props) {
   const [prefs, setPrefs] = useTodoPrefs()
   const [tab, setTab] = useState<Tab>("all")
   // Rows done here while done ones are hidden stay till another tab's panel is in or the switch
@@ -76,7 +74,6 @@ export function TodoCard({ board, uid, now, bell }: Props) {
           editable={editable}
           onEdit={task => setEditing({ task, isNew: false })}
         />
-        {bell}
         <Tip content={t.newTask} className="flex">
           <Button
             variant="ghost"
