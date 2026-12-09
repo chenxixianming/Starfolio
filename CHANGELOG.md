@@ -6,6 +6,15 @@
 
 ## [Unreleased]
 
+## [0.8.6-beta2] - 2026-12-09
+
+### 变更
+
+- 活动日历不再显示冒险等阶标记。
+- 活动日历去掉自行添加的幽境危战周期条目，保留游戏公告中的幽境危战；其完成情况改为按通关难度 3 或更高判断。
+- 活动日历不再显示七圣召唤相关活动。
+- 深境螺旋和幻想真境剧诗在活动日历中显示完成状态。
+
 ## [0.8.6-beta1] - 2026-12-09
 
 ### 新增
@@ -561,7 +570,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...HEAD
+[0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2
 [0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1
 [0.8.6-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...v0.8.6-alpha2
 [0.8.6-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...v0.8.6-alpha1

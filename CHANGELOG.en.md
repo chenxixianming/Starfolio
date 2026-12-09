@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.6-beta2] - 2026-12-09
+
+### Changed
+
+- The event calendar no longer shows Adventure Rank tags.
+- The event calendar no longer adds its own Stygian Onslaught period; the game notice's remains, and it counts as done when every fight is won at difficulty 3 or harder.
+- The event calendar no longer shows Genius Invokation TCG events.
+- The Spiral Abyss and Imaginarium Theater show their completion on the event calendar.
+
 ## [0.8.6-beta1] - 2026-12-09
 
 ### Added
@@ -691,7 +700,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...HEAD
+[0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2
 [0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1
 [0.8.6-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...v0.8.6-alpha2
 [0.8.6-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...v0.8.6-alpha1
