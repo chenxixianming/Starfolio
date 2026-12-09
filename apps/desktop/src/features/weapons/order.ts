@@ -50,20 +50,45 @@ const VALUES: Record<WeaponSort, (row: WeaponRow) => number> = {
   refinement: row => row.weapon.refinement,
 }
 
-type Options = { type: WeaponType | null; onlyFree: boolean; query: string; sort: WeaponSort }
+type Options = {
+  type: WeaponType | null
+  onlyFree: boolean
+  refinable: boolean
+  query: string
+  sort: WeaponSort
+}
+
+/**
+ * The 4★+ weapons with at least two copies below refinement 5: those are the
+ * ones another copy can refine. A copy already at 5 is not counted or shown.
+ */
+export function refinableWeaponKeys(rows: readonly WeaponRow[]) {
+  const below = new Map<string, number>()
+  for (const row of rows) {
+    if ((row.rarity ?? 0) < 4 || row.weapon.refinement >= 5) continue
+    below.set(row.weapon.key, (below.get(row.weapon.key) ?? 0) + 1)
+  }
+  return new Set([...below].filter(([, count]) => count >= 2).map(([key]) => key))
+}
 
 /**
  * The rows the table and cards show, in their order: filtered by type, by the search in the
- * name and, if asked, to unequipped weapons; sorted by the chosen value, then by the other two in
- * the order rarity, level, refinement, all highest first, then by name and key.
+ * name and, if asked, to unequipped or refinable weapons; sorted by the chosen value, then by
+ * the other two in the order rarity, level, refinement, all highest first, then by name and key.
  */
 export function visibleWeapons(rows: readonly WeaponRow[], options: Options) {
   const sorts = [options.sort, ...WEAPON_SORTS.filter(sort => sort !== options.sort)]
   const query = options.query.trim().toLowerCase()
+  const refinable = options.refinable ? refinableWeaponKeys(rows) : null
   return rows
     .filter(row => options.type === null || row.type === options.type)
     .filter(row => query === "" || row.name.toLowerCase().includes(query))
     .filter(row => !options.onlyFree || row.weapon.location === "")
+    .filter(
+      row =>
+        refinable === null ||
+        ((row.rarity ?? 0) >= 4 && row.weapon.refinement < 5 && refinable.has(row.weapon.key)),
+    )
     .sort(
       (a, b) =>
         sorts.reduce((order, sort) => order || VALUES[sort](b) - VALUES[sort](a), 0) ||

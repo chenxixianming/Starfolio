@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The Weapons page has a "Show refinable (4★ and above)" filter. It lists 4★ and 5★ weapons with at least two copies below refinement 5, hiding copies that are already at refinement 5.
+
 ## [0.8.5-alpha1] - 2026-12-09
 
 ### Changed

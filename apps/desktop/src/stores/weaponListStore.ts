@@ -12,11 +12,13 @@ type WeaponListState = {
   /** null shows every type. */
   type: WeaponType | null
   onlyFree: boolean
+  refinable: boolean
   query: string
   sort: WeaponSort
   view: WeaponView
   setType: (type: WeaponType | null) => void
   setOnlyFree: (onlyFree: boolean) => void
+  setRefinable: (refinable: boolean) => void
   setQuery: (query: string) => void
   setSort: (sort: WeaponSort) => void
   setView: (view: WeaponView) => void
@@ -27,13 +29,15 @@ type WeaponListState = {
 export const useWeaponListStore = create<WeaponListState>(set => ({
   type: null,
   onlyFree: false,
+  refinable: false,
   query: "",
   sort: "rarity",
   view: "cards",
   setType: type => set({ type }),
   setOnlyFree: onlyFree => set({ onlyFree }),
+  setRefinable: refinable => set({ refinable }),
   setQuery: query => set({ query }),
   setSort: sort => set({ sort }),
   setView: view => set({ view }),
-  reset: () => set({ type: null, onlyFree: false, query: "" }),
+  reset: () => set({ type: null, onlyFree: false, refinable: false, query: "" }),
 }))

@@ -25,7 +25,7 @@ function row(name: string, fields: Fields): WeaponRow {
 }
 
 const names = (rows: WeaponRow[]) => rows.map(r => r.name)
-const all = { type: null, onlyFree: false, query: "", sort: "rarity" } as const
+const all = { type: null, onlyFree: false, refinable: false, query: "", sort: "rarity" } as const
 
 describe("weaponRows", () => {
   it("names unknown keys as not in the data and gives them no rarity or type", () => {
@@ -94,6 +94,24 @@ describe("visibleWeapons", () => {
   it("keeps only unequipped weapons when asked", () => {
     const rows = [row("A", { location: "FakeHero" }), row("B", {})]
     expect(names(visibleWeapons(rows, { ...all, onlyFree: true }))).toEqual(["B"])
+  })
+
+  it("lists all 4-star+ copies below refinement 5 when two or more share a name", () => {
+    const rows = [
+      row("A", { rarity: 4, refinement: 1 }),
+      row("A", { rarity: 4, refinement: 2 }),
+      row("A", { rarity: 4, refinement: 5 }),
+      row("B", { rarity: 4, refinement: 1 }),
+      row("B", { rarity: 4, refinement: 5 }),
+      row("C", { rarity: 3, refinement: 1 }),
+      row("C", { rarity: 3, refinement: 2 }),
+      row("D", { rarity: 5, refinement: 1 }),
+      row("D", { rarity: 5, refinement: 5 }),
+      row("E", { rarity: 5, refinement: 1 }),
+      row("E", { rarity: 5, refinement: 4 }),
+    ]
+    const shown = visibleWeapons(rows, { ...all, refinable: true })
+    expect(shown.map(r => `${r.name}:${r.weapon.refinement}`)).toEqual(["E:4", "E:1", "A:2", "A:1"])
   })
 
   it("sorts by rarity, then level, then refinement, highest first", () => {

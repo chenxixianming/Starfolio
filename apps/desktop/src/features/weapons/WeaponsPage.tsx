@@ -30,9 +30,9 @@ const VIEWS: readonly { value: WeaponView; label: string; icon: LucideIcon }[] =
 ]
 
 /**
- * The weapons: header, type filter, the unequipped toggle, sort and view,
- * then the table or the cards. Blocks are direct children of the page's root
- * so they rise in one after another.
+ * The weapons: header, type filter, the unequipped and refinable toggles, sort
+ * and view, then the table or the cards. Blocks are direct children of the
+ * page's root so they rise in one after another.
  */
 export function WeaponsPage() {
   const snapshots = useSnapshotStore(s => s.snapshots)
@@ -75,20 +75,25 @@ function subtitle(rows: readonly WeaponRow[], takenAt: number) {
 function Weapons({ rows }: { rows: readonly WeaponRow[] }) {
   const type = useWeaponListStore(s => s.type)
   const onlyFree = useWeaponListStore(s => s.onlyFree)
+  const refinable = useWeaponListStore(s => s.refinable)
   const query = useWeaponListStore(s => s.query)
   const sort = useWeaponListStore(s => s.sort)
   const view = useWeaponListStore(s => s.view)
   const shown = useMemo(
-    () => visibleWeapons(rows, { type, onlyFree, query, sort }),
-    [rows, type, onlyFree, query, sort],
+    () => visibleWeapons(rows, { type, onlyFree, refinable, query, sort }),
+    [rows, type, onlyFree, refinable, query, sort],
   )
-  const { setOnlyFree, setQuery, setSort, setView, reset } = useWeaponListStore.getState()
+  const { setOnlyFree, setRefinable, setQuery, setSort, setView, reset } =
+    useWeaponListStore.getState()
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TypeFilter />
         <div className="flex flex-wrap items-center gap-3">
           <SearchBox value={query} label={t.search} onChange={setQuery} />
+          <FilterChip pressed={refinable} onPress={() => setRefinable(!refinable)}>
+            {t.refinable}
+          </FilterChip>
           <CheckboxField checked={onlyFree} label={t.onlyFree} onChange={setOnlyFree} />
           <LabeledSelect
             label={t.sort}
@@ -109,6 +114,8 @@ function Weapons({ rows }: { rows: readonly WeaponRow[] }) {
         ) : (
           <WeaponTable rows={shown} />
         )
+      ) : refinable ? (
+        <EmptyState action={<ClearFilters onPress={reset} />}>{t.noRefinable}</EmptyState>
       ) : onlyFree && type === null && query.trim() === "" ? (
         <EmptyState>{t.allEquipped}</EmptyState>
       ) : (
