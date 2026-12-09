@@ -8,11 +8,11 @@
  */
 
 import type { Account } from "@/domain/account"
-import { calendar, type Span } from "@/domain/calendar"
+import { calendar } from "@/domain/calendar"
+import { allStars } from "@/domain/challenges"
 import { BANNERS, type Banner } from "@/domain/wishes"
 import { text } from "@/i18n"
 import type { GameNotice, Region } from "@/lib/backend/notices"
-import { formatDateTime } from "@/lib/format"
 
 const DAY = 86_400_000
 /** Longer than this, a notice is a standing offer rather than an event. */
@@ -24,9 +24,9 @@ export type ShownNotice = GameNotice & {
   /** The bundled data's banner, for a wish it knows. */
   banner?: Banner
   /** A challenge period folded into the timeline, rather than a game notice. */
-  challenge?: "abyss" | "theater" | "stygian"
-  /** The Stygian Onslaught's burst, within its period. */
-  burst?: Span
+  challenge?: "abyss" | "theater"
+  /** Whether the period is done, for a challenge without a to-do row. */
+  done?: boolean
   /** The name without the brackets wrapping all of it. */
   label: string
   /** What the title says past the name; empty when nothing. */
@@ -69,19 +69,6 @@ export function bannerOf(notice: GameNotice): Banner | undefined {
   return BANNERS.find(b => b.name === name && b.from < notice.end && b.to > notice.start)
 }
 
-/** The adventure rank a notice asks for, from its body; none when it says none past the first. */
-export function arGate(notice: GameNotice): number | undefined {
-  for (const section of notice.sections) {
-    for (const line of section.lines) {
-      const match =
-        line.match(/\u5192\u9669\u7b49\u9636\s*(?:\u2265|>=)\s*(\d+)/) ??
-        line.match(/Adventure Rank\s*(?:\u2265|>=|of)?\s*(\d+)/i)
-      if (match) return Number(match[1]) > 1 ? Number(match[1]) : undefined
-    }
-  }
-  return undefined
-}
-
 /** A name to compare: lower case, without brackets, quotes and spaces. */
 const key = (name: string) =>
   name.toLowerCase().replace(/[\s"'\u300c\u300d\u300e\u300f\u201c\u201d\u2018\u2019]/g, "")
@@ -118,16 +105,21 @@ export function noticeFor<T extends GameNotice>(name: string, notices: readonly 
 
 /** The challenge periods from the account's overview, as timeline entries. */
 export function challengeNotices(account: Account | undefined, now: number): ShownNotice[] {
+  const abyss = account?.tasks?.abyss
+  const theater = account?.endgame?.theater
+  const done = {
+    abyss: abyss ? allStars(abyss.stars, abyss.maxStars) : undefined,
+    theater: theater ? allStars(theater.stars, theater.maxStars) : undefined,
+  }
   return calendar(account, now).items.flatMap(item => {
-    if (item.kind === "event") return []
+    if (item.kind !== "abyss" && item.kind !== "theater") return []
     const kind = item.kind
     const label = text.challenges[kind]
-    const burst = item.burst
     return [
       {
         id: -(
           1_000_000 +
-          ["abyss", "theater", "stygian"].indexOf(kind) * 1_000_000 +
+          ["abyss", "theater"].indexOf(kind) * 1_000_000 +
           Math.floor(item.start / 1000)
         ),
         wish: false,
@@ -136,24 +128,23 @@ export function challengeNotices(account: Account | undefined, now: number): Sho
         start: item.start,
         end: item.end,
         image: null,
-        sections: burst
-          ? [
-              {
-                heading: "",
-                lines: [
-                  `${text.home.notices.burst}: ${formatDateTime(burst.start)} – ${formatDateTime(burst.end)}`,
-                ],
-                images: [],
-              },
-            ]
-          : [],
+        sections: [],
         label,
         detail: "",
         challenge: kind,
-        burst,
+        done: done[kind],
       },
     ]
   })
+}
+
+/** The Genius Invokation TCG's events, which the home page leaves out. */
+const TCG =
+  /\u4e03\u5723\u53ec\u5524|\u94f8\u5883\u7814\u70bc|\u70ed\u6597\u6a21\u5f0f|Genius Invokation|Forge Realm|Heated Battle Mode/i
+
+/** Whether a notice is one of the Genius Invokation TCG's. */
+export function tcgNotice(notice: Pick<GameNotice, "name" | "title">) {
+  return TCG.test(`${notice.name} ${notice.title}`)
 }
 
 /** The notices to show at `now`: running ones first, wishes before events, then by end. */
@@ -167,7 +158,9 @@ export function shownNotices(
     return order === -1 ? WISH_ORDER.length : order
   }
   return [
-    ...notices.map(n => ({ ...n, label: unwrap(n.name), detail: detailOf(n) })),
+    ...notices
+      .filter(n => !tcgNotice(n))
+      .map(n => ({ ...n, label: unwrap(n.name), detail: detailOf(n) })),
     ...challenges,
   ]
     .filter(n => n.end > now && n.end - n.start <= LONGEST)

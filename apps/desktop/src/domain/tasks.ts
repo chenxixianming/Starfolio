@@ -16,9 +16,11 @@ import {
   type ActivityTag,
   activity,
 } from "@/domain/activities"
+import { STYGIAN_CALENDAR_DONE, stygianCleared } from "@/domain/challenges"
 import { gameDay, gameDayStart } from "@/domain/gameTime"
 import { num, record, str } from "@/domain/json"
 import { noticeFor, type ShownNotice, shownNotices } from "@/domain/notices"
+import { STYGIAN_SEASONS } from "@/domain/overviewData"
 import {
   type Auto,
   type Period,
@@ -157,16 +159,30 @@ export function taskRows(
   const events = (account.events ?? [])
     .filter(event => event.start <= now && now < event.end)
     .map(({ id, start, end, counters }) => {
-      const { name, group, tag } = activity(id)
+      const { name, group, tag, type } = activity(id)
       const progress = counters?.length
         ? { claimed: counters.filter(c => c.claimed).length, total: counters.length }
         : undefined
+      // The Stygian Onslaught is done with every fight won at difficulty 3 or harder.
+      const cleared =
+        type === STYGIAN
+          ? stygianCleared(account.endgame?.stygian, STYGIAN_SEASONS, now, STYGIAN_CALENDAR_DONE)
+          : undefined
       return tick<Omit<EventRow, keyof Ticked>>({
         kind: "event",
         id: `event:${id}`,
         periodKey: String(gameDay(start)),
         // An event with reward tiers is done once every tier is claimed; one without is ticked by hand.
-        auto: progress ? (progress.claimed >= progress.total ? "done" : "notDone") : "manual",
+        auto:
+          cleared === undefined
+            ? progress
+              ? progress.claimed >= progress.total
+                ? "done"
+                : "notDone"
+              : "manual"
+            : cleared
+              ? "done"
+              : "notDone",
         activityId: id,
         name,
         group,

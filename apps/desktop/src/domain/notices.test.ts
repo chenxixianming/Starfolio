@@ -3,8 +3,8 @@
 
 import { describe, expect, it } from "vitest"
 import type { GameNotice } from "@/lib/backend/notices"
+import type { Account } from "./account"
 import {
-  arGate,
   challengeNotices,
   detailOf,
   LONGEST,
@@ -12,6 +12,7 @@ import {
   regionOf,
   sameEvent,
   shownNotices,
+  tcgNotice,
   timelineRows,
 } from "./notices"
 
@@ -56,11 +57,49 @@ describe("the notices shown", () => {
   })
 })
 
+/** An account with only the given parts. Every value is made up. */
+const account = (parts: Partial<Account> = {}): Account => ({
+  characters: [],
+  weapons: [],
+  artifacts: [],
+  materials: new Map(),
+  characterInfo: new Map(),
+  ...parts,
+})
+
 describe("the challenge periods", () => {
-  it("folds the Abyss, Theater and Stygian periods into the timeline", () => {
+  it("folds the Abyss and Theater periods into the timeline, not the Stygian Onslaught's notice", () => {
     const challenges = challengeNotices(undefined, now)
-    expect(challenges.map(n => n.challenge)).toEqual(["abyss", "theater", "stygian"])
-    expect(challenges.every(n => n.label.length > 0)).toBe(true)
+    expect(challenges.map(n => n.challenge)).toEqual(["abyss", "theater"])
+    expect(challenges.every(n => n.label.length > 0 && n.done === undefined)).toBe(true)
+  })
+
+  it("marks each done by the stars the account won of all", () => {
+    const abyss = { stars: 36, maxStars: 36, start: now - DAY, end: now + DAY }
+    const theater = { season: 30, acts: 10, stars: 10, maxStars: 10 }
+    const source = account({ tasks: { abyss }, endgame: { theater } })
+    expect(challengeNotices(source, now).map(n => n.done)).toEqual([true, true])
+    const less = account({
+      tasks: { abyss: { ...abyss, stars: 35 } },
+      endgame: { theater: { ...theater, stars: 9 } },
+    })
+    expect(challengeNotices(less, now).map(n => n.done)).toEqual([false, false])
+  })
+})
+
+describe("the Genius Invokation TCG", () => {
+  const TCG = "\u4e03\u5723\u53ec\u5524"
+  const FORGE = "\u94f8\u5883\u7814\u70bc"
+  it("leaves its notices out of the timeline, in either language", () => {
+    const chinese = notice(1, -1, 5, { name: `\u300c${TCG}\u300d${FORGE}` })
+    const english = notice(2, -1, 5, {
+      name: "Genius Invokation TCG - The Forge Realm's Temper",
+    })
+    const other = notice(3, -1, 5)
+    expect(tcgNotice(chinese)).toBe(true)
+    expect(tcgNotice(english)).toBe(true)
+    expect(tcgNotice(other)).toBe(false)
+    expect(shownNotices([chinese, english, other], now).map(n => n.id)).toEqual([3])
   })
 })
 
@@ -85,17 +124,6 @@ describe("matching an event to its notice", () => {
     ]
     expect(noticeFor(`${FORGE}\u00b7${ENDLESS}`, notices)?.id).toBe(2)
     expect(noticeFor(HOT, notices)).toBeUndefined()
-  })
-})
-
-describe("the adventure rank a notice asks for", () => {
-  const AR = "\u5192\u9669\u7b49\u9636"
-  const body = (...lines: string[]) => [{ heading: "", lines, images: [] }]
-  it("is read from its body, past a rank of 1", () => {
-    expect(arGate(notice(1, 0, 1, { sections: body("x", `${AR}\u226520\u7ea7`) }))).toBe(20)
-    expect(arGate(notice(1, 0, 1, { sections: body("Adventure Rank 32 or above") }))).toBe(32)
-    expect(arGate(notice(1, 0, 1, { sections: body(`${AR}\u22651\u7ea7`) }))).toBeUndefined()
-    expect(arGate(notice(1, 0, 1))).toBeUndefined()
   })
 })
 

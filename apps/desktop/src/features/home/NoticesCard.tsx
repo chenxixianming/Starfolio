@@ -8,13 +8,11 @@ import { EmptyLine } from "@/components/EmptyState"
 import { GameIcon } from "@/components/GameIcon"
 import { Panel } from "@/components/Panel"
 import { iconTone } from "@/components/RarityChip"
-import { Tag } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
 import { serverDate, serverDay } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import {
-  arGate,
   challengeNotices,
   followedBy,
   type ShownNotice,
@@ -258,19 +256,17 @@ type BarProps = {
 /**
  * One wish or event from its start to its end; its name keeps in view while
  * the bar scrolls past. The time left follows the bar, or the time until it
- * starts leads it. An event on the to-do is marked done or not; one that
- * asks for an adventure rank says which.
+ * starts leads it. An event on the to-do is marked done or not, a challenge
+ * by the account's own record.
  */
 function TimelineBar({ notice, next, now, left, width, top, rows, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
-  const rank = arGate(notice)
-  const done = rows.length > 0 ? rows.every(r => r.done) : undefined
+  const done = rows.length > 0 ? rows.every(r => r.done) : notice.done
   const tip = [
     pool ? `${t.wish(text.wishes.pools[pool])} · ${notice.label}` : notice.label,
     notice.detail,
     t.period(formatDateTime(notice.start), formatDateTime(notice.end)),
-    rank === undefined ? undefined : t.arTip(rank),
     done === undefined ? undefined : done ? t.done : t.notDone,
     t.open,
   ]
@@ -306,7 +302,6 @@ function TimelineBar({ notice, next, now, left, width, top, rows, onOpen }: BarP
         )}
         style={{ left, width, top, height: BAR_HEIGHT }}
       >
-        {notice.burst && <Burst notice={notice} />}
         {notice.image && <Strip image={notice.image} wish={notice.wish} />}
         <span className="sticky left-0 flex min-w-0 items-center gap-1.5 px-2.5">
           {done !== undefined &&
@@ -318,7 +313,6 @@ function TimelineBar({ notice, next, now, left, width, top, rows, onOpen }: BarP
           <span className={cn("truncate font-semibold text-[13px]", done && "text-muted")}>
             {notice.label}
           </span>
-          {rank !== undefined && <Tag>{t.ar(rank)}</Tag>}
           {notice.banner && <UpIcons fives={notice.banner.up5} />}
         </span>
       </Tip>
@@ -337,21 +331,6 @@ function TimelineBar({ notice, next, now, left, width, top, rows, onOpen }: BarP
         </span>
       )}
     </>
-  )
-}
-
-/** The Stygian Onslaught's burst, inside its period's bar. */
-function Burst({ notice }: { notice: ShownNotice }) {
-  if (!notice.burst) return null
-  const length = notice.end - notice.start
-  const left = ((notice.burst.start - notice.start) / length) * 100
-  const width = ((notice.burst.end - notice.burst.start) / length) * 100
-  return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-y-1.5 rounded-[4px] bg-(--warn)/45"
-      style={{ left: `${left}%`, width: `${width}%` }}
-    />
   )
 }
 

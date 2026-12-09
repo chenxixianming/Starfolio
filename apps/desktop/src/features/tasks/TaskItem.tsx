@@ -6,7 +6,6 @@ import { useId } from "react"
 import { TickMark } from "@/components/CheckboxField"
 import { Tag } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
-import { arGate } from "@/domain/notices"
 import type { TaskRow } from "@/domain/tasks"
 import { rowCountdown, rowName } from "@/domain/tasks"
 import { text } from "@/i18n"
@@ -95,18 +94,16 @@ export function TaskItem({ row, now, editable, onToggle, onToggleJudging, onOpen
 
 /**
  * What a task is, on hover over its name: a standing task's own line, an
- * event's group's, and what its notice says of its time and rank.
+ * event's group's, and what its notice says of its time.
  */
 function rowTip(row: TaskRow) {
   if (row.kind === "standing") return t.standingTips[row.task]
   if (row.kind !== "event") return undefined
   const { notice } = row
   if (!notice) return t.groupTips[row.group]
-  const rank = arGate(notice)
   return [
     t.groupTips[row.group],
     n.period(formatDateTime(notice.start), formatDateTime(notice.end)),
-    rank === undefined ? undefined : n.arTip(rank),
     n.open,
   ]
     .filter(Boolean)

@@ -5,9 +5,8 @@ import { AlertDialog, Button } from "@heroui/react"
 import { useState } from "react"
 import { GameIcon } from "@/components/GameIcon"
 import { iconTone } from "@/components/RarityChip"
-import { Tag } from "@/components/Tag"
 import { lookup } from "@/domain/names"
-import { arGate, type ShownNotice } from "@/domain/notices"
+import type { ShownNotice } from "@/domain/notices"
 import type { TaskRow } from "@/domain/tasks"
 import { itemOf, poolOf } from "@/domain/wishes"
 import { text } from "@/i18n"
@@ -63,7 +62,6 @@ function Content({
   onToggleJudging,
 }: Omit<Props, "onClose" | "notice"> & { notice: ShownNotice }) {
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
-  const rank = arGate(notice)
   const sub = [pool && t.wish(text.wishes.pools[pool]), notice.detail].filter(Boolean).join(" · ")
   return (
     <>
@@ -75,7 +73,6 @@ function Content({
             <span className="tabular">
               {t.period(formatDateTime(notice.start), formatDateTime(notice.end))}
             </span>
-            {rank !== undefined && <Tag tone="accent">{t.arTip(rank)}</Tag>}
           </span>
         </div>
       </AlertDialog.Header>

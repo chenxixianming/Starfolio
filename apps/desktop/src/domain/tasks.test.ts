@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import type { Account, Tasks } from "./account"
 import { activity } from "./activities"
 import { gameDayOf } from "./gameTime"
+import { STYGIAN_SEASONS } from "./overviewData"
 import { STANDING_TASKS, type StandingTask } from "./standingTasks"
 import {
   type CustomTask,
@@ -129,6 +130,29 @@ describe("events", () => {
     expect(rows[1]?.name).toBe(activity(5269).name)
     expect(rows[2]?.progress).toBeUndefined()
     expect(rows[2]?.auto).toBe("manual")
+  })
+
+  it("counts the Stygian Onslaught done with every fight won at difficulty 3 or harder", () => {
+    const season = STYGIAN_SEASONS.find(s => s.begin !== undefined && s.begin <= NOW && NOW < s.end)
+    if (!season) throw new Error("no running season")
+    const event = { id: 5269, start: cst(11, 11, 10), end: cst(12, 20, 4) }
+    const first = { time: 90, done: true, team: [] as string[] }
+    const second = { time: 120, done: true, team: [] as string[] }
+    const row = (difficulty: number, fights = [first, second]) =>
+      taskRows(
+        account({
+          events: [event],
+          endgame: { stygian: [{ season: season.season, difficulty, at: NOW, fights }] },
+        }),
+        EMPTY_TASKS,
+        NOW,
+      ).find(r => r.id === "event:5269")
+    expect(row(3)).toMatchObject({ auto: "done", judged: true, done: true })
+    expect(row(2)).toMatchObject({ auto: "notDone", judged: true, done: false })
+    expect(row(3, [first, { ...second, done: false }]))?.toMatchObject({
+      auto: "notDone",
+      done: false,
+    })
   })
 
   it("counts an event done once every reward tier is claimed, unless judging is off", () => {
