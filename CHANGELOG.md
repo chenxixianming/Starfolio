@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+## [0.8.6-beta3] - 2026-12-09
+
+### 变更
+
+- “派蒙的小卖部”从待办移到活动日历，按每月 1 日 04:00 的周期显示；兑换完所有限购的缘即标记完成。
+- 活动日历保留卡池置顶，其余活动未完成在上、已完成在下。
+- 活动日历和待办中超过 24 小时的倒计时只显示整天。
+- 活动日历打开时将当前时间放在可见区域左侧 1/4 处，重新进入首页时回到该位置。
+- 删除首页的“当前挑战”卡片；挑战历史仍可从首页打开。
+
 ## [0.8.6-beta2] - 2026-12-09
 
 ### 变更
@@ -570,7 +580,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...HEAD
+[0.8.6-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...v0.8.6-beta3
 [0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2
 [0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1
 [0.8.6-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...v0.8.6-alpha2

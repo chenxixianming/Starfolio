@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.6-beta3] - 2026-12-09
+
+### Changed
+
+- Paimon's Bargains moved from the to-do card to the event calendar, on the monthly reset at 04:00 on the 1st; it is done once every limited Fate is bought.
+- The event calendar keeps wishes at the top, with unfinished activities above done ones.
+- Countdowns over 24 hours show whole days in the event calendar and the to-do card.
+- The event calendar opens with the current time a quarter into the visible width, and returns there when the home page is shown again.
+- Removed the home page's "Current Challenges" card; challenge history can still be opened from the home page.
+
 ## [0.8.6-beta2] - 2026-12-09
 
 ### Changed
@@ -700,7 +710,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...HEAD
+[0.8.6-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...v0.8.6-beta3
 [0.8.6-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...v0.8.6-beta2
 [0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1
 [0.8.6-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...v0.8.6-alpha2
