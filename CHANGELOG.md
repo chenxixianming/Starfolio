@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.8.6-beta6] - 2026-12-09
+
+### 修复
+
+- 修复首次启动时日历的当前时间线出现在显示区域靠右的问题；现在首次显示就位于左侧 1/4 处。
+- 日历标题栏新增复位按钮，可一键回到默认位置。
+
 ## [0.8.6-beta5] - 2026-12-09
 
 ### 变更
@@ -598,7 +605,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta6...HEAD
+[0.8.6-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...v0.8.6-beta6
 [0.8.6-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...v0.8.6-beta5
 [0.8.6-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta3...v0.8.6-beta4
 [0.8.6-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta2...v0.8.6-beta3
