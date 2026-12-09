@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Button } from "@heroui/react"
-import { Circle, CircleCheck, RotateCcw } from "lucide-react"
+import { Circle, CircleCheck } from "lucide-react"
 import { type PointerEvent, useLayoutEffect, useRef, useState } from "react"
 import { CardHeader } from "@/components/CardHeader"
 import { EmptyLine } from "@/components/EmptyState"
@@ -66,13 +66,11 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
         {shown.length > 0 && (
           <Tip content={t.resetView} className="flex">
             <Button
-              variant="ghost"
-              isIconOnly
-              aria-label={t.resetView}
+              variant="outline"
               onPress={() => setReset(n => n + 1)}
-              className="btn-s min-w-0 flex-none text-muted hover:text-foreground"
+              className="btn-s min-w-0 flex-none px-2.5 text-[12px]"
             >
-              <RotateCcw aria-hidden size={15} />
+              {t.reset}
             </Button>
           </Tip>
         )}
