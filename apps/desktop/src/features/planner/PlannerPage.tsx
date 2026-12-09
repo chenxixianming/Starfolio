@@ -17,6 +17,7 @@ import { useNow } from "@/lib/useNow"
 import { useMiniStore } from "@/stores/miniStore"
 import { usePlannerStore } from "@/stores/plannerStore"
 import { AddGoal, type Adding } from "./AddGoal"
+import { type NewGoal, wieldedWeapon } from "./addOptions"
 import { GoalCard } from "./GoalCard"
 import { GoalEditor } from "./GoalEditor"
 import { PlannerSettings } from "./PlannerSettings"
@@ -72,6 +73,9 @@ export function PlannerPage() {
   const [editing, setEditing] = useState<string | null>(null)
   /** The goals just added, the one being edited first, which cancelling takes out again. */
   const [added, setAdded] = useState<readonly string[]>([])
+  /** A newly added character's equipped weapon, offered in its editor. */
+  const [newWeapon, setNewWeapon] = useState<NewGoal | null>(null)
+  const [withWeapon, setWithWeapon] = useState(false)
   const when = snapshot && (snapshot.live ? t.live : formatDateTime(snapshot.takenAt))
   return (
     <div className={cn("flex flex-col gap-4", mini ? "p-2" : "p-6")}>
@@ -151,6 +155,8 @@ export function PlannerPage() {
                   }
                   onEdit={() => {
                     setAdded([])
+                    setNewWeapon(null)
+                    setWithWeapon(false)
                     setEditing(card.goal.id)
                   }}
                   onReplace={() =>
@@ -171,7 +177,7 @@ export function PlannerPage() {
           account={account}
           plan={plan}
           onClose={() => setAdding(null)}
-          onAdd={(goal, weapon) => {
+          onAdd={goal => {
             setAdding(null)
             const { change } = usePlannerStore.getState()
             const replacing = adding?.replacing
@@ -183,16 +189,37 @@ export function PlannerPage() {
               return
             }
             const id = crypto.randomUUID()
-            const withIt = weapon ? [{ ...weapon, id: crypto.randomUUID() }] : []
-            change(p => ({ ...p, goals: [...p.goals, { ...goal, id }, ...withIt] }))
-            setAdded([id, ...withIt.map(g => g.id)])
+            change(p => ({ ...p, goals: [...p.goals, { ...goal, id }] }))
+            const weapon =
+              goal.kind === "character" ? (wieldedWeapon(account, plan, goal.key) ?? null) : null
+            setNewWeapon(weapon)
+            setWithWeapon(weapon !== null)
+            setAdded([id])
             setEditing(id)
           }}
         />
       )}
       <GoalEditor
         card={cards.find(card => card.goal.id === editing)}
-        onClose={() => setEditing(null)}
+        weapon={newWeapon ?? undefined}
+        withWeapon={withWeapon}
+        onWithWeapon={setWithWeapon}
+        onDone={() => {
+          if (newWeapon && withWeapon) {
+            const weapon = { ...newWeapon, id: crypto.randomUUID() }
+            usePlannerStore.getState().change(p => ({ ...p, goals: [...p.goals, weapon] }))
+          }
+          setEditing(null)
+          setNewWeapon(null)
+          setWithWeapon(false)
+          setAdded([])
+        }}
+        onClose={() => {
+          setEditing(null)
+          setNewWeapon(null)
+          setWithWeapon(false)
+          setAdded([])
+        }}
         onCancel={
           editing !== null && added[0] === editing
             ? () => {
@@ -201,6 +228,9 @@ export function PlannerPage() {
                   .getState()
                   .change(p => ({ ...p, goals: p.goals.filter(g => !out.has(g.id)) }))
                 setEditing(null)
+                setNewWeapon(null)
+                setWithWeapon(false)
+                setAdded([])
               }
             : undefined
         }

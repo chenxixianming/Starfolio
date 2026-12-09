@@ -21,6 +21,7 @@ import { cn } from "@/lib/cn"
 import { moveItem } from "@/lib/dragGeometry"
 import { useDragOrder } from "@/lib/useDragOrder"
 import { usePlannerStore } from "@/stores/plannerStore"
+import type { NewGoal } from "./addOptions"
 import { Choice } from "./Choice"
 import { CustomFields } from "./CustomFields"
 import { rankedOrder, stageLabel } from "./GoalCard"
@@ -33,10 +34,24 @@ type Props = {
   onClose: () => void
   /** Given for a goal just added: cancelling takes it out again, and the backdrop does not close. */
   onCancel?: () => void
+  /** The weapon a newly added character has equipped, offered at the top right. */
+  weapon?: NewGoal
+  withWeapon: boolean
+  onWithWeapon: (on: boolean) => void
+  /** Called by Done; adds the weapon when it is checked. */
+  onDone?: () => void
 }
 
 /** Changes a goal; every pick is saved at once. */
-export function GoalEditor({ card, onClose, onCancel }: Props) {
+export function GoalEditor({
+  card,
+  onClose,
+  onCancel,
+  weapon,
+  withWeapon,
+  onWithWeapon,
+  onDone,
+}: Props) {
   // The last one stays rendered while the dialog fades out, with its Cancel button.
   const [shown, setShown] = useState(card)
   const [cancellable, setCancellable] = useState(onCancel !== undefined)
@@ -57,7 +72,16 @@ export function GoalEditor({ card, onClose, onCancel }: Props) {
             {shown && (
               <>
                 <AlertDialog.Header>
-                  <AlertDialog.Heading>{goalName(shown.goal)}</AlertDialog.Heading>
+                  <div className="flex w-full items-center justify-between gap-4">
+                    <AlertDialog.Heading>{goalName(shown.goal)}</AlertDialog.Heading>
+                    {weapon && (
+                      <CheckboxField
+                        checked={withWeapon}
+                        label={t.withWeapon}
+                        onChange={onWithWeapon}
+                      />
+                    )}
+                  </div>
                 </AlertDialog.Header>
                 <AlertDialog.Body className="flex flex-col gap-5 text-[13px]">
                   {(shown.goal.kind === "custom" || shown.goal.kind === "customWeapon") && (
@@ -96,7 +120,7 @@ export function GoalEditor({ card, onClose, onCancel }: Props) {
                       {t.cancel}
                     </Button>
                   )}
-                  <Button variant="primary" onPress={onClose}>
+                  <Button variant="primary" onPress={onDone ?? onClose}>
                     {t.done}
                   </Button>
                 </AlertDialog.Footer>
