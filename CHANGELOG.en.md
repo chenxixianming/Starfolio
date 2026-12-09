@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.5-beta1] - 2026-12-09
+
 ### Added
 
 - The Weapons page has a "Show refinable (4★ and above)" filter. It lists 4★ and 5★ weapons with at least two copies below refinement 5, hiding copies that are already at refinement 5.
@@ -654,7 +656,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta1...HEAD
+[0.8.5-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-alpha1...v0.8.5-beta1
 [0.8.5-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.5-alpha1
 [0.8.4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-beta1...v0.8.4
 [0.8.4-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-alpha1...v0.8.4-beta1
