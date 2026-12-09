@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Circle, CircleCheck } from "lucide-react"
+import { Button } from "@heroui/react"
+import { Circle, CircleCheck, RotateCcw } from "lucide-react"
 import { type PointerEvent, useLayoutEffect, useRef, useState } from "react"
 import { CardHeader } from "@/components/CardHeader"
 import { EmptyLine } from "@/components/EmptyState"
@@ -52,6 +53,7 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
   const notices = useNotices(uid)
   const fetchedAt = useNoticeStore(s => s.fetchedAt)
   const failed = useNoticeStore(s => s.failed)
+  const [reset, setReset] = useState(0)
   const shown = shownNotices(notices, now, challengeNotices(account, now, takenAt))
   return (
     <Panel aria-label={t.title} className="min-w-0 gap-2">
@@ -61,13 +63,26 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
             {failed ? t.stale(formatDateTime(fetchedAt)) : t.readAt(formatDateTime(fetchedAt))}
           </Tip>
         )}
+        {shown.length > 0 && (
+          <Tip content={t.resetView} className="flex">
+            <Button
+              variant="ghost"
+              isIconOnly
+              aria-label={t.resetView}
+              onPress={() => setReset(n => n + 1)}
+              className="btn-s min-w-0 flex-none text-muted hover:text-foreground"
+            >
+              <RotateCcw aria-hidden size={15} />
+            </Button>
+          </Tip>
+        )}
       </CardHeader>
       {shown.length === 0 ? (
         <EmptyLine>{fetchedAt === null ? (failed ? t.failed : t.reading) : t.none}</EmptyLine>
       ) : account ? (
-        <BoardTimeline notices={shown} now={now} account={account} uid={uid} />
+        <BoardTimeline notices={shown} now={now} account={account} uid={uid} reset={reset} />
       ) : (
-        <Timeline notices={shown} now={now} board={null} />
+        <Timeline notices={shown} now={now} board={null} reset={reset} />
       )}
     </Panel>
   )
@@ -75,14 +90,25 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
 
 const x = (ms: number, from: number) => ((ms - from) / DAY) * DAY_WIDTH
 
-type BoardProps = { notices: ShownNotice[]; now: number; account: Account; uid: number | null }
+type BoardProps = {
+  notices: ShownNotice[]
+  now: number
+  account: Account
+  uid: number | null
+  reset: number
+}
 
 function BoardTimeline({ account, uid, ...rest }: BoardProps) {
   const board = useTaskBoard(account, uid, rest.now)
   return <Timeline {...rest} board={board} />
 }
 
-type TimelineProps = { notices: ShownNotice[]; now: number; board: TaskBoard | null }
+type TimelineProps = {
+  notices: ShownNotice[]
+  now: number
+  board: TaskBoard | null
+  reset: number
+}
 
 /** The to-do rows of an event's notice. */
 const rowsOf = (board: TaskBoard | null, id: number | null) =>
@@ -100,7 +126,7 @@ const rankOf = (board: TaskBoard | null, notice: ShownNotice): NoticeRank => {
   return notice.half ? 1 : 0
 }
 
-function Timeline({ notices, now, board }: TimelineProps) {
+function Timeline({ notices, now, board, reset }: TimelineProps) {
   const [opened, setOpened] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { from, days } = timelineDays(notices, now)
@@ -110,14 +136,38 @@ function Timeline({ notices, now, board }: TimelineProps) {
     notice => rankOf(board, notice) === 2 && notice.challenge === "commissions",
   )
   const nowX = x(now, from)
-  // Opens with now a quarter into the visible width. The page is frozen while
-  // it is not shown, so this runs again when the home page comes back.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only when shown
+  const nowXRef = useRef(nowX)
+  nowXRef.current = nowX
+  const moved = useRef(false)
+  // A new show (the shell keeps pages mounted but freezes them) or a press on
+  // the reset button starts from the default again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset re-arms the default
+  useLayoutEffect(() => {
+    moved.current = false
+  }, [reset])
+  // Opens with now a quarter into the visible width, once the card has a
+  // width and the timeline its final range: the first layout may still be
+  // zero-width, and the notices load after the periods added here.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new range or reset moves it
   useLayoutEffect(() => {
     const element = scroller.current
-    if (element) element.scrollLeft = nowX - element.clientWidth / 4
-  }, [])
-  const { dragged, ...dragToScroll } = useDragToScroll(scroller)
+    if (!element) return
+    const place = () => {
+      if (moved.current || element.clientWidth === 0) return
+      element.scrollLeft = nowXRef.current - element.clientWidth / 4
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(element)
+    const frame = requestAnimationFrame(place)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [from, days, reset])
+  const { dragged, ...dragToScroll } = useDragToScroll(scroller, () => {
+    moved.current = true
+  })
   const height = AXIS_HEIGHT + rows.length * (BAR_HEIGHT + ROW_GAP)
   return (
     <>
@@ -219,7 +269,7 @@ const DRAG = 4
  * Dragging with the mouse moves the timeline sideways, as its scroll bar
  * does; `dragged` says whether the last press moved it.
  */
-function useDragToScroll(scroller: React.RefObject<HTMLDivElement | null>) {
+function useDragToScroll(scroller: React.RefObject<HTMLDivElement | null>, onDrag: () => void) {
   const from = useRef<{ x: number; left: number } | null>(null)
   const moved = useRef(false)
   return {
@@ -234,6 +284,7 @@ function useDragToScroll(scroller: React.RefObject<HTMLDivElement | null>) {
       if (!start || !scroller.current) return
       if (!moved.current && Math.abs(e.clientX - start.x) > DRAG) {
         moved.current = true
+        onDrag()
         // Captured only once it is a drag, so a click still reaches the bar.
         scroller.current.setPointerCapture(e.pointerId)
       }

@@ -109,6 +109,7 @@ export const zh = {
       stale: (when: string) => `读取失败，显示 ${when} 的内容`,
       reading: "正在读取游戏公告…",
       failed: "暂时无法读取游戏公告，稍后将自动重试。",
+      resetView: "回到默认位置",
       none: "暂无进行中的活动。",
       wish: (pool: string) => `${pool}祈愿`,
       endsIn: (left: string) => `剩余 ${left}`,

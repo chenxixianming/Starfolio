@@ -128,6 +128,7 @@ export const en: Text = {
       stale: (when: string) => `Could not read; showing ${when}`,
       reading: "Reading the in-game notices…",
       failed: "The in-game notices could not be read. Starfolio will try again later.",
+      resetView: "Reset view",
       none: "No events running.",
       wish: (pool: string) => `${pool} Wish`,
       endsIn: (left: string) => `${left} left`,
