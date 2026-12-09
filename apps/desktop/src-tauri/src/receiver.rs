@@ -2,7 +2,7 @@
 // Copyright (c) 2026 chenxixianming
 
 //! Linux uses native decorations. Never launch or expose Windows capture commands.
-use crate::{icons, logging, planner, sharing, snapshots, tasks, text, wishes};
+use crate::{icons, logging, notices, planner, sharing, snapshots, tasks, text, wishes};
 use serde_json::{Value, json};
 use snapshots::{SnapshotError, Storage};
 use tauri::{Manager, State};
@@ -45,7 +45,9 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(icons::Icons::new().expect("icon client"))
+        .manage(notices::Notices::new().expect("notice client"))
         .register_asynchronous_uri_scheme_protocol(icons::SCHEME, icons::protocol)
+        .register_asynchronous_uri_scheme_protocol(notices::SCHEME, notices::protocol)
         .setup(|app| {
             app.manage(logging::init(&app.path().app_log_dir()?)?);
             use std::os::unix::fs::PermissionsExt;
@@ -93,6 +95,8 @@ pub fn run() {
             wishes::open_uigf,
             icons::prefetch_icons,
             icons::stop_icon_prefetch,
+            notices::cached_notices,
+            notices::fetch_notices,
         ])
         .run(tauri::generate_context!())
         .expect("Starfolio receiver");

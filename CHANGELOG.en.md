@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The home event calendar now reads the in-game notices, showing current wishes and events with details, images, Adventure Rank requirements, rate-up characters and weapons, and links to the to-do list.
+- The calendar also includes the Spiral Abyss, Imaginarium Theater and Stygian Onslaught periods, with the Stygian Onslaught's Disturbance Outbreak.
+
 ## [0.8.6-alpha2] - 2026-12-09
 
 ### Changed

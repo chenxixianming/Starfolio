@@ -6,8 +6,8 @@ import { useState } from "react"
 import { Notice } from "@/components/Notice"
 import type { Account } from "@/domain/account"
 import { isNewest } from "@/domain/accounts"
-import { CalendarCard } from "@/features/home/CalendarCard"
 import { Countdowns } from "@/features/home/Countdowns"
+import { NoticesCard } from "@/features/home/NoticesCard"
 import { TodoCard } from "@/features/tasks/TodoCard"
 import { useTaskBoard } from "@/features/tasks/useTaskBoard"
 import { text } from "@/i18n"
@@ -85,7 +85,7 @@ export function OverviewPage() {
           )}
           <CountTiles snapshot={snapshot} older={older ?? []} account={account} />
           {account && <TodayBlocks account={account} snapshot={snapshot} latest={latest} />}
-          {account && <WorldBlocks account={account} />}
+          {account && <WorldBlocks account={account} uid={snapshot.uid} />}
           <History snapshots={list} />
         </>
       )}
@@ -170,13 +170,13 @@ function LatestOnly() {
 }
 
 /** Exploration, anecdotes and the event calendar. */
-function WorldBlocks({ account }: { account: Account }) {
+function WorldBlocks({ account, uid }: { account: Account; uid: number | null }) {
   const now = useNow()
   return (
     <>
       <RegionGrid account={account} />
       <AnecdoteCard account={account} />
-      <CalendarCard account={account} now={now} />
+      <NoticesCard account={account} uid={uid} now={now} />
     </>
   )
 }
