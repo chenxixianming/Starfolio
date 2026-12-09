@@ -3,10 +3,8 @@
 
 import { ChevronRight } from "lucide-react"
 import { useState } from "react"
-import { Delta } from "@/components/Delta"
 import { CARD_CLICK } from "@/components/Panel"
 import { RollingNumber, useRollReset } from "@/components/RollingNumber"
-import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
@@ -14,31 +12,30 @@ import { cn } from "@/lib/cn"
 import { navigate } from "@/lib/route"
 import { countTiles, type Tile } from "./tileValues"
 
-/**
- * The snapshot's totals with their change since the snapshot before (`older`
- * is every older one, newest first).
- */
+/** The snapshot's totals. */
 export function CountTiles({
   snapshot,
-  older,
   account,
+  now,
 }: {
   snapshot: Snapshot
-  older: Snapshot[]
   account?: Account
+  now: number
 }) {
-  const tiles = countTiles(snapshot, older, account)
+  const tiles = countTiles(snapshot, account, now)
   const fades = useFades(tiles.map(tile => tile.value))
   return (
     // Full rows only: one row from the window width where every tile fits, else rows of half.
+    // The mini shell lays out a 1280px page in a 640px window, so index.css fits all six there.
     <section
       aria-label={text.tiles.label}
-      className="grid grid-cols-3 gap-3 min-[1184px]:grid-cols-5"
+      data-count-tiles
+      className="grid grid-cols-3 gap-3 min-[1184px]:grid-cols-6"
     >
       {tiles.map((tile, i) => {
         const { page } = tile
         const look =
-          "glass flex min-w-0 flex-col gap-0.5 rounded-[14px] border border-border bg-surface px-4 py-3.5 text-left"
+          "glass flex min-w-0 flex-col gap-0 rounded-[14px] border border-border bg-surface px-3.5 py-2.5 text-left"
         return page ? (
           <button
             key={tile.label}
@@ -79,23 +76,14 @@ function useFades(values: string[]) {
 function TileContent({ tile, fade }: { tile: Tile; fade: number }) {
   return (
     <>
-      <span className="flex items-center justify-between gap-1 text-[13px] text-muted">
+      <span className="flex items-center justify-between gap-1 text-[12px] text-muted">
         <span className="truncate">{tile.label}</span>
         {tile.page && <ChevronRight aria-hidden size={14} className="flex-none" />}
       </span>
       {/* A changed value fades in when another snapshot is picked. */}
-      <Tip
-        key={fade}
-        data-rise
-        content={tile.hint}
-        className={cn(
-          "font-semibold text-[24px] leading-[1.3] tabular",
-          tile.hint && "font-normal text-[15px] text-muted leading-[31px]",
-        )}
-      >
+      <span key={fade} data-rise className="tabular font-semibold text-[22px] leading-[1.3]">
         <TileNumber tile={tile} />
-      </Tip>
-      {tile.change && <ChangeLine change={tile.change} />}
+      </span>
     </>
   )
 }
@@ -109,29 +97,5 @@ function TileNumber({ tile }: { tile: Tile }) {
     <>
       <RollingNumber value={first} /> / <RollingNumber value={second} />
     </>
-  )
-}
-
-/** The changes colored and the note after them muted; a pair reads "+6 / -1". */
-function ChangeLine({ change }: { change: NonNullable<Tile["change"]> }) {
-  const [a, b] = change.deltas
-  return (
-    <span
-      key={change.deltas.map(d => d.text).join() + change.note}
-      data-rise
-      className="text-[12px] tabular"
-    >
-      {a && <Delta signed={a} />}
-      {b && (
-        <>
-          <span className="text-muted"> / </span>
-          <Delta signed={b} />
-        </>
-      )}
-      <span className="text-muted">
-        {a && " "}
-        {change.note}
-      </span>
-    </span>
   )
 }

@@ -4,13 +4,8 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import type { Account, Tasks } from "@/domain/account"
-import { RESIN_CAP, realmFullNote } from "@/domain/daily"
-import data from "@/generated/overview.json"
 import { text } from "@/i18n"
-import { formatNumber } from "@/lib/format"
 import { DailyCard } from "./DailyCard"
-
-const t = text.daily
 
 const account = (tasks: Tasks): Account => ({
   tasks,
@@ -21,44 +16,30 @@ const account = (tasks: Tasks): Account => ({
   characterInfo: new Map(),
 })
 
-const literal = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const render = (tasks: Tasks) =>
+  renderToStaticMarkup(<DailyCard account={account(tasks)} takenAt={Date.now()} />)
 
 describe("DailyCard", () => {
-  it("writes each bar's note under its value, and nowhere else", () => {
-    const html = renderToStaticMarkup(
-      <DailyCard
-        account={account({
-          resin: { value: RESIN_CAP },
-          realm: { value: 2400, limit: 2400 },
-        })}
-        takenAt={Date.now()}
-      />,
-    )
-    const bars: [string, string][] = [
-      [`${formatNumber(RESIN_CAP)} / ${RESIN_CAP}`, t.resinFull],
-      [`${formatNumber(2400)} / ${formatNumber(2400)}`, t.realmFull],
-    ]
-    for (const [value, note] of bars) {
-      expect(html).toMatch(
-        new RegExp(`>${literal(value)}<span[^>]*>${literal(note)}</span></span>`),
-      )
-      expect(html.split(note)).toHaveLength(2)
+  it("no longer shows the resin, commissions, realm, bosses or Welkin moved elsewhere", () => {
+    const html = render({
+      resin: { value: 120 },
+      commissions: { finished: 2, total: 4, claimed: false },
+      realm: { value: 450, limit: 2400 },
+      weeklyBosses: { left: 1, limit: 3 },
+      welkin: { days: 10 },
+    })
+    for (const label of [
+      text.daily.resin,
+      text.daily.commissions,
+      text.daily.realm,
+      text.daily.bosses,
+      text.daily.welkin,
+    ]) {
+      expect(html).not.toContain(label)
     }
   })
 
-  it("says when realm currency will be full from its Adeptal Energy, else how much fits", () => {
-    const realm = (comfort?: number) =>
-      renderToStaticMarkup(
-        <DailyCard
-          account={account({ realm: { value: 450, limit: 2400, comfort } })}
-          takenAt={Date.now()}
-        />,
-      )
-    // The rate table is regenerated with every game version, so the level is picked from it.
-    const top = data.realmRates.at(-1)
-    if (!top) throw new Error("the table lacks comfort levels")
-    const hours = Math.ceil(1950 / top.perHour)
-    expect(realm(top.comfort)).toContain(`>${realmFullNote(hours * 3_600_000)}</span>`)
-    expect(realm()).toContain(`>${t.realmRoom(formatNumber(1950))}</span>`)
+  it("says when there is no expedition", () => {
+    expect(render({ expeditions: [] })).toContain(text.daily.noExpeditions)
   })
 })

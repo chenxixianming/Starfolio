@@ -373,6 +373,18 @@ html[data-mini] [data-tauri-decorum-tb] {
   display: none !important;
 }
 
+/* The mini shell lays the 1280px page out inside a 640px window, so width
+ * media queries see the window rather than the page. Fit all six totals on
+ * one row there, with less padding. */
+html[data-mini] [data-count-tiles] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+html[data-mini] [data-count-tiles] > * {
+  padding-inline: 0.5rem;
+  padding-block: 0.375rem;
+}
+
 /*
  * Window buttons injected by tauri-plugin-decorum. Its own stylesheet comes
  * later, so the element-qualified selectors are what win here.

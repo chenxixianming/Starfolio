@@ -15,6 +15,7 @@ import { lookup } from "@/domain/names"
 import {
   challengeNotices,
   followedBy,
+  type NoticeRank,
   type ShownNotice,
   shownNotices,
   timelineDays,
@@ -39,7 +40,7 @@ const ROW_GAP = 10
 /** A chronicled wish's five-stars past this many are left out of its bar. */
 const MAX_FIVES = 6
 
-type CardProps = { uid: number | null; now: number; account: Account | undefined }
+type CardProps = { uid: number | null; now: number; takenAt: number; account: Account | undefined }
 
 /**
  * The wishes and events the game's announcement board lists, on a timeline of
@@ -47,11 +48,11 @@ type CardProps = { uid: number | null; now: number; account: Account | undefined
  * to-do say whether they are done. Read when the home page shows, and again
  * every few hours.
  */
-export function NoticesCard({ uid, now, account }: CardProps) {
+export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
   const notices = useNotices(uid)
   const fetchedAt = useNoticeStore(s => s.fetchedAt)
   const failed = useNoticeStore(s => s.failed)
-  const shown = shownNotices(notices, now, challengeNotices(account, now))
+  const shown = shownNotices(notices, now, challengeNotices(account, now, takenAt))
   return (
     <Panel aria-label={t.title} className="min-w-0 gap-2">
       <CardHeader title={t.title}>
@@ -93,11 +94,17 @@ const doneOf = (board: TaskBoard | null, notice: ShownNotice) => {
   return rows.length > 0 ? rows.every(row => row.done) : notice.done
 }
 
+/** Where the notice's bar goes: unfinished, half done, then done. */
+const rankOf = (board: TaskBoard | null, notice: ShownNotice): NoticeRank => {
+  if (doneOf(board, notice) === true) return 2
+  return notice.half ? 1 : 0
+}
+
 function Timeline({ notices, now, board }: TimelineProps) {
   const [opened, setOpened] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { from, days } = timelineDays(notices, now)
-  const rows = timelineRows(notices, notice => doneOf(board, notice) === true)
+  const rows = timelineRows(notices, notice => rankOf(board, notice))
   const nowX = x(now, from)
   // Opens with now a quarter into the visible width. The page is frozen while
   // it is not shown, so this runs again when the home page comes back.
@@ -170,6 +177,7 @@ function Timeline({ notices, now, board }: TimelineProps) {
                 width={x(notice.end, from) - x(notice.start, from)}
                 top={AXIS_HEIGHT + r * (BAR_HEIGHT + ROW_GAP)}
                 done={doneOf(board, notice)}
+                half={notice.half}
                 onOpen={() => dragged() || setOpened(notice.id)}
               />
             )),
@@ -257,23 +265,25 @@ type BarProps = {
   top: number
   /** Whether the period is done; none when nothing judges it. */
   done?: boolean
+  /** Whether the period is half done, as the weekly bosses at 2 of 3. */
+  half?: boolean
   onOpen: () => void
 }
 
 /**
  * One wish or event from its start to its end; its name keeps in view while
  * the bar scrolls past. The time left follows the bar, or the time until it
- * starts leads it. An event on the to-do is marked done or not, a challenge
+ * starts leads it. An event on the to-do is marked done or not, a period
  * by the account's own record.
  */
-function TimelineBar({ notice, next, now, left, width, top, done, onOpen }: BarProps) {
+function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
   const tip = [
     pool ? `${t.wish(text.wishes.pools[pool])} · ${notice.label}` : notice.label,
     notice.detail,
     t.period(formatDateTime(notice.start), formatDateTime(notice.end)),
-    done === undefined ? undefined : done ? t.done : t.notDone,
+    done === true ? t.done : half ? t.half : done === false ? t.notDone : undefined,
     t.open,
   ]
     .filter(Boolean)
@@ -310,9 +320,11 @@ function TimelineBar({ notice, next, now, left, width, top, done, onOpen }: BarP
       >
         {notice.image && <Strip image={notice.image} wish={notice.wish} />}
         <span className="sticky left-0 flex min-w-0 items-center gap-1.5 px-2.5">
-          {done !== undefined &&
+          {(done !== undefined || half) &&
             (done ? (
               <CircleCheck aria-hidden size={14} className="flex-none text-(--ok)" />
+            ) : half ? (
+              <CircleCheck aria-hidden size={14} className="flex-none text-(--warn)" />
             ) : (
               <Circle aria-hidden size={14} className="flex-none text-muted" />
             ))}

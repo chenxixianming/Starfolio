@@ -28,9 +28,9 @@ import { ResinPlanCard } from "./ResinPlanCard"
 import { ReviewNotices } from "./ReviewNotices"
 
 /**
- * The account overview, as in the design: account, totals, today's tasks and
- * challenges, the to-do card and the resin plan, the world, then the history. Blocks are direct children of the
- * page's root so they rise in one after another.
+ * The account overview: account, totals, the event calendar, today's tasks,
+ * the to-do card and the resin plan, the world, then the history. Blocks are
+ * direct children of the page's root so they rise in one after another.
  */
 export function OverviewPage() {
   const snapshots = useSnapshotStore(s => s.snapshots)
@@ -53,14 +53,15 @@ export function OverviewPage() {
   ) {
     setShown(current)
   }
-  const { snapshot, list, older, entry, selected } = shown ?? {}
+  const now = useNow()
+  const { snapshot, list, entry, selected } = shown ?? {}
   const account = snapshot?.hasRaw && entry?.status === "ready" ? entry.account : undefined
   const latest =
     snapshot !== undefined && list !== undefined && isNewest(snapshot, list, selected ?? null)
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4.5 p-6">
-      <Header snapshot={snapshot} list={list} />
+      <Header snapshot={snapshot} list={list} account={account} now={now} />
       {snapshots && <ReviewNotices snapshots={snapshots} />}
       {loadError && !snapshots && (
         <Notice tone="err" title={text.overview.loadFailed} detail={loadError} />
@@ -82,9 +83,19 @@ export function OverviewPage() {
           {entry?.status === "failed" && (
             <Notice tone="err" title={text.snapshot.loadFailed} detail={entry.message} />
           )}
-          <CountTiles snapshot={snapshot} older={older ?? []} account={account} />
-          {account && <TodayBlocks account={account} snapshot={snapshot} latest={latest} />}
-          {account && <WorldBlocks account={account} uid={snapshot.uid} />}
+          <CountTiles snapshot={snapshot} account={account} now={now} />
+          {account && (
+            <NoticesBlock
+              account={account}
+              uid={snapshot.uid}
+              takenAt={snapshot.takenAt}
+              now={now}
+            />
+          )}
+          {account && (
+            <TodayBlocks account={account} snapshot={snapshot} latest={latest} now={now} />
+          )}
+          {account && <WorldBlocks account={account} />}
           <History snapshots={list} />
         </>
       )}
@@ -93,8 +104,17 @@ export function OverviewPage() {
 }
 
 /** The title, the source and how many snapshots the account has, not counting head rows. */
-function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) {
-  const now = useNow()
+function Header({
+  snapshot,
+  list,
+  account,
+  now,
+}: {
+  snapshot?: Snapshot
+  list?: Snapshot[]
+  account?: Account
+  now: number
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-col">
@@ -106,7 +126,7 @@ function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) 
         )}
       </div>
       <div className="flex min-w-0 flex-1 justify-center px-4">
-        <Countdowns now={now} />
+        <Countdowns now={now} account={account} takenAt={snapshot?.takenAt} />
       </div>
       <div className="flex flex-wrap gap-2">
         <ChallengeHistory uid={snapshot?.uid ?? null} />
@@ -115,29 +135,44 @@ function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) 
   )
 }
 
+/** The event calendar, above the daily card. */
+function NoticesBlock({
+  account,
+  uid,
+  takenAt,
+  now,
+}: {
+  account: Account
+  uid: number | null
+  takenAt: number
+  now: number
+}) {
+  return <NoticesCard account={account} uid={uid} takenAt={takenAt} now={now} />
+}
+
 type TodayProps = {
   account: Account
   snapshot: Snapshot
   /** Whether it is the account's newest snapshot, the only one with the to-do card and the resin plan. */
   latest: boolean
+  now: number
 }
 
 /**
  * Today's tasks, then the to-do card next to the resin plan, those two for
  * the newest snapshot only.
  */
-function TodayBlocks({ account, snapshot, latest }: TodayProps) {
+function TodayBlocks({ account, snapshot, latest, now }: TodayProps) {
   return (
     <>
       <DailyCard account={account} takenAt={snapshot.takenAt} />
-      {latest ? <Plans account={account} snapshot={snapshot} /> : <LatestOnly />}
+      {latest ? <Plans account={account} snapshot={snapshot} now={now} /> : <LatestOnly />}
     </>
   )
 }
 
 /** The to-do card and the resin plan, of the newest snapshot. */
-function Plans({ account, snapshot }: { account: Account; snapshot: Snapshot }) {
-  const now = useNow()
+function Plans({ account, snapshot, now }: { account: Account; snapshot: Snapshot; now: number }) {
   const board = useTaskBoard(account, snapshot.uid, now)
   return (
     <div className="flex flex-wrap items-start gap-4">
@@ -165,14 +200,12 @@ function LatestOnly() {
   )
 }
 
-/** Exploration, anecdotes and the event calendar. */
-function WorldBlocks({ account, uid }: { account: Account; uid: number | null }) {
-  const now = useNow()
+/** Exploration and anecdotes. */
+function WorldBlocks({ account }: { account: Account }) {
   return (
     <>
       <RegionGrid account={account} />
       <AnecdoteCard account={account} />
-      <NoticesCard account={account} uid={uid} now={now} />
     </>
   )
 }
