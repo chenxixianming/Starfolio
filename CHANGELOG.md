@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [0.8.6-alpha2] - 2026-12-09
+
+### 变更
+
+- 添加角色时，“同时添加装备的武器”移到角色编辑窗口右上角；默认勾选，点“完成”时添加，取消则只撤销角色。
+
 ## [0.8.6-alpha1] - 2026-12-09
 
 ### 新增
@@ -548,7 +554,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...HEAD
+[0.8.6-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...v0.8.6-alpha2
 [0.8.6-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...v0.8.6-alpha1
 [0.8.5-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta1...v0.8.5-beta2
 [0.8.5-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-alpha1...v0.8.5-beta1
