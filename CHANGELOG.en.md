@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.6-beta1] - 2026-12-09
+
 ### Added
 
 - The home event calendar now reads the in-game notices, showing current wishes and events with details, images, Adventure Rank requirements, rate-up characters and weapons, and links to the to-do list.
@@ -689,7 +691,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...HEAD
+[0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1
 [0.8.6-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...v0.8.6-alpha2
 [0.8.6-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...v0.8.6-alpha1
 [0.8.5-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta1...v0.8.5-beta2

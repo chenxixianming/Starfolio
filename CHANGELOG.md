@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.8.6-beta1] - 2026-12-09
+
 ### 新增
 
 - 首页活动日历改为读取游戏内公告，显示当前卡池和活动，可查看公告详情、图片、冒险等阶要求和概率提升角色/武器，并与待办联动。
@@ -559,7 +561,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta1...HEAD
+[0.8.6-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha2...v0.8.6-beta1
 [0.8.6-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-alpha1...v0.8.6-alpha2
 [0.8.6-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...v0.8.6-alpha1
 [0.8.5-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta1...v0.8.5-beta2
