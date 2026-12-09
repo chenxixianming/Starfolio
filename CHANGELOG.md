@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.8.5-beta2] - 2026-12-09
+
 ### 变更
 
 - 武器页的“显示可精炼”改为与“仅显示未装备”相同的勾选按钮样式。
@@ -530,7 +532,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta2...HEAD
+[0.8.5-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-beta1...v0.8.5-beta2
 [0.8.5-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-alpha1...v0.8.5-beta1
 [0.8.5-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.5-alpha1
 [0.8.4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-beta1...v0.8.4
