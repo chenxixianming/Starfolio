@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.8.5-alpha1] - 2026-12-09
+
 ### 变更
 
 - 左侧标签栏改为平铺列表，移除“账号数据”和“养成”分类标题。
@@ -518,7 +520,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.5-alpha1...HEAD
+[0.8.5-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.5-alpha1
 [0.8.4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-beta1...v0.8.4
 [0.8.4-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4-alpha1...v0.8.4-beta1
 [0.8.4-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.3...v0.8.4-alpha1
