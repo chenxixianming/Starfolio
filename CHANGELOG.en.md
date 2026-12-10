@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.7-beta2] - 2026-12-10
+
+### Changed
+
+- The home Expeditions row shows an empty circle beside its label and "To collect" after the avatars once every dispatch is done; while running it shows a green check and the time left, without the old "all done" count.
+
 ## [0.8.7-alpha1] - 2026-12-10
 
 ### Changed
@@ -775,7 +781,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...HEAD
+[0.8.7-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...v0.8.7-beta2
 [0.8.7-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7-alpha1
 [0.8.6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.6
 [0.8.6-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...v0.8.6-beta6
