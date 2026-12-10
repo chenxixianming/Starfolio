@@ -3,38 +3,16 @@
 
 import { Circle, CircleCheck } from "lucide-react"
 import type { ReactNode } from "react"
-import { CardHeader } from "@/components/CardHeader"
 import { GameIcon } from "@/components/GameIcon"
-import { Panel } from "@/components/Panel"
 import { Tip } from "@/components/Tip"
-import type { Account, Tasks } from "@/domain/account"
+import type { Tasks } from "@/domain/account"
 import { lookup } from "@/domain/names"
 import { formatCountdown } from "@/features/tasks/taskText"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
-import { formatDateTime, formatMonthDay, formatTime } from "@/lib/format"
-import { useNow } from "@/lib/useNow"
+import { formatDateTime } from "@/lib/format"
 
 const t = text.daily
-
-type CardProps = { account: Account; takenAt: number }
-
-const monthDayTime = (ms: number) => `${formatMonthDay(ms)} ${formatTime(ms)}`
-
-/** The expedition dispatch, the last row of the daily card after the other counters moved. */
-export function DailyCard({ account, takenAt }: CardProps) {
-  const now = useNow()
-  return (
-    <Panel aria-label={t.title} className="min-w-0 gap-0 px-[18px] pt-3.5 pb-2">
-      <CardHeader title={t.title}>
-        <span className="tabular text-[12px] text-muted">{t.asOf(monthDayTime(takenAt))}</span>
-      </CardHeader>
-      <div className="grid grid-cols-[minmax(76px,max-content)_minmax(0,1fr)] gap-x-3.5">
-        <Expeditions expeditions={account.tasks?.expeditions} now={now} />
-      </div>
-    </Panel>
-  )
-}
 
 type RowProps = {
   label: string
@@ -52,7 +30,7 @@ function Row({ label, status, tip, className, children }: RowProps) {
       as="div"
       content={tip}
       className={cn(
-        "col-span-full grid min-h-[46px] grid-cols-subgrid items-center border-(--separator) border-t py-1.5 text-[13px]",
+        "grid min-h-[46px] grid-cols-[minmax(76px,max-content)_minmax(0,1fr)] items-center gap-x-3.5 border-(--separator) border-t py-1.5 text-[13px]",
         className,
       )}
     >
@@ -73,7 +51,13 @@ function Missing({ label, tip }: { label: string; tip?: string }) {
   )
 }
 
-function Expeditions({ expeditions, now }: { expeditions: Tasks["expeditions"]; now: number }) {
+export function ExpeditionRow({
+  expeditions,
+  now,
+}: {
+  expeditions: Tasks["expeditions"]
+  now: number
+}) {
   if (!expeditions) return <Missing label={t.expeditions} />
   if (expeditions.length === 0) {
     return (

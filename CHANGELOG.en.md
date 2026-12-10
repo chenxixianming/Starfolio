@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.7-beta3] - 2026-12-10
+
+### Fixed
+
+- Moved expeditions back to the top of the home event calendar, keeping character portraits, the collection badge and the countdown.
+
 ## [0.8.7-beta2] - 2026-12-10
 
 ### Changed
@@ -781,7 +787,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...HEAD
+[0.8.7-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...v0.8.7-beta3
 [0.8.7-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...v0.8.7-beta2
 [0.8.7-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7-alpha1
 [0.8.6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.6

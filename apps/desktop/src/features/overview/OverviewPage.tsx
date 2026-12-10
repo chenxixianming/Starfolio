@@ -19,7 +19,6 @@ import { AccountCard } from "./AccountCard"
 import { AnecdoteCard } from "./AnecdoteCard"
 import { ChallengeHistory } from "./ChallengeHistory"
 import { CountTiles } from "./CountTiles"
-import { DailyCard } from "./DailyCard"
 import { useEmptyBody } from "./emptyBody"
 import { MonthTable } from "./MonthTable"
 import { RecentSnapshots, sourceLabel } from "./RecentSnapshots"
@@ -28,7 +27,7 @@ import { ResinPlanCard } from "./ResinPlanCard"
 import { ReviewNotices } from "./ReviewNotices"
 
 /**
- * The account overview: account, totals, the event calendar, today's tasks,
+ * The account overview: account, totals, the event calendar,
  * the to-do card and the resin plan, the world, then the history. Blocks are
  * direct children of the page's root so they rise in one after another.
  */
@@ -85,16 +84,15 @@ export function OverviewPage() {
           )}
           <CountTiles snapshot={snapshot} account={account} now={now} />
           {account && (
-            <NoticesBlock
+            <NoticesCard
               account={account}
               uid={snapshot.uid}
               takenAt={snapshot.takenAt}
               now={now}
             />
           )}
-          {account && (
-            <TodayBlocks account={account} snapshot={snapshot} latest={latest} now={now} />
-          )}
+          {account &&
+            (latest ? <Plans account={account} snapshot={snapshot} now={now} /> : <LatestOnly />)}
           {account && <WorldBlocks account={account} />}
           <History snapshots={list} now={now} />
         </>
@@ -132,42 +130,6 @@ function Header({
         <ChallengeHistory uid={snapshot?.uid ?? null} />
       </div>
     </div>
-  )
-}
-
-/** The event calendar, above the daily card. */
-function NoticesBlock({
-  account,
-  uid,
-  takenAt,
-  now,
-}: {
-  account: Account
-  uid: number | null
-  takenAt: number
-  now: number
-}) {
-  return <NoticesCard account={account} uid={uid} takenAt={takenAt} now={now} />
-}
-
-type TodayProps = {
-  account: Account
-  snapshot: Snapshot
-  /** Whether it is the account's newest snapshot, the only one with the to-do card and the resin plan. */
-  latest: boolean
-  now: number
-}
-
-/**
- * Today's tasks, then the to-do card next to the resin plan, those two for
- * the newest snapshot only.
- */
-function TodayBlocks({ account, snapshot, latest, now }: TodayProps) {
-  return (
-    <>
-      <DailyCard account={account} takenAt={snapshot.takenAt} />
-      {latest ? <Plans account={account} snapshot={snapshot} now={now} /> : <LatestOnly />}
-    </>
   )
 }
 
