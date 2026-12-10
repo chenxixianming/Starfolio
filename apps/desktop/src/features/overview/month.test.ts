@@ -3,11 +3,11 @@
 
 import { describe, expect, it } from "vitest"
 import type { Snapshot, Summary } from "@/lib/backend"
-import { monthBounds, monthOf, monthRows } from "./month"
+import { monthBounds, monthGains, monthOf } from "./month"
 
-/** Local time in November 2026 unless another month (0-based) is given. */
-const at = (day: number, hour = 12, month = 10, year = 2026) =>
-  new Date(year, month, day, hour).getTime()
+/** A moment given in China time (UTC+8). */
+const cst = (year: number, month: number, day: number, hour: number, minute = 0) =>
+  Date.UTC(year, month - 1, day, hour - 8, minute)
 
 const snapshot = (takenAt: number, summary: Partial<Summary>): Snapshot => ({
   id: takenAt,
@@ -33,78 +33,89 @@ const snapshot = (takenAt: number, summary: Partial<Summary>): Snapshot => ({
   live: false,
 })
 
-const november = monthOf(at(1))
+const november = 2026 * 12 + 10
+const december = 2026 * 12 + 11
 
-describe("monthRows", () => {
-  it("lists the month's days with snapshots, newest first, by each day's last snapshot", () => {
-    const snapshots = [
-      snapshot(at(1, 9, 11), { primogems: 999 }),
-      snapshot(at(5), { primogems: 150 }),
-      snapshot(at(2, 21), { primogems: 150 }),
-      snapshot(at(2, 9), { primogems: 120 }),
-      snapshot(at(31, 12, 9), { primogems: 100 }),
-    ]
-    const rows = monthRows(snapshots, november)
-    expect(rows.map(row => row.day)).toEqual([at(5, 0), at(2, 0)])
-    expect(rows.map(row => row.primogems)).toEqual([
-      { value: 150, delta: 0 },
-      { value: 150, delta: 50 },
-    ])
-  })
-
-  it("compares each column with the last earlier day that had it", () => {
-    const snapshots = [
-      snapshot(at(3), { mora: 1500, artifacts4: 6, artifacts3: 6, essence: 52 }),
-      snapshot(at(2), { artifacts4: 5, artifacts3: 6, essence: 40 }),
-      snapshot(at(1), { mora: 1000 }),
-    ]
-    const [third, second, first] = monthRows(snapshots, november)
-    expect(third).toEqual({
-      day: at(3, 0),
-      primogems: null,
-      mora: { value: 1500, delta: 500 },
-      artifacts4: { value: 6, delta: 1 },
-      artifacts3: { value: 6, delta: 0 },
-      essence: { value: 52, delta: 12 },
-    })
-    expect(second?.mora).toBeNull()
-    expect(second?.essence).toEqual({ value: 40, delta: null })
-    expect(first?.mora).toEqual({ value: 1000, delta: null })
-  })
-
-  it("keeps a value read earlier in the day when a later file lacks it", () => {
-    const snapshots = [snapshot(at(2, 20), {}), snapshot(at(2, 8), { mora: 100 })]
-    expect(monthRows(snapshots, november)[0]?.mora).toEqual({ value: 100, delta: null })
-  })
-
-  it("takes the later import when two snapshots share a time", () => {
-    const snapshots = [
-      { ...snapshot(at(2), { mora: 200 }), id: 2 },
-      { ...snapshot(at(2), { mora: 100 }), id: 1 },
-    ]
-    expect(monthRows(snapshots, november)[0]?.mora).toEqual({ value: 200, delta: null })
-  })
-
-  it("takes a file without any 4-star or 3-star artifact as filtered, not as zero", () => {
-    const snapshots = [
-      snapshot(at(3), { artifacts4: 0, artifacts3: 0 }),
-      snapshot(at(2), { artifacts4: 5, artifacts3: 7 }),
-    ]
-    const [third] = monthRows(snapshots, november)
-    expect(third?.artifacts4).toBeNull()
-    expect(third?.artifacts3).toBeNull()
-  })
-
-  it("has no rows for a month without snapshots", () => {
-    const snapshots = [snapshot(at(1, 12, 11), { mora: 2 }), snapshot(at(1, 12, 9), { mora: 1 })]
-    expect(monthRows(snapshots, november)).toEqual([])
+describe("the game month", () => {
+  it("turns at 04:00 on the 1st", () => {
+    expect(monthOf(cst(2026, 12, 1, 3, 59))).toBe(november)
+    expect(monthOf(cst(2026, 12, 1, 4))).toBe(december)
   })
 })
 
 describe("monthBounds", () => {
-  it("spans the months of the oldest and newest snapshot", () => {
-    const snapshots = [snapshot(at(16), {}), snapshot(at(20, 12, 11, 2025), {})]
-    expect(monthBounds(snapshots)).toEqual({ first: 2025 * 12 + 11, last: 2026 * 12 + 10 })
-    expect(monthBounds([])).toBeNull()
+  it("spans the snapshots' months and includes the current one", () => {
+    const snapshots = [snapshot(cst(2026, 11, 20, 12), {}), snapshot(cst(2026, 12, 2, 12), {})]
+    expect(monthBounds(snapshots, cst(2026, 12, 10, 12))).toEqual({
+      first: november,
+      last: december,
+    })
+    expect(monthBounds(snapshots, cst(2027, 1, 5, 12))).toEqual({
+      first: november,
+      last: 2027 * 12,
+    })
+    expect(monthBounds([], cst(2026, 12, 10, 12))).toBeNull()
+  })
+})
+
+describe("monthGains", () => {
+  it("adds only increases and ignores decreases", () => {
+    const snapshots = [
+      snapshot(cst(2026, 11, 30, 12), { mora: 1000, primogems: 100 }),
+      snapshot(cst(2026, 12, 2, 12), { mora: 1500, primogems: 160 }),
+      snapshot(cst(2026, 12, 5, 12), { mora: 1200, primogems: 150 }),
+      snapshot(cst(2026, 12, 6, 12), { mora: 1300, primogems: 180 }),
+      snapshot(cst(2026, 12, 31, 23), { mora: 1400, primogems: 190 }),
+      snapshot(cst(2027, 1, 1, 4), { mora: 10_000, primogems: 1000 }),
+    ]
+    expect(monthGains(snapshots, december)).toEqual({
+      primogems: 60 + 30 + 10,
+      mora: 500 + 100 + 100,
+      primogemsKnown: true,
+      moraKnown: true,
+    })
+  })
+
+  it("counts the first value after the month starts as the baseline", () => {
+    const snapshots = [
+      snapshot(cst(2026, 12, 2, 12), { mora: 1000, primogems: 100 }),
+      snapshot(cst(2026, 12, 3, 12), { mora: 1200, primogems: 130 }),
+      snapshot(cst(2026, 12, 4, 12), { mora: 900, primogems: 90 }),
+    ]
+    expect(monthGains(snapshots, december)).toEqual({
+      primogems: 30,
+      mora: 200,
+      primogemsKnown: true,
+      moraKnown: true,
+    })
+  })
+
+  it("skips missing values and reports a month without them", () => {
+    const snapshots = [
+      snapshot(cst(2026, 12, 2, 12), { mora: 1000 }),
+      snapshot(cst(2026, 12, 3, 12), { mora: 1200, primogems: null }),
+      snapshot(cst(2026, 12, 4, 12), { mora: 1300, primogems: 50 }),
+    ]
+    expect(monthGains(snapshots, december)).toMatchObject({
+      mora: 300,
+      primogems: 0,
+      primogemsKnown: true,
+    })
+    expect(monthGains([], december)).toEqual({
+      primogems: 0,
+      mora: 0,
+      primogemsKnown: false,
+      moraKnown: false,
+    })
+  })
+
+  it("puts a snapshot before 04:00 in the month before", () => {
+    const snapshots = [
+      snapshot(cst(2026, 11, 30, 12), { mora: 1000 }),
+      snapshot(cst(2026, 12, 1, 3, 59), { mora: 1100 }),
+      snapshot(cst(2026, 12, 1, 4), { mora: 1200 }),
+    ]
+    expect(monthGains(snapshots, november).mora).toBe(100)
+    expect(monthGains(snapshots, december).mora).toBe(100)
   })
 })

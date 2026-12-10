@@ -96,7 +96,7 @@ export function OverviewPage() {
             <TodayBlocks account={account} snapshot={snapshot} latest={latest} now={now} />
           )}
           {account && <WorldBlocks account={account} />}
-          <History snapshots={list} />
+          <History snapshots={list} now={now} />
         </>
       )}
     </div>
@@ -211,11 +211,11 @@ function WorldBlocks({ account }: { account: Account }) {
 }
 
 /** The monthly analysis on the left, the snapshot list on the right; all of one account. */
-function History({ snapshots }: { snapshots: Snapshot[] }) {
+function History({ snapshots, now }: { snapshots: Snapshot[]; now: number }) {
   return (
     <div className="flex flex-wrap items-start gap-4">
       <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-4">
-        <MonthTable snapshots={snapshots} />
+        <MonthTable snapshots={snapshots} now={now} />
       </div>
       <div className="min-w-0 flex-[1_1_300px]">
         <RecentSnapshots snapshots={snapshots} />

@@ -1,88 +1,120 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { Button, Popover } from "@heroui/react"
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import { type ReactNode, useMemo, useState } from "react"
-import { Delta } from "@/components/Delta"
 import { Panel } from "@/components/Panel"
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
 import { cn } from "@/lib/cn"
-import { formatAmount, formatMonthDay, formatNumber, signedDelta } from "@/lib/format"
-import { type Cell, monthBounds, monthRows } from "./month"
+import { formatAmount, formatNumber } from "@/lib/format"
+import { monthBounds, monthGains } from "./month"
 
-const COLUMNS =
-  "grid grid-cols-[64px_minmax(110px,1fr)_minmax(130px,1fr)_minmax(170px,1.4fr)_minmax(110px,1fr)] gap-3"
+const t = text.month
 
-/** Day by day in one month: Primogems, Mora, 4★ and 3★ artifacts and Sanctifying Essence. */
-export function MonthTable({ snapshots }: { snapshots: Snapshot[] }) {
-  const bounds = useMemo(() => monthBounds(snapshots), [snapshots])
-  /** null follows the newest snapshot's month. */
+/** The Primogems and Mora gained in one month, with a month picker for earlier ones. */
+export function MonthTable({ snapshots, now }: { snapshots: Snapshot[]; now: number }) {
+  const bounds = useMemo(() => monthBounds(snapshots, now), [snapshots, now])
+  /** null follows the newest month. */
   const [picked, setPicked] = useState<number | null>(null)
-  const first = bounds?.first ?? 0
-  const last = bounds?.last ?? 0
-  const month = Math.min(Math.max(picked ?? last, first), last)
-  const rows = useMemo(() => monthRows(snapshots, month), [snapshots, month])
+  const [open, setOpen] = useState(false)
   if (!bounds) return null
+  const month = Math.min(Math.max(picked ?? bounds.last, bounds.first), bounds.last)
+  const gain = monthGains(snapshots, month)
+  const label = (value: number) => t.label(Math.floor(value / 12), (value % 12) + 1)
+  const months = Array.from({ length: bounds.last - bounds.first + 1 }, (_, i) => bounds.last - i)
 
   return (
-    <Panel aria-label={text.month.title} className="gap-3 px-4 py-3.5">
+    <Panel aria-label={t.title} className="gap-3 px-4 py-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold text-[15px]">{text.month.title}</h2>
+        <h2 className="font-semibold text-[15px]">{t.title}</h2>
         <div className="flex items-center gap-1">
           <StepButton
-            label={text.month.previous}
-            disabled={month <= first}
+            label={t.previous}
+            disabled={month <= bounds.first}
             onClick={() => setPicked(month - 1)}
           >
             <ChevronLeft aria-hidden className="size-4" />
           </StepButton>
-          <span className="tabular min-w-24 text-center font-medium text-sm">
-            {text.month.label(Math.floor(month / 12), (month % 12) + 1)}
-          </span>
+          <Popover isOpen={open} onOpenChange={setOpen}>
+            <Button
+              variant="outline"
+              aria-label={t.choose}
+              className="btn-s min-w-0 gap-1 px-2 text-[13px]"
+            >
+              {label(month)}
+              <ChevronDown aria-hidden className="size-3.5" />
+            </Button>
+            <Popover.Content
+              placement="bottom end"
+              offset={6}
+              className="pop max-h-[320px] w-[210px] overflow-y-auto"
+            >
+              <Popover.Dialog
+                aria-label={t.choose}
+                className="pop-pad flex flex-col gap-0.5 p-2 text-[13px] outline-none"
+              >
+                {months.map(value => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => {
+                      setPicked(value)
+                      setOpen(false)
+                    }}
+                    className={cn(
+                      "h-8 cursor-pointer rounded-[6px] px-2 text-left transition-colors hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-(--focus)",
+                      value === month && "bg-(--accent-soft) font-medium text-(--accent-text)",
+                    )}
+                  >
+                    {label(value)}
+                  </button>
+                ))}
+              </Popover.Dialog>
+            </Popover.Content>
+          </Popover>
           <StepButton
-            label={text.month.next}
-            disabled={month >= last}
+            label={t.next}
+            disabled={month >= bounds.last}
             onClick={() => setPicked(month + 1)}
           >
             <ChevronRight aria-hidden className="size-4" />
           </StepButton>
         </div>
       </div>
-      {rows.length === 0 ? (
-        <p className="text-[13px] text-muted">{text.month.empty}</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <div className="min-w-[640px] text-[13px]">
-            <div
-              className={cn(
-                COLUMNS,
-                "glass-inset rounded-[8px] bg-surface-secondary px-2.5 py-2 text-[12px] text-muted",
-              )}
-            >
-              <span>{text.month.date}</span>
-              <span>{text.month.primogems}</span>
-              <span>{text.month.mora}</span>
-              <span>{text.month.lowArtifacts}</span>
-              <span>{text.month.essence}</span>
-            </div>
-            {rows.map(row => (
-              <div
-                key={row.day}
-                data-rise
-                className={cn(COLUMNS, "tabular border-(--separator) border-b p-2.5")}
-              >
-                <span className="font-medium">{formatMonthDay(row.day)}</span>
-                <Value cell={row.primogems} format={formatNumber} />
-                <Value cell={row.mora} format={formatAmount} />
-                <LowArtifacts four={row.artifacts4} three={row.artifacts3} />
-                <Value cell={row.essence} format={formatNumber} />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <p className="-mt-1 text-[12px] text-muted">{t.note}</p>
+      <div className="grid grid-cols-2 gap-3 text-[13px]">
+        <Gain
+          label={t.primogems}
+          value={gain.primogemsKnown ? `+${formatNumber(gain.primogems)}` : t.none}
+          known={gain.primogemsKnown}
+        />
+        <Gain
+          label={t.mora}
+          value={gain.moraKnown ? `+${formatAmount(gain.mora)}` : t.none}
+          known={gain.moraKnown}
+        />
+      </div>
     </Panel>
+  )
+}
+
+type GainProps = { label: string; value: string; known: boolean }
+
+function Gain({ label, value, known }: GainProps) {
+  return (
+    <div className="glass-inset flex flex-col gap-1 rounded-[8px] bg-surface-secondary px-3 py-2.5">
+      <span className="text-[12px] text-muted">{label}</span>
+      <span
+        className={cn(
+          "tabular font-semibold text-[22px] leading-tight",
+          known ? "text-(--ok)" : "text-muted",
+        )}
+      >
+        {value}
+      </span>
+    </div>
   )
 }
 
@@ -104,39 +136,5 @@ function StepButton({ label, disabled, onClick, children }: StepProps) {
     >
       {children}
     </button>
-  )
-}
-
-function Change({ value }: { value: number }) {
-  return <Delta signed={signedDelta(value)} className="text-[12px]" />
-}
-
-function Value({ cell, format }: { cell: Cell | null; format: (n: number) => string }) {
-  if (!cell) return <span className="text-muted">{text.month.none}</span>
-  return (
-    <span>
-      {format(cell.value)} {cell.delta !== null && <Change value={cell.delta} />}
-    </span>
-  )
-}
-
-/** "52×4★ · 76×3★" with "+6 · +9", or a single 0 when neither changed. */
-function LowArtifacts({ four, three }: { four: Cell | null; three: Cell | null }) {
-  if (!four || !three) return <span className="text-muted">{text.month.none}</span>
-  const value = text.month.lowArtifactsValue(formatNumber(four.value), formatNumber(three.value))
-  if (four.delta === null || three.delta === null) return <span>{value}</span>
-  return (
-    <span>
-      {value}{" "}
-      {four.delta === 0 && three.delta === 0 ? (
-        <Change value={0} />
-      ) : (
-        <>
-          <Change value={four.delta} />
-          <span className="text-[12px] text-muted"> · </span>
-          <Change value={three.delta} />
-        </>
-      )}
-    </span>
   )
 }
