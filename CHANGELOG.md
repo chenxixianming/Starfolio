@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [0.8.7-beta1] - 2026-12-10
+
+### 变更
+
+- 首页活动日历用一行显示探索派遣是否全部完成，移除独立的“日常”卡片。
+
 ## [0.8.7-alpha1] - 2026-12-10
 
 ### 变更
@@ -645,7 +651,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta1...HEAD
+[0.8.7-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...v0.8.7-beta1
 [0.8.7-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7-alpha1
 [0.8.6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.6
 [0.8.6-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...v0.8.6-beta6

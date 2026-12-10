@@ -32,6 +32,8 @@ import { cn } from "@/lib/cn"
 import { formatDateTime, formatTime } from "@/lib/format"
 import { useNoticeStore, useNotices } from "@/stores/noticeStore"
 
+import { ExpeditionRow } from "./ExpeditionRow"
+
 const t = text.home.notices
 const DAY = 86_400_000
 const DAY_WIDTH = 40
@@ -75,6 +77,7 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
           </Tip>
         )}
       </CardHeader>
+      {account && <ExpeditionRow expeditions={account.tasks?.expeditions} now={now} />}
       {shown.length === 0 ? (
         <EmptyLine>{fetchedAt === null ? (failed ? t.failed : t.reading) : t.none}</EmptyLine>
       ) : account ? (
