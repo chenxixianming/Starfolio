@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.8.7-alpha1] - 2026-12-10
+
+### 变更
+
+- 首页“月度分析”改为统计所选月份从 1 日 04:00 起获取的原石和摩拉，只累计增加、忽略减少。
+- 月度分析右上角新增月份选择按钮，可查看历史月份。
+
 ## [0.8.6] - 2026-12-09
 
 ### 新增
@@ -638,7 +645,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...HEAD
+[0.8.7-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7-alpha1
 [0.8.6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.6
 [0.8.6-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...v0.8.6-beta6
 [0.8.6-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...v0.8.6-beta5

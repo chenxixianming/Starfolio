@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.7-alpha1] - 2026-12-10
+
+### Changed
+
+- The home "Monthly summary" now totals the Primogems and Mora gained in the chosen month since 04:00 on its 1st, counting only increases.
+- A month picker in the card's top right opens earlier months.
+
 ## [0.8.6] - 2026-12-09
 
 ### Added
@@ -768,7 +775,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...HEAD
+[0.8.7-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7-alpha1
 [0.8.6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.4...v0.8.6
 [0.8.6-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta5...v0.8.6-beta6
 [0.8.6-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6-beta4...v0.8.6-beta5
