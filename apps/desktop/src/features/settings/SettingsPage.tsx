@@ -20,6 +20,7 @@ import type { NumberStyle } from "@/lib/format"
 import { receiver } from "@/lib/platform"
 import { type ThemeMode, useAppearanceStore } from "@/stores/appearanceStore"
 import { useCaptureStore } from "@/stores/captureStore"
+import { useNoticeStore } from "@/stores/noticeStore"
 import { useRestartStore } from "@/stores/restartStore"
 import { useWishStore } from "@/stores/wishStore"
 import { CaptureMethodRows } from "./CaptureMethod"
@@ -54,6 +55,7 @@ export function SettingsPage() {
       <h1 className="font-semibold text-[20px] leading-[1.3]">{text.settings.title}</h1>
       <Devices />
       {!receiver && <SyncSection />}
+      <CalendarSection />
       <WishSection />
       {!receiver && <VideoKeysSection />}
       {receiver ? (
@@ -69,6 +71,22 @@ export function SettingsPage() {
       )}
       <AppearancePanel />
     </div>
+  )
+}
+
+function CalendarSection() {
+  const enabled = useNoticeStore(s => s.commissionsAtFour)
+  const t = text.home.notices
+  return (
+    <Section title={t.title}>
+      <Row title={t.commissionsAtFour} hint={t.commissionsAtFourHint}>
+        <Switch
+          checked={enabled}
+          label={t.commissionsAtFour}
+          onChange={useNoticeStore.getState().setCommissionsAtFour}
+        />
+      </Row>
+    </Section>
   )
 }
 

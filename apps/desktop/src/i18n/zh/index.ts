@@ -103,6 +103,9 @@ export const zh = {
     tasksLeft: (n: number) => `待办剩余 ${n} 项`,
     tasksDone: "待办均已完成",
     notices: {
+      commissionsAtFour: "每日委托达到 4/4 时视为完成",
+      commissionsAtFourHint:
+        "开启后，日历在四项委托全部完成时打勾。关闭时，日历在确认已领取凯瑟琳奖励后打勾。",
       title: "日历",
       source: "来自游戏内公告，每 3 小时读取一次",
       readAt: (when: string) => `${when} 读取`,

@@ -138,6 +138,28 @@ describe("the challenge periods", () => {
     })
   })
 
+  it("optionally checks off 4/4 without claiming the reward or carrying it past reset", () => {
+    const withProgress = (finished: number, claimed = false) =>
+      account({ tasks: { commissions: { finished, total: 4, claimed } } })
+    const row = (source: Account, enabled: boolean, takenAt = now) =>
+      challengeNotices(source, now, takenAt, enabled).find(n => n.challenge === "commissions")
+    const full = withProgress(4)
+    for (const [enabled, status] of [
+      [false, text.daily.commissionsClaimable],
+      [true, text.home.notices.done],
+    ] as const) {
+      const result = row(full, enabled)
+      expect(result?.done).toBe(enabled)
+      expect(result?.sections[0]?.lines[0]).toContain(status)
+    }
+    expect(row(withProgress(3), true)?.done).toBe(false)
+    expect(row(full, true, now - DAY)?.done).toBe(false)
+    expect(row(account(), true)?.done).toBeUndefined()
+    expect(row(withProgress(4, true), true)?.sections[0]?.lines[0]).toContain(
+      text.daily.commissionsClaimed,
+    )
+  })
+
   it("marks Paimon's Bargains done once every Fate with a limit is bought out", () => {
     const source = account({
       tasks: {

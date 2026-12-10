@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [0.8.7-beta4] - 2026-12-10
+
+### 新增
+
+- 在“设置 → 日历”中新增“每日委托达到 4/4 时视为完成”开关。默认关闭；开启后，日历在四项委托全部完成时打勾。
+
 ## [0.8.7-beta3] - 2026-12-10
 
 ### 修复
@@ -657,7 +663,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...HEAD
+[0.8.7-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...v0.8.7-beta4
 [0.8.7-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...v0.8.7-beta3
 [0.8.7-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...v0.8.7-beta2
 [0.8.7-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7-alpha1

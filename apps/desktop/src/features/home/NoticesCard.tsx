@@ -55,7 +55,12 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
   const fetchedAt = useNoticeStore(s => s.fetchedAt)
   const failed = useNoticeStore(s => s.failed)
   const [reset, setReset] = useState(0)
-  const shown = shownNotices(notices, now, challengeNotices(account, now, takenAt))
+  const commissionsAtFour = useNoticeStore(s => s.commissionsAtFour)
+  const shown = shownNotices(
+    notices,
+    now,
+    challengeNotices(account, now, takenAt, commissionsAtFour),
+  )
   return (
     <Panel aria-label={t.title} className="min-w-0 gap-2">
       <CardHeader title={t.title}>

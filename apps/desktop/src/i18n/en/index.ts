@@ -122,6 +122,9 @@ export const en: Text = {
     tasksLeft: (n: number) => `To-do: ${n} left`,
     tasksDone: "To-do: all done",
     notices: {
+      commissionsAtFour: "Mark Daily Commissions complete at 4/4",
+      commissionsAtFourHint:
+        "When enabled, the calendar checks off commissions once all four are done. When disabled, it waits for confirmation that Katheryne’s reward was collected.",
       title: "Calendar",
       source: "From the in-game notices, read every 3 hours",
       readAt: (when: string) => `Read ${when}`,

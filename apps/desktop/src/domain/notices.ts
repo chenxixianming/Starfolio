@@ -117,12 +117,15 @@ export function challengeNotices(
   account: Account | undefined,
   now: number,
   takenAt = now,
+  commissionsAtFour = false,
 ): ShownNotice[] {
   const abyss = account?.tasks?.abyss
   const theater = account?.endgame?.theater
   const shop = standing("shop", account, now)
   const commissions = account?.tasks?.commissions
   const commissionsNow = commissions ? currentCommissions(commissions, takenAt, now) : undefined
+  const doneAtFour =
+    commissionsAtFour && commissionsNow?.finished === 4 && commissionsNow.total === 4
   const bosses = account?.tasks?.weeklyBosses
   const bossesNow = bosses ? currentBosses(bosses, takenAt, now) : undefined
   const fates = shop.detail?.task === "shop" ? shop.detail.fates : undefined
@@ -130,7 +133,7 @@ export function challengeNotices(
     abyss: abyss ? allStars(abyss.stars, abyss.maxStars) : undefined,
     theater: theater ? allStars(theater.stars, theater.maxStars) : undefined,
     shop: shop.auto === "done" ? true : shop.auto === "notDone" ? false : undefined,
-    commissions: commissionsNow?.claimed,
+    commissions: doneAtFour || commissionsNow?.claimed,
     bosses: bossesNow ? bossesNow.limit > 0 && bossesNow.used >= bossesNow.limit : undefined,
   }
   const half =
@@ -168,9 +171,11 @@ export function challengeNotices(
               `${text.tasks.detail.count(commissionsNow.finished, commissionsNow.total)} · ${
                 commissionsNow.claimed
                   ? text.daily.commissionsClaimed
-                  : commissionsNow.finished >= commissionsNow.total
-                    ? text.daily.commissionsClaimable
-                    : text.daily.commissionsLeft(commissionsNow.total - commissionsNow.finished)
+                  : doneAtFour
+                    ? text.home.notices.done
+                    : commissionsNow.finished >= commissionsNow.total
+                      ? text.daily.commissionsClaimable
+                      : text.daily.commissionsLeft(commissionsNow.total - commissionsNow.finished)
               }`,
             ]
           : kind === "bosses" && bossesNow
