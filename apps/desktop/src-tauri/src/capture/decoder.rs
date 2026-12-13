@@ -339,10 +339,6 @@ impl Decoder {
                 }
             }
             self.furnishings.note(&classified);
-            let player = &self.player_data;
-            self.progress.teach(&mut classified, at_ms, || {
-                player.gi_player().and_then(|player| player.ar)
-            });
             self.events.merge(&mut classified);
             self.player_data.set_clock(at_ms / 1000);
             fed.applied = true;
@@ -352,10 +348,30 @@ impl Decoder {
             let mut applied = Vec::new();
             for (id, found) in classified {
                 let kind = found.kind();
-                if decode::apply_commands(&mut self.player_data, vec![(id, found)]).any() {
+                let changed = match &found {
+                    // Never train core on unverified lookalikes.
+                    CommandMatch::CommissionProgress(progress) => {
+                        self.progress.notify(id, progress, at_ms, || {
+                            self.player_data.gi_player().and_then(|player| player.ar)
+                        })
+                    }
+                    _ => {
+                        if let CommandMatch::Commissions(list) = &found {
+                            self.progress.list(list, at_ms);
+                        }
+                        decode::apply_commands(&mut self.player_data, vec![(id, found)]).any()
+                    }
+                };
+                if changed {
                     fed.data = true;
                     applied.push((id, kind));
                 }
+            }
+            if self.progress.claim(&commands, at_ms, || {
+                self.player_data.gi_player().and_then(|player| player.ar)
+            }) {
+                fed.data = true;
+                applied.push((commissions::FINAL_REWARD, "commission reward"));
             }
             self.causes.note(at_ms, &commands, &applied, &withheld);
             if cards {
@@ -437,6 +453,10 @@ impl Decoder {
             ..ExportSettings::for_tracker()
         };
         let (mut good, report) = self.player_data.export_at(&settings, now_ms);
+        // Include claim-only changes in both snapshots and live deltas.
+        if let Some(commissions) = self.progress.at(now_ms) {
+            good.gi_tasks.get_or_insert_default().commissions = Some(commissions);
+        }
         self.player_data.sharing().strip(&mut good);
         let keyed = keyed.then(|| self.player_data.keyed(&good));
         let left_out = (!report.is_empty()).then(|| report.summary());

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.7-beta5] - 2026-12-13
+
+### Fixed
+
+- Windows capture now records Katheryne’s final commission reward immediately, whether collected directly or after the handbook rewards. The optional 4/4 completion setting is unchanged.
+- Unrelated messages no longer lower daily commission progress or clear the claimed status.
+
 ## [0.8.7-beta4] - 2026-12-10
 
 ### Added
@@ -793,7 +800,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta5...HEAD
+[0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5
 [0.8.7-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...v0.8.7-beta4
 [0.8.7-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...v0.8.7-beta3
 [0.8.7-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...v0.8.7-beta2

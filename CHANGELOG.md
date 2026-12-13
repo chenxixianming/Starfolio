@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.8.7-beta5] - 2026-12-13
+
+### 修复
+
+- Windows 采集端现在能在凯瑟琳发放最终奖励时记录每日委托已领取，支持直接领取和先领手册奖励再领取。保留“每日委托达到 4/4 时视为完成”开关。
+- 修复无关消息导致每日委托进度回退、已领取标记消失的问题。
+
 ## [0.8.7-beta4] - 2026-12-10
 
 ### 新增
@@ -663,7 +670,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta5...HEAD
+[0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5
 [0.8.7-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...v0.8.7-beta4
 [0.8.7-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...v0.8.7-beta3
 [0.8.7-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-alpha1...v0.8.7-beta2

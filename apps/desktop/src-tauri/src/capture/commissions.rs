@@ -14,12 +14,12 @@
 //! table of their cities), so a number that is not that city is the count,
 //! and of two the other one is. With no number none are finished and no city
 //! is fixed. A lone number that is the list's city could be either, and stays
-//! unread until the day's progress notify, told at the login by [`Progress`],
-//! counts it.
+//! unread until [`Progress`] receives a verified progress notify.
 
 use std::collections::HashMap;
 
-use teyvatme_protocol::{CommandMatch, DailyCommissions, GameCommand};
+use teyvatme_core::good::GiCommissions;
+use teyvatme_protocol::{CommandMatch, CommissionProgress, DailyCommissions, GameCommand};
 
 use super::anecdotes::{Field, Value, parse};
 
@@ -143,114 +143,129 @@ fn varint(value: Value<'_>) -> Option<u64> {
     }
 }
 
-/// How many progress notifies upstream wants to agree with the list it holds
-/// before it believes them (`COMMISSION_AGREEMENTS` in teyvatme-core's
-/// player_data.rs, not public). Should it ask for more, the notify is
-/// learned later, as it was before.
-const AGREEMENTS: usize = 3;
+// 7.2, verified with both a direct claim and a separate handbook claim.
+// Only the progress notify (reward in field 4) and Katheryne's final reply
+// carry these meanings. The shape matcher also accepts unrelated 25995
+// messages and the final reply itself as progress candidates.
+const PROGRESS: u16 = 26315;
+pub const FINAL_REWARD: u16 = 26619;
+const REWARD_FIELD: u64 = 12;
 
-/// How long after a login's list its progress notify is still told by its
-/// reward: the game sends one just before the list and one right after it,
-/// and another message with the same reward only later (7.2: when
-/// Katheryne's reward is taken).
-const BESIDE_THE_LIST_MS: u64 = 1_000;
+/// China server reset at 04:00 UTC+8 (20:00 UTC on the previous date).
+fn game_day(ms: u64) -> u64 {
+    (ms / 1000 + 4 * 3600) / 86400
+}
 
-/// The day's progress notify, told at each login and taught to upstream at
-/// once.
-///
-/// Upstream learns which candidate is the notify only once three agree with
-/// the list it holds, all before the count moves: a list it cannot count, or
-/// a commission done soon after logging in, and it does not that session.
-/// At a login the game sends the notify just before the list and again right
-/// after it, with the day's count and whether Katheryne's reward was taken,
-/// and on it the id of that reward for the player's Adventure Rank, which
-/// nothing else sent then carries. Its count becomes the list's, and it is
-/// handed to upstream as many times as upstream needs to believe it.
+/// Keep verified progress separate from the upstream candidate learner.
+/// The list still goes to core for login completeness and as a fallback.
 pub struct Progress {
-    /// `[lowest, highest, reward id]` for each range of Adventure Ranks.
+    /// [lowest, highest, reward id] for each range of Adventure Ranks.
     rewards: Vec<[u32; 3]>,
-    /// This login's list as upstream holds it.
-    list: Option<DailyCommissions>,
-    /// When this login's list first came.
-    listed_at: Option<u64>,
-    /// The command this login's notifies come on.
-    notify: Option<u16>,
-    /// The notify upstream was taught, and its reward: upstream keeps what it
-    /// learned from one login to the next.
-    taught: Option<(u16, u32)>,
+    reward: Option<u32>,
+    total: u32,
+    day: Option<u64>,
+    current: Option<GiCommissions>,
 }
 
 impl Progress {
     pub fn new(rewards: Vec<[u32; 3]>) -> Self {
         Self {
             rewards,
-            list: None,
-            listed_at: None,
-            notify: None,
-            taught: None,
+            reward: None,
+            total: DAILY_COMMISSIONS as u32,
+            day: None,
+            current: None,
         }
     }
 
-    /// A new login, whose list and notify are told afresh.
     pub fn new_login(&mut self) {
-        self.list = None;
-        self.listed_at = None;
-        self.notify = None;
+        *self = Self::new(std::mem::take(&mut self.rewards));
     }
 
-    /// Goes through what is about to be applied, received at `at_ms`: tells
-    /// the notify, and gives upstream its count as the list's and the notify
-    /// as many times as it needs. `rank` is the player's Adventure Rank, asked
-    /// for only when a candidate carries a reward of the table.
-    pub fn teach(
-        &mut self,
-        classified: &mut Vec<(u16, CommandMatch)>,
-        at_ms: u64,
-        rank: impl Fn() -> Option<u32>,
-    ) {
-        let mut out = Vec::with_capacity(classified.len());
-        for (id, found) in classified.drain(..) {
-            match &found {
-                CommandMatch::Commissions(list) => {
-                    self.list = Some(*list);
-                    self.listed_at.get_or_insert(at_ms);
-                }
-                CommandMatch::CommissionProgress(progress) => {
-                    let reward = progress.reward_id;
-                    if self.notify.is_none()
-                        && self
-                            .listed_at
-                            .is_none_or(|listed| at_ms <= listed + BESIDE_THE_LIST_MS)
-                        && self.rewards.iter().any(|row| row[2] == reward)
-                        && rank().and_then(|rank| self.reward_for(rank)) == Some(reward)
-                    {
-                        self.notify = Some(id);
-                    }
-                    if self.notify == Some(id)
-                        && let Some(list) = self.list
-                        && let Some(finished) = finished(&progress.counts, list.total)
-                    {
-                        let held = DailyCommissions {
-                            finished: Some(finished),
-                            ..list
-                        };
-                        self.list = Some(held);
-                        if self.taught != Some((id, reward)) {
-                            self.taught = Some((id, reward));
-                            if list.finished != held.finished {
-                                out.push((id, CommandMatch::Commissions(held)));
-                            }
-                            for _ in 1..AGREEMENTS {
-                                out.push((id, CommandMatch::CommissionProgress(progress.clone())));
-                            }
-                        }
-                    }
-                }
-                _ => {}
-            }
-            out.push((id, found));
+    pub fn list(&mut self, list: &DailyCommissions, at_ms: u64) {
+        if self.day != Some(game_day(at_ms)) {
+            self.current = None;
+            self.day = Some(game_day(at_ms));
         }
-        *classified = out;
+        self.total = list.total;
+    }
+
+    pub fn notify(
+        &mut self,
+        id: u16,
+        progress: &CommissionProgress,
+        at_ms: u64,
+        rank: impl FnOnce() -> Option<u32>,
+    ) -> bool {
+        if id != PROGRESS
+            || rank().and_then(|rank| self.reward_for(rank)) != Some(progress.reward_id)
+        {
+            return false;
+        }
+        let Some(count) = finished(&progress.counts, self.total) else {
+            return false;
+        };
+        self.reward = Some(progress.reward_id);
+        self.record(at_ms, count, progress.counts.len() == 2)
+    }
+
+    /// The standalone final reply may arrive long after the progress notify.
+    /// Require exactly one server varint matching both that notify and rank.
+    pub fn claim(
+        &mut self,
+        commands: &[GameCommand],
+        at_ms: u64,
+        rank: impl FnOnce() -> Option<u32>,
+    ) -> bool {
+        // A delayed duplicate from yesterday must not claim today's reward.
+        if self.day != Some(game_day(at_ms)) || self.current.is_none() {
+            return false;
+        }
+        let Some(reward) = self.reward else {
+            return false;
+        };
+        if !commands.iter().any(|c| {
+            !c.sent
+                && c.command_id == FINAL_REWARD
+                && c.proto_data.len() == 3
+                && matches!(parse(&c.proto_data).as_deref(),
+                    Some([Field { number: REWARD_FIELD, value: Value::Varint(value) }])
+                    if *value == u64::from(reward))
+        }) || rank().and_then(|rank| self.reward_for(rank)) != Some(reward)
+        {
+            return false;
+        }
+        self.record(at_ms, self.total, true)
+    }
+
+    fn record(&mut self, at_ms: u64, finished: u32, claimed: bool) -> bool {
+        let next = GiCommissions {
+            total: self.total,
+            finished,
+            claimed: Some(claimed),
+        };
+        let day = game_day(at_ms);
+        if self.day == Some(day)
+            && let Some(old) = self.current
+            && (old == next || old.claimed == Some(true) || old.finished > finished)
+        {
+            return false;
+        }
+        self.day = Some(day);
+        self.current = Some(next);
+        true
+    }
+
+    /// An online session can cross reset before any new list or notify.
+    pub fn at(&self, now_ms: u64) -> Option<GiCommissions> {
+        if self.day? != game_day(now_ms) {
+            return Some(GiCommissions {
+                total: self.total,
+                finished: 0,
+                claimed: Some(false),
+            });
+        }
+        self.current
     }
 
     fn reward_for(&self, rank: u32) -> Option<u32> {
@@ -274,7 +289,7 @@ fn finished(counts: &[u32], total: u32) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    use teyvatme_protocol::{CommissionProgress, matches_daily_task_notify};
+    use teyvatme_protocol::matches_daily_task_notify;
 
     use super::*;
 
@@ -408,112 +423,120 @@ mod tests {
 
     const REWARDS: [[u32; 3]; 2] = [[31, 35, 2_007], [56, 60, 2_012]];
 
-    fn notify(reward_id: u32, counts: &[u32]) -> CommandMatch {
-        CommandMatch::CommissionProgress(CommissionProgress {
+    fn progress(reward_id: u32, counts: &[u32]) -> CommissionProgress {
+        CommissionProgress {
             reward_id,
             counts: counts.to_vec(),
+        }
+    }
+
+    fn reply(id: u16, field: u64, value: u64) -> GameCommand {
+        let mut proto_data = Vec::new();
+        varint(field << 3, &mut proto_data);
+        varint(value, &mut proto_data);
+        GameCommand {
+            command_id: id,
+            header_len: 0,
+            data_len: proto_data.len() as u32,
+            proto_header: Vec::new(),
+            proto_data,
+            sent: false,
+        }
+    }
+
+    fn state(finished: u32, claimed: bool) -> Option<GiCommissions> {
+        Some(GiCommissions {
+            total: 4,
+            finished,
+            claimed: Some(claimed),
         })
     }
 
-    fn held(finished: Option<u32>) -> CommandMatch {
-        CommandMatch::Commissions(DailyCommissions { total: 4, finished })
-    }
-
-    /// What `teach` hands upstream for one batch, received at `at_ms`, from a
-    /// player of rank 33.
-    fn teach(progress: &mut Progress, batch: Vec<(u16, CommandMatch)>, at_ms: u64) -> Vec<String> {
-        let mut batch = batch;
-        progress.teach(&mut batch, at_ms, || Some(33));
-        batch
-            .iter()
-            .map(|(id, found)| match found {
-                CommandMatch::Commissions(list) => format!("{id} list {:?}", list.finished),
-                CommandMatch::CommissionProgress(found) => {
-                    format!("{id} notify {} {:?}", found.reward_id, found.counts)
-                }
-                other => format!("{id} {}", other.kind()),
-            })
-            .collect()
+    #[test]
+    fn both_claim_paths_require_the_final_reply() {
+        for delay in [5, 9_972] {
+            let mut p = Progress::new(REWARDS.to_vec());
+            let rank = || Some(60);
+            assert!(p.notify(26315, &progress(2012, &[]), 0, rank));
+            p.list(
+                &DailyCommissions {
+                    total: 4,
+                    finished: None,
+                },
+                100,
+            );
+            assert_eq!(p.at(100), state(0, false));
+            assert!(p.notify(26315, &progress(2012, &[4]), 1000, rank));
+            let at = 1000 + delay;
+            assert_eq!(p.at(at), state(4, false));
+            assert!(p.claim(&[reply(26619, 12, 2012)], at, rank));
+            assert!(!p.claim(&[reply(26619, 12, 2012)], at + 1, rank));
+            assert_eq!(p.at(at + 1), state(4, true));
+        }
     }
 
     #[test]
-    fn the_notify_beside_a_login_list_counts_it_and_is_taught() {
-        let mut progress = Progress::new(REWARDS.to_vec());
-        // Before the list: told, with nothing to count yet.
-        assert_eq!(
-            teach(&mut progress, vec![(5, notify(2_007, &[]))], 0),
-            ["5 notify 2007 []"]
-        );
-        // A list upstream could not count, then the notify right after it.
-        assert_eq!(
-            teach(&mut progress, vec![(9, held(None))], 2_000),
-            ["9 list None"]
-        );
-        assert_eq!(
-            teach(&mut progress, vec![(5, notify(2_007, &[]))], 2_100),
-            [
-                "5 list Some(0)",
-                "5 notify 2007 []",
-                "5 notify 2007 []",
-                "5 notify 2007 []"
-            ]
-        );
-        // Once taught, upstream believes it: later ones go through once.
-        assert_eq!(
-            teach(&mut progress, vec![(5, notify(2_007, &[1]))], 90_000),
-            ["5 notify 2007 [1]"]
-        );
-        // So it does at the next login, even with a list it cannot count.
-        progress.new_login();
-        assert_eq!(
-            teach(&mut progress, vec![(9, held(None))], 200_000),
-            ["9 list None"]
-        );
-        assert_eq!(
-            teach(&mut progress, vec![(5, notify(2_007, &[2]))], 200_100),
-            ["5 notify 2007 [2]"]
-        );
+    fn only_a_matching_server_reply_can_claim() {
+        let mut p = Progress::new(REWARDS.to_vec());
+        let rank = || Some(33);
+        assert!(!p.claim(&[reply(26619, 12, 2007)], 0, rank));
+        assert!(!p.notify(26315, &progress(2012, &[4, 1]), 0, rank));
+        assert!(!p.notify(26315, &progress(2007, &[4, 1]), 0, || None));
+        assert!(p.notify(26315, &progress(2007, &[4]), 0, rank));
+        for amount in [20, 40, 60] {
+            assert!(!p.claim(&[reply(22660, 12, amount)], 1, rank));
+        }
+        let mut sent = reply(26619, 12, 2007);
+        sent.sent = true;
+        let mut extra = reply(26619, 12, 2007);
+        extra.proto_data.extend([8, 1]);
+        let wrong = [
+            sent,
+            extra,
+            reply(26619, 4, 2007),
+            reply(26619, 12, 2012),
+            reply(25995, 12, 2007),
+        ];
+        assert!(!p.claim(&wrong, 2, rank));
+        assert!(!p.claim(&[reply(26619, 12, 2007)], 2, || Some(60)));
+        assert_eq!(p.at(2), state(4, false));
+        assert!(p.claim(&[reply(26619, 12, 2007)], 3, rank));
+        assert_eq!(p.at(3), state(4, true));
     }
 
     #[test]
-    fn a_list_already_counted_is_not_given_again() {
-        let mut progress = Progress::new(REWARDS.to_vec());
-        assert_eq!(
-            teach(&mut progress, vec![(9, held(Some(2)))], 0),
-            ["9 list Some(2)"]
-        );
-        assert_eq!(
-            teach(&mut progress, vec![(5, notify(2_007, &[2]))], 100),
-            [
-                "5 notify 2007 [2]",
-                "5 notify 2007 [2]",
-                "5 notify 2007 [2]"
-            ]
-        );
+    fn unrelated_candidates_cannot_learn_or_clear_progress() {
+        let mut p = Progress::new(REWARDS.to_vec());
+        let rank = || Some(60);
+        for counts in [[1, 4], [4, 1]] {
+            p.new_login();
+            assert!(!p.notify(25995, &progress(2012, &[4]), 0, rank));
+            assert!(p.notify(26315, &progress(2012, &counts), 1, rank));
+            for (reward, count) in [(1001, 4), (1001, 2), (1004, 1)] {
+                assert!(!p.notify(25995, &progress(reward, &[count]), 2, rank));
+                assert!(!p.notify(26315, &progress(2012, &[count]), 3, rank));
+            }
+            assert_eq!(p.at(4), state(4, true));
+        }
     }
 
     #[test]
-    fn another_reward_or_a_later_message_is_not_the_notify() {
-        let mut progress = Progress::new(REWARDS.to_vec());
-        // Another rank's reward (7.2: 25995 with 2005, right after the list).
-        assert_eq!(
-            teach(&mut progress, vec![(9, held(None))], 0),
-            ["9 list None"]
-        );
-        assert_eq!(
-            teach(&mut progress, vec![(7, notify(2_005, &[1]))], 200),
-            ["7 notify 2005 [1]"]
-        );
-        // The player's reward, long after the list (7.2: 26619, when it is taken).
-        assert_eq!(
-            teach(&mut progress, vec![(8, notify(2_007, &[]))], 45_000),
-            ["8 notify 2007 []"]
-        );
-        // Nor without the player's rank.
-        let mut progress = Progress::new(REWARDS.to_vec());
-        let mut batch = vec![(9, held(None)), (5, notify(2_007, &[]))];
-        progress.teach(&mut batch, 0, || None);
-        assert_eq!(batch.len(), 2);
+    fn reset_while_online_and_account_replacement() {
+        let mut p = Progress::new(REWARDS.to_vec());
+        let rank = || Some(60);
+        let reset = 20 * 3600 * 1000;
+        assert!(p.notify(26315, &progress(2012, &[4, 1]), reset - 1, rank));
+        assert_eq!(p.at(reset - 1), state(4, true));
+        assert_eq!(p.at(reset), state(0, false));
+        assert!(!p.claim(&[reply(26619, 12, 2012)], reset, rank));
+        assert!(p.notify(26315, &progress(2012, &[1]), reset + 1, rank));
+        assert_eq!(p.at(reset + 1), state(1, false));
+        assert!(p.claim(&[reply(26619, 12, 2012)], reset + 2, rank));
+        p.new_login();
+        assert_eq!(p.at(reset + 3), None);
+        assert!(!p.claim(&[reply(26619, 12, 2012)], reset + 3, rank));
+        assert!(p.notify(26315, &progress(2012, &[]), reset + 3, rank));
+        assert_eq!(p.at(reset + 3), state(0, false));
     }
 
     #[test]
