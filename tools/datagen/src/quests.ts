@@ -32,7 +32,7 @@ type QuestEntry = {
 export type Quests = { quests: QuestEntry[] }
 
 /** ChapterExcelConfigData's style field, an obfuscated name that changes between versions. */
-const STYLE = "FOGHOPGBDML"
+const STYLE = "HBFFDCCKNMK"
 const STYLES: Record<string, QuestKind> = {
   CHAPTER_STYLE_TYPE_AQ: "archon",
   CHAPTER_STYLE_TYPE_PERSONALLINE: "story",

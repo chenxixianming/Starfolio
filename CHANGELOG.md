@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.8.8-beta1] - 2026-12-16
+
+### 新增
+
+- 支持原神 7.3 的安娜丝塔夏和达妮卡，可查看角色属性、天赋和命之座，并规划突破和天赋升级所需的材料。
+- 新增五星弓「银昼」、五星双手剑「春潮」和四星双手剑「炎烈狮牙」的属性、精炼效果和养成材料。
+- 祈愿记录支持 7.3 第一期的两个角色活动祈愿和武器活动祈愿。尘歌壶收集新增 9 套至冬赠礼套装及对应的同伴奖励。
+
 ## [0.8.8-alpha2] - 2026-12-15
 
 ### 新增
@@ -720,7 +728,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...HEAD
+[0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1
 [0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2
 [0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1
 [0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7

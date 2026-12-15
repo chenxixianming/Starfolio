@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-beta1] - 2026-12-16
+
+### Added
+
+- View stats, talents and constellations for Anastasya and Danica from Genshin Impact 7.3 and plan their ascensions and talent upgrades.
+- View stats, refinement effects and upgrade materials for the five-star bow Silverdawn, the five-star claymore Torrents of Spring and the four-star claymore Blazing Lionfang.
+- Wish history recognizes both character events and the weapon event for the first phase of 7.3. The Serenitea Pot collection includes nine new Snezhnaya gift sets and their companion rewards.
+
 ## [0.8.8-alpha2] - 2026-12-15
 
 ### Added
@@ -850,7 +858,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...HEAD
+[0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1
 [0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2
 [0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1
 [0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7

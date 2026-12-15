@@ -1001,3 +1001,40 @@ export const standardFiveStars = [
   "天空之翼",
   "阿莫斯之弓",
 ]
+
+// Snap.Metadata's pinned GachaEvent stops at 7.2. Match its first-phase convention
+// (the start of maintenance in UTC+8) and keep the two character events separate.
+// https://genshin.hoyoverse.com/en/news/detail/168308
+export function phaseOne73(language: string) {
+  const en = language === "EN"
+  const phase = {
+    Version: "7.3",
+    Order: 1,
+    From: "2026-12-16T06:00:00+08:00",
+    To: "2027-01-05T17:59:59+08:00",
+  }
+  const fourStars = [10000148, 10000074, 10000043]
+  return [
+    {
+      ...phase,
+      Type: 301,
+      Name: en ? "Darkest Night Turns to Dawn" : "极夜初晓时",
+      UpOrangeList: [10000149],
+      UpPurpleList: fourStars,
+    },
+    {
+      ...phase,
+      Type: 400,
+      Name: en ? "In the Pale Star's Service" : "奉星执仪",
+      UpOrangeList: [10000147],
+      UpPurpleList: fourStars,
+    },
+    {
+      ...phase,
+      Type: 302,
+      Name: en ? "Epitome Invocation" : "神铸赋形",
+      UpOrangeList: [15517, 12517],
+      UpPurpleList: [11405, 12405, 13407, 14403, 15437],
+    },
+  ]
+}

@@ -3,7 +3,7 @@
 
 import type { Game } from "./agdItems.ts"
 import type { Text } from "./animeGameData.ts"
-import { download } from "./download.ts"
+import { download, downloadIfPresent } from "./download.ts"
 import { goodKey, list, num, plain, type Raw, str } from "./tables.ts"
 
 type Pin = { repo: string; commit: string }
@@ -59,6 +59,19 @@ const PRIMOGEM = 201
 const REALM_SHOP = 1048
 const REALM_CURRENCY = 204
 const OUTDOOR = [771, 772]
+/** The 7.3 dump uses numeric filenames for the Snezhnaya gift sets. Matched each
+ * suite's transStr to all five npcSpawnPoints (x, z and rotation modulo 360). */
+const SUITE_FILES: Record<number, string> = {
+  112: "5504518725234707616",
+  113: "13930448539121595600",
+  114: "5760417629338242409",
+  115: "1779326353880907309",
+  116: "7239658446326292371",
+  117: "17554007633746898451",
+  118: "18079563576172398829",
+  119: "2835480212959382459",
+  120: "15940049179372336469",
+}
 /** Counts as of 7.2; fewer means a field moved or the format changed. */
 const MINIMUM = { sets: 70, companions: 220, spincrystals: 200, hints: 200, prices: 300 }
 
@@ -120,8 +133,11 @@ export async function buildFurnishings(
     const id = num(row, "suiteID")
     const companions = companionsOf.get(id)
     if (!companions) continue
-    const path = `BinOutput/HomeworldFurnitureSuit/${str(row, "jsonName")}.json`
-    const json = await download(agd.repo, agd.commit, path)
+    const path = (name: string) => `BinOutput/HomeworldFurnitureSuit/${name}.json`
+    const file = SUITE_FILES[id]
+    const json =
+      (file && (await downloadIfPresent(agd.repo, agd.commit, path(file)))) ??
+      (await download(agd.repo, agd.commit, path(str(row, "jsonName"))))
     const counts = new Map<number, number>()
     for (const unit of list(JSON.parse(json).furnitureUnits, `furnitureUnits of suite ${id}`)) {
       const furnitureId = num(unit, "furnitureID")

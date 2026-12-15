@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { download } from "./download.ts"
+import { phaseOne73 } from "./manual.ts"
 import type { Ids, Tables } from "./tables.ts"
 import { list, num, str } from "./tables.ts"
 
@@ -47,6 +48,13 @@ export async function buildWishes(
     JSON.parse(await download(repo, commit, `Genshin/${language}/GachaEvent.json`)),
     "GachaEvent",
   )
+  // Prefer each upstream banner as soon as it appears, including partial updates.
+  for (const event of phaseOne73(language)) {
+    const found = rows.some(
+      r => r.Version === event.Version && r.Order === event.Order && r.Type === event.Type,
+    )
+    if (!found) rows.push(event)
+  }
   const banners = rows.map(row => {
     const type = num(row, "Type")
     if (!TYPES.has(type)) throw new Error(`unknown banner type ${type} on ${row.Name}`)
