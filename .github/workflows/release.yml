@@ -11,13 +11,13 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
-    branches: ["release/v0.8.3"]
+    branches: ["release/v0.8.7"]
 
 permissions:
   contents: read
 
 env:
-  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.8.3' }}
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.8.7' }}
   CARGO_TERM_COLOR: always
   RUSTUP_TOOLCHAIN: "1.100.0"
   RUSTUP_AUTO_INSTALL: "0"

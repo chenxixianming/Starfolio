@@ -7,16 +7,10 @@ import { regionOf } from "@/domain/notices"
 import { lang } from "@/i18n"
 import { cachedNotices, fetchNotices, type GameNotice, type Region } from "@/lib/backend/notices"
 
-import { readStored, writeStored } from "@/lib/storage"
-
-const COMMISSIONS_AT_FOUR = "starfolio:calendar:commissionsAtFour"
-
 /** The board is read again after this long while the app runs. */
 export const NOTICE_REFRESH = 3 * 3_600_000
 
 type State = {
-  commissionsAtFour: boolean
-  setCommissionsAtFour: (enabled: boolean) => void
   region: Region | null
   notices: GameNotice[]
   fetchedAt: number | null
@@ -31,11 +25,6 @@ let asked = 0
 let reading: Region | null = null
 
 export const useNoticeStore = create<State>((set, get) => ({
-  commissionsAtFour: readStored(COMMISSIONS_AT_FOUR) === "true",
-  setCommissionsAtFour(enabled) {
-    writeStored(COMMISSIONS_AT_FOUR, String(enabled))
-    set({ commissionsAtFour: enabled })
-  },
   region: null,
   notices: [],
   fetchedAt: null,

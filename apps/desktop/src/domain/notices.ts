@@ -10,8 +10,8 @@
 import type { Account } from "@/domain/account"
 import { calendar } from "@/domain/calendar"
 import { allStars } from "@/domain/challenges"
-import { currentBosses, currentCommissions } from "@/domain/daily"
-import { lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset } from "@/domain/gameTime"
+import { currentBosses } from "@/domain/daily"
+import { lastWeeklyReset, nextWeeklyReset } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import { standing } from "@/domain/standingTasks"
 import { BANNERS, type Banner } from "@/domain/wishes"
@@ -28,7 +28,7 @@ export type ShownNotice = GameNotice & {
   /** The bundled data's banner, for a wish it knows. */
   banner?: Banner
   /** A period folded into the timeline, rather than a game notice. */
-  challenge?: "abyss" | "theater" | "shop" | "commissions" | "bosses"
+  challenge?: "abyss" | "theater" | "shop" | "bosses"
   /** Whether the period is done, for a period without a to-do row. */
   done?: boolean
   /** Half done, for the weekly boss discounts after two of three uses. */
@@ -111,21 +111,16 @@ export function noticeFor<T extends GameNotice>(name: string, notices: readonly 
 
 /**
  * The periods the home page adds besides the game's notices: the Abyss, the
- * theater, Paimon's Bargains, today's commissions and the weekly bosses.
+ * theater, Paimon's Bargains and the weekly bosses.
  */
 export function challengeNotices(
   account: Account | undefined,
   now: number,
   takenAt = now,
-  commissionsAtFour = false,
 ): ShownNotice[] {
   const abyss = account?.tasks?.abyss
   const theater = account?.endgame?.theater
   const shop = standing("shop", account, now)
-  const commissions = account?.tasks?.commissions
-  const commissionsNow = commissions ? currentCommissions(commissions, takenAt, now) : undefined
-  const doneAtFour =
-    commissionsAtFour && commissionsNow?.finished === 4 && commissionsNow.total === 4
   const bosses = account?.tasks?.weeklyBosses
   const bossesNow = bosses ? currentBosses(bosses, takenAt, now) : undefined
   const fates = shop.detail?.task === "shop" ? shop.detail.fates : undefined
@@ -133,7 +128,6 @@ export function challengeNotices(
     abyss: abyss ? allStars(abyss.stars, abyss.maxStars) : undefined,
     theater: theater ? allStars(theater.stars, theater.maxStars) : undefined,
     shop: shop.auto === "done" ? true : shop.auto === "notDone" ? false : undefined,
-    commissions: doneAtFour || commissionsNow?.claimed,
     bosses: bossesNow ? bossesNow.limit > 0 && bossesNow.used >= bossesNow.limit : undefined,
   }
   const half =
@@ -149,43 +143,28 @@ export function challengeNotices(
   )
   periods.push(
     { kind: "shop", start: shop.start, end: shop.endsAt ?? now },
-    { kind: "commissions", start: lastDailyReset(now), end: nextDailyReset(now) },
     { kind: "bosses", start: lastWeeklyReset(now), end: nextWeeklyReset(now) },
   )
   return periods.map(({ kind, start, end }) => {
     const label =
       kind === "shop"
         ? text.tasks.standing.shop
-        : kind === "commissions"
-          ? text.daily.commissions
-          : kind === "bosses"
-            ? text.daily.bosses
-            : text.challenges[kind]
+        : kind === "bosses"
+          ? text.daily.bosses
+          : text.challenges[kind]
     const lines =
       kind === "shop" && fates
         ? fates.map(fate =>
             text.tasks.detail.fate(lookup("materials", fate.item).name, fate.bought, fate.limit),
           )
-        : kind === "commissions" && commissionsNow
-          ? [
-              `${text.tasks.detail.count(commissionsNow.finished, commissionsNow.total)} · ${
-                commissionsNow.claimed
-                  ? text.daily.commissionsClaimed
-                  : doneAtFour
-                    ? text.home.notices.done
-                    : commissionsNow.finished >= commissionsNow.total
-                      ? text.daily.commissionsClaimable
-                      : text.daily.commissionsLeft(commissionsNow.total - commissionsNow.finished)
-              }`,
-            ]
-          : kind === "bosses" && bossesNow
-            ? [text.daily.bossesUsed(bossesNow.used)]
-            : []
-    const missing = (kind === "commissions" && !commissionsNow) || (kind === "bosses" && !bossesNow)
+        : kind === "bosses" && bossesNow
+          ? [text.daily.bossesUsed(bossesNow.used)]
+          : []
+    const missing = kind === "bosses" && !bossesNow
     return {
       id: -(
         1_000_000 +
-        ["abyss", "theater", "shop", "commissions", "bosses"].indexOf(kind) * 1_000_000 +
+        ["abyss", "theater", "shop", "bosses"].indexOf(kind) * 1_000_000 +
         Math.floor(start / 1000)
       ),
       wish: false,
@@ -260,22 +239,18 @@ export type NoticeRank = 0 | 1 | 2
 /**
  * The timeline's rows: wishes first, then the other periods unfinished before
  * half done and done, each in the first row of its group that ends long enough
- * before it starts, or that it follows on from. `first` notices lead their
- * group, as a done day's commissions lead the done periods.
+ * before it starts, or that it follows on from.
  */
 export function timelineRows(
   notices: readonly ShownNotice[],
   rank: (notice: ShownNotice) => NoticeRank = () => 0,
-  first: (notice: ShownNotice) => boolean = () => false,
 ): ShownNotice[][] {
   const rows: ShownNotice[][] = []
   for (const wish of [true, false]) {
     for (const order of [0, 1, 2] as const) {
-      const group = notices.filter(n => n.wish === wish && rank(n) === order)
-      const ordered = [
-        ...group.filter(first).toSorted((a, b) => a.start - b.start),
-        ...group.filter(n => !first(n)).toSorted((a, b) => a.start - b.start),
-      ]
+      const ordered = notices
+        .filter(n => n.wish === wish && rank(n) === order)
+        .toSorted((a, b) => a.start - b.start)
       const own: ShownNotice[][] = []
       for (const notice of ordered) {
         const row = own.find(r => {

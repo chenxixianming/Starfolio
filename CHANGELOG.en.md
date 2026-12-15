@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-15
+
+### Changed
+
+- Daily Commissions and Expeditions stay at the top of the calendar. Commission progress and reward status appear above Expeditions, separate from the wish and event timeline.
+- Removed the setting to mark commissions complete at 4/4. The calendar shows “Reward claimable” until Katheryne’s final reward is collected.
+- Expeditions show character portraits and a countdown, then prompt you to collect rewards when all dispatches finish.
+- Monthly analysis lets you choose a month and counts Primogem and Mora gains from 04:00 on the first day of the month without deducting spending.
+
+### Fixed
+
+- Collecting all 60 Primogems from Katheryne or taking 40 from the handbook and then 20 from Katheryne now updates the reward status without another login.
+- Unrelated messages no longer reduce commission progress or clear the claimed status.
+
 ## [0.8.7-beta5] - 2026-12-13
 
 ### Fixed
@@ -800,7 +814,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta5...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...HEAD
+[0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7
 [0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5
 [0.8.7-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...v0.8.7-beta4
 [0.8.7-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...v0.8.7-beta3

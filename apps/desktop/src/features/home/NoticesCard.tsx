@@ -31,7 +31,7 @@ import { noticeImage } from "@/lib/backend/notices"
 import { cn } from "@/lib/cn"
 import { formatDateTime, formatTime } from "@/lib/format"
 import { useNoticeStore, useNotices } from "@/stores/noticeStore"
-import { ExpeditionRow } from "./ExpeditionRow"
+import { DailyRows } from "./DailyRows"
 
 const t = text.home.notices
 const DAY = 86_400_000
@@ -55,12 +55,7 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
   const fetchedAt = useNoticeStore(s => s.fetchedAt)
   const failed = useNoticeStore(s => s.failed)
   const [reset, setReset] = useState(0)
-  const commissionsAtFour = useNoticeStore(s => s.commissionsAtFour)
-  const shown = shownNotices(
-    notices,
-    now,
-    challengeNotices(account, now, takenAt, commissionsAtFour),
-  )
+  const shown = shownNotices(notices, now, challengeNotices(account, now, takenAt))
   return (
     <Panel aria-label={t.title} className="min-w-0 gap-2">
       <CardHeader title={t.title}>
@@ -81,7 +76,7 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
           </Tip>
         )}
       </CardHeader>
-      {account && <ExpeditionRow expeditions={account.tasks?.expeditions} now={now} />}
+      {account && <DailyRows tasks={account.tasks} takenAt={takenAt} now={now} />}
       {shown.length === 0 ? (
         <EmptyLine>{fetchedAt === null ? (failed ? t.failed : t.reading) : t.none}</EmptyLine>
       ) : account ? (
@@ -135,11 +130,7 @@ function Timeline({ notices, now, board, reset }: TimelineProps) {
   const [opened, setOpened] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { from, days } = timelineDays(notices, now)
-  const rows = timelineRows(
-    notices,
-    notice => rankOf(board, notice),
-    notice => rankOf(board, notice) === 2 && notice.challenge === "commissions",
-  )
+  const rows = timelineRows(notices, notice => rankOf(board, notice))
   const nowX = x(now, from)
   const nowXRef = useRef(nowX)
   nowXRef.current = nowX
@@ -339,8 +330,6 @@ type BarProps = {
 function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
-  // A day is too narrow for the label inside; the commissions' goes to its left.
-  const commissions = notice.challenge === "commissions"
   const tip = [
     pool ? `${t.wish(text.wishes.pools[pool])} · ${notice.label}` : notice.label,
     notice.detail,
@@ -357,14 +346,6 @@ function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }
     : t.startsIn(formatCountdown(notice.start - now))
   return (
     <>
-      {commissions && (
-        <span
-          className="pointer-events-none absolute -translate-x-full whitespace-nowrap rounded-[4px] bg-surface px-1 font-semibold text-[12px] text-muted leading-[18px]"
-          style={{ left: left - 6, top: top + (BAR_HEIGHT - 18) / 2 }}
-        >
-          {notice.label}
-        </span>
-      )}
       <Tip
         as="div"
         role="button"
@@ -398,11 +379,9 @@ function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }
             ) : (
               <Circle aria-hidden size={14} className="flex-none text-muted" />
             ))}
-          {!commissions && (
-            <span className={cn("truncate font-semibold text-[13px]", done && "text-muted")}>
-              {notice.label}
-            </span>
-          )}
+          <span className={cn("truncate font-semibold text-[13px]", done && "text-muted")}>
+            {notice.label}
+          </span>
           {notice.banner && <UpIcons fives={notice.banner.up5} />}
         </span>
       </Tip>

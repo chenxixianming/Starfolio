@@ -18,17 +18,38 @@ const account = (tasks: Tasks): Account => ({
 })
 
 const now = Date.UTC(2026, 11, 10, 12)
-const render = (tasks: Tasks) =>
-  renderToStaticMarkup(<NoticesCard account={account(tasks)} uid={null} takenAt={now} now={now} />)
+const render = (tasks: Tasks, takenAt = now) =>
+  renderToStaticMarkup(
+    <NoticesCard account={account(tasks)} uid={null} takenAt={takenAt} now={now} />,
+  )
 
-describe("expeditions in the event calendar", () => {
-  it("shows the dispatch once above the timeline", () => {
+describe("daily rows in the event calendar", () => {
+  it("shows commissions once, above expeditions and outside the timeline", () => {
     const html = render({})
-    const label = html.indexOf(text.daily.expeditions)
-    expect(label).toBeGreaterThan(html.indexOf(text.home.notices.title))
-    expect(html.lastIndexOf(text.daily.expeditions)).toBe(label)
-    expect(html.indexOf(text.daily.commissions)).toBeGreaterThan(label)
-    expect(html.slice(label, html.indexOf(text.daily.commissions))).toContain(text.snapshot.notRead)
+    const commissions = html.indexOf(text.daily.commissions)
+    const expeditions = html.indexOf(text.daily.expeditions)
+    expect(commissions).toBeGreaterThan(html.indexOf(text.home.notices.title))
+    expect(expeditions).toBeGreaterThan(commissions)
+    expect(html.lastIndexOf(text.daily.commissions)).toBe(commissions)
+    expect(html.lastIndexOf(text.daily.expeditions)).toBe(expeditions)
+    expect(html.slice(commissions, expeditions)).toContain(text.snapshot.notRead)
+    expect(html.slice(expeditions)).toContain(text.snapshot.notRead)
+  })
+
+  it("checks off a full set only on collection and resets stale snapshots", () => {
+    const full = { finished: 4, total: 4, claimed: false }
+    const pending = render({ commissions: full })
+    expect(pending).toContain("4/4")
+    expect(pending).toContain(text.daily.commissionsClaimable)
+    expect(pending.split(text.daily.expeditions)[0]).not.toContain("lucide-circle-check")
+    const tasks = { commissions: { ...full, claimed: true } }
+    const claimed = render(tasks)
+    expect(claimed.split(text.daily.expeditions)[0]).toContain("lucide-circle-check")
+    expect(claimed).toContain(text.daily.commissionsClaimed)
+    const reset = render(tasks, now - 86_400_000)
+    expect(reset).toContain("0/4")
+    expect(reset).toContain(text.daily.commissionsLeft(4))
+    expect(reset).not.toContain(text.daily.commissionsClaimed)
   })
 
   it("says when there is no expedition", () => {

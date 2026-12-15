@@ -6,6 +6,20 @@
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-15
+
+### 变更
+
+- 日历顶部固定显示每日委托和探索派遣。每日委托排在探索派遣上方，显示进度与领奖状态，不再随卡池和活动排序。
+- 移除“每日委托达到 4/4 时视为完成”开关。完成四项委托后显示“可领奖励”，领取凯瑟琳的最终奖励后才打勾。
+- 探索派遣显示角色头像和剩余时间，全部结束后提示“待领取”。
+- 月度分析支持切换月份，按每月 1 日 04:00 起的原石和摩拉收入统计，消费不抵扣收入。
+
+### 修复
+
+- 修复直接领取 60 原石或先在冒险手册领取 40 原石再找凯瑟琳领取 20 原石后，仍需重登才显示已领取的问题。
+- 修复无关消息导致每日委托进度回退或已领取标记消失的问题。
+
 ## [0.8.7-beta5] - 2026-12-13
 
 ### 修复
@@ -670,7 +684,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta5...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...HEAD
+[0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7
 [0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5
 [0.8.7-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...v0.8.7-beta4
 [0.8.7-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta2...v0.8.7-beta3
