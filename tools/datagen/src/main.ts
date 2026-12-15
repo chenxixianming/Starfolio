@@ -5,7 +5,7 @@
 // material types, constellations and weapon passives of game items by GOOD key; overview.json, the
 // game data the overview page needs; builds.json, constellation talent boosts, artifact main stat
 // values and what character stats are computed from; collection.json, the achievements,
-// anecdotes, furnishing sets, spincrystals, recipes and quests; planner.json, what raising characters and
+// anecdotes, furnishing sets, spincrystals, recipes, Lunar Arcana and quests; planner.json, what raising characters and
 // weapons costs; activities.json, the names and types of the game's events; and wishes.json, the
 // event wish banners and wish item ids; from the commits pinned in sources.json. Those with text
 // are written in English too, under en/, with the same entries.
@@ -25,10 +25,12 @@ import {
   weapons,
 } from "./agdItems.ts"
 import { buildProfiles, textMap } from "./animeGameData.ts"
+import { buildArcana } from "./arcana.ts"
 import { type Builds, buildBuilds } from "./builds.ts"
 import { buildCollection } from "./collection.ts"
 import { buildCooking } from "./cooking.ts"
 import { latestCommit } from "./download.ts"
+import { buildDrops } from "./drops.ts"
 import { buildFurnishings } from "./furnishing.ts"
 import { cities, offerings, standardFiveStars, theaterLevels, travelerNames } from "./manual.ts"
 import { crossCheck } from "./optimizer.ts"
@@ -69,6 +71,7 @@ const COLLECTION_MINIMUM: Record<string, number> = {
   spincrystalAreas: 9,
   recipes: 280,
   quests: 700,
+  arcana: 22,
 }
 const ACTIVITIES_MINIMUM = 300
 const WISHES_MINIMUM: Record<string, number> = { items: 300, banners: 250, standard: 10 }
@@ -79,6 +82,7 @@ const PLANNER_MINIMUM: Partial<Record<keyof Planner, number>> = {
   combine: 100,
   combineMora: 100,
   openDays: 100,
+  regions: 150,
 }
 const OVERVIEW_MINIMUM: Record<keyof Overview, number> = {
   profilePictures: 150,
@@ -135,6 +139,8 @@ const materialKeys = new Set(Object.keys(zhItems.tables.materials))
 // Neither has text, so one file serves every language.
 const builds = await buildBuilds(zh, zhItems.ids)
 const planner = await buildPlanner(zh, zhItems.ids, materialKeys)
+/** What raising characters and weapons spends, whose drops the planner names. */
+const spent = new Set(planner.costs.flat().flatMap(cost => Object.keys(cost)))
 // By the Chinese names the hand-written list uses.
 const standard = standardIds(zhItems.tables, zhItems.ids, standardFiveStars)
 
@@ -153,6 +159,7 @@ const localized = async (
     ...(await buildFurnishings(pin, g, ids.characters, materialKeys)),
     ...(await buildCooking(g, ids.characters, materialKeys)),
     ...(await buildQuests(g)),
+    ...(await buildArcana(g)),
   }
   for (const [key, entry] of Object.entries(await manualCharacters(g, profiles, travelerNames))) {
     if (key in tables.characters) throw new Error(`manual character ${key} is also in the game's`)
@@ -160,6 +167,7 @@ const localized = async (
   }
   const overview = await buildOverview(snap, g, ids.characters)
   const activities = await buildActivities(g)
+  const drops = await buildDrops(snap, g, language, spent)
   const wishes = await buildWishes(snap, language, ids, standard)
   const manual = (texts: Record<string, string>) =>
     Object.fromEntries(Object.entries(texts).map(([id, text]) => [id, g.manual(text)]))
@@ -174,6 +182,7 @@ const localized = async (
           animeGameData: sources.animeGameData.commit,
         },
         ...tables,
+        drops,
       },
     ],
     [

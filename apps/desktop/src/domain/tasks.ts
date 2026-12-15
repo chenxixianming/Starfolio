@@ -382,13 +382,6 @@ export function parseTasksDoc(text: string | null): TasksDoc {
 /** The Stygian Onslaught's event type, which the challenge card shows. */
 const STYGIAN = "LEY_LINE_CHALLENGE"
 
-/** Whether the to-do card lists a row: all but the Stygian Onslaught's event. */
-export function onTodo(row: TaskRow) {
-  return (
-    row.kind !== "event" || row.activityId === null || activity(row.activityId).type !== STYGIAN
-  )
-}
-
 export function rowName(row: TaskRow) {
   switch (row.kind) {
     case "standing":

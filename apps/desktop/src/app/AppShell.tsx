@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { Activity, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { RollReset } from "@/components/RollingNumber"
+import { GameLaunchButton } from "@/features/launcher/GameLaunchButton"
 import { DeviceBadge } from "@/features/settings/Devices"
 import { SyncShade } from "@/features/sync/SyncCard"
 import { text } from "@/i18n"
@@ -114,6 +115,7 @@ export function AppShell({ pages }: Props) {
             <span className="min-h-4 flex-1" />
             {receiver && <DeviceBadge />}
             <SidePanel />
+            {!receiver && <GameLaunchButton />}
           </nav>
         )}
         {/* Each page scrolls on its own and main clips, so a page sliding in
@@ -162,7 +164,12 @@ function SideMenu({ page }: { page: PageKey }) {
   const [highlight, setHighlight] = useState<{ top: number; height: number } | null>(null)
   useLayoutEffect(() => {
     const item = items.current.get(page)
-    if (item) setHighlight({ top: item.offsetTop, height: item.offsetHeight })
+    if (!item) return
+    const measure = () => setHighlight({ top: item.offsetTop, height: item.offsetHeight })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(item)
+    return () => observer.disconnect()
   }, [page])
 
   return (
@@ -189,7 +196,7 @@ function SideMenu({ page }: { page: PageKey }) {
               onClick={() => navigate(p.key)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex h-9 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-[6px] px-3 text-left text-sm transition-colors",
+                "relative flex h-7 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-[6px] px-3 text-left text-sm transition-colors [@media(min-height:650px)]:h-8 [@media(min-height:740px)]:h-9",
                 active
                   ? "font-medium text-foreground"
                   : "text-muted hover:bg-default/60 hover:text-foreground",

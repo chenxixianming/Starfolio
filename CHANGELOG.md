@@ -6,6 +6,22 @@
 
 ## [Unreleased]
 
+## [0.8.8-alpha2] - 2026-12-15
+
+### 新增
+
+- 祈愿记录按卡池叠放，可用拖动、方向键或卡池按钮切换，也可在序列、格子和条形图之间切换。
+- 「收集」新增月谕圣牌，显示已持有、缺少和可交换的卡片。可复制交换码，或确认后在浏览器打开 BetterGI 交换站。打开前会提示是否随链接带上圣牌数量和 UID。
+- 养成规划的材料提示显示掉落怪物和需要该材料的规划目标头像。自定义材料按地区分组。
+- Windows 版设置和首次使用引导新增开机自动启动选项，默认关闭。启用后可选择启动到托盘或显示主窗口。
+- Windows 侧栏可启动国服或国际服原神，显示本次运行时长。设置中可管理客户端路径。检测到 Starward 时，默认由它统计从星笺启动的游戏时长，可在设置中关闭。
+
+### 变更
+
+- 料理页默认隐藏其他服务器的未学食谱，可在「显示」中隐藏过期食谱。特色料理与原料理在同一行展示。料理、摆设套装和旋曜玉帛等列表统一表格样式，支持按列排序或筛选。
+- 圣遗物部位和武器类型的筛选按钮使用游戏图标。
+- 移除首页「待办」卡片，保留日历中的日常、活动进度和手动勾选。有公告的活动在悬停时显示活动时间、冒险等阶要求（如有）和查看公告提示，无公告时保留分组说明。日历的筛选规则不变。
+
 ## [0.8.8-alpha1] - 2026-12-15
 
 ### 新增
@@ -704,7 +720,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...HEAD
+[0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2
 [0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1
 [0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7
 [0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5

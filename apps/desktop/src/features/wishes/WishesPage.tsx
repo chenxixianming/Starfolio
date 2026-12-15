@@ -9,6 +9,7 @@ import { summarizeAll } from "@/domain/wishes"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatDate, formatDateTime } from "@/lib/format"
+import { receiver } from "@/lib/platform"
 import { navigate, useRoute } from "@/lib/route"
 import { useCurrentAccount } from "@/stores/accountStore"
 import { useWishStore } from "@/stores/wishStore"
@@ -16,7 +17,7 @@ import { BannersView } from "./BannersView"
 import { EmptyWishes } from "./EmptyWishes"
 import { HistoryView } from "./HistoryView"
 import { fateOf } from "./items"
-import { NoticeBar, RecordsView } from "./RecordsView"
+import { AutoReadLine, NoticeBar, RecordsView } from "./RecordsView"
 import { SummaryView } from "./SummaryView"
 import { WishCalc } from "./WishCalc"
 import { useWishAccount } from "./wishAccount"
@@ -78,7 +79,7 @@ export function WishesPage() {
     <div
       className={cn(
         "mx-auto flex max-w-[1240px] flex-col gap-4 p-6",
-        view === "history" && "h-full",
+        (view === "history" || (view === "records" && hasRecords)) && "h-full",
       )}
     >
       {/* The same header in every view, with the title giving way, so the views never move;
@@ -86,7 +87,17 @@ export function WishesPage() {
       <header className="flex items-center gap-5">
         <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="truncate font-semibold text-[20px] leading-[1.3]">{t.views[view]}</h1>
-          {subtitle && <span className="truncate text-[12px] text-muted tabular">{line}</span>}
+          {subtitle && (
+            <div className="flex min-w-0 items-center gap-2.5 overflow-hidden whitespace-nowrap text-[12px] text-muted">
+              <span className="truncate tabular">{line}</span>
+              {view === "records" && !receiver && snapshot && uid !== null && (
+                <>
+                  <span aria-hidden className="h-3 w-px flex-none bg-(--separator)" />
+                  <AutoReadLine uid={uid} />
+                </>
+              )}
+            </div>
+          )}
         </div>
         <Segmented
           mode="tab"
@@ -127,8 +138,6 @@ export function WishesPage() {
                 name={name ?? String(uid)}
                 records={records}
                 pools={pools}
-                snapshot={snapshot}
-                account={account}
               />
             )}
             {shown === "summary" && ready && <SummaryView key={uid} records={records} />}

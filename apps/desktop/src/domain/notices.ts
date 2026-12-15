@@ -11,6 +11,7 @@ import type { Account } from "@/domain/account"
 import { calendar } from "@/domain/calendar"
 import { allStars } from "@/domain/challenges"
 import { currentBosses } from "@/domain/daily"
+import { uidRegion } from "@/domain/gameClient"
 import { lastWeeklyReset, nextWeeklyReset } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import { standing } from "@/domain/standingTasks"
@@ -39,21 +40,9 @@ export type ShownNotice = GameNotice & {
   detail: string
 }
 
-/** The board's server for an account, by the leading digit of its nine-digit UID. */
+/** The board defaults to China when the account's region is unknown. */
 export function regionOf(uid: number | null): Region {
-  if (uid === null || uid >= 1_000_000_000) return "cn_gf01"
-  switch (Math.floor(uid / 100_000_000)) {
-    case 6:
-      return "os_usa"
-    case 7:
-      return "os_euro"
-    case 8:
-      return "os_asia"
-    case 9:
-      return "os_cht"
-    default:
-      return "cn_gf01"
-  }
+  return uidRegion(uid) ?? "cn_gf01"
 }
 
 /** A name that is only a bracketed name, maybe followed by "wish", as the bare name; others as they are. */
@@ -73,6 +62,18 @@ export function bannerOf(notice: GameNotice): Banner | undefined {
   const name = notice.name.match(/\u300c([^\u300c\u300d]+)\u300d/)?.[1]
   if (!name) return undefined
   return BANNERS.find(b => b.name === name && b.from < notice.end && b.to > notice.start)
+}
+
+export function arGate(notice: GameNotice): number | undefined {
+  for (const section of notice.sections) {
+    for (const line of section.lines) {
+      const match =
+        line.match(/\u5192\u9669\u7b49\u9636\s*(?:\u2265|>=)\s*(\d+)/) ??
+        line.match(/Adventure Rank\s*(?:\u2265|>=|of)?\s*(\d+)/i)
+      if (match) return Number(match[1]) > 1 ? Number(match[1]) : undefined
+    }
+  }
+  return undefined
 }
 
 /** A name to compare: lower case, without brackets, quotes and spaces. */

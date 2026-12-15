@@ -7,6 +7,7 @@ import {
   CookingPot,
   Disc3,
   type LucideIcon,
+  MoonStar,
   ScrollText,
   Trophy,
 } from "lucide-react"
@@ -16,7 +17,8 @@ import { CARD_CLICK } from "@/components/Panel"
 import { RollingNumber } from "@/components/RollingNumber"
 import { achievementView } from "@/domain/achievements"
 import { anecdoteView } from "@/domain/anecdotes"
-import { cookingView, RECIPES, SPECIAL_DISHES } from "@/domain/cooking"
+import { ARCANA, arcanaView } from "@/domain/arcana"
+import { cookingView, SPECIAL_DISHES } from "@/domain/cooking"
 import { COMPANION_PRIMOGEMS, FURNISHING_SETS, furnishingView } from "@/domain/furnishing"
 import { QUEST_KINDS, questView } from "@/domain/quests"
 import { SPINCRYSTALS, spincrystalView } from "@/domain/spincrystals"
@@ -25,6 +27,7 @@ import { cn } from "@/lib/cn"
 import { formatDateTime, formatNumber } from "@/lib/format"
 import { navigate } from "@/lib/route"
 import { useCurrentAccount } from "@/stores/accountStore"
+import { useCookingListStore } from "@/stores/cookingListStore"
 import { AccountNotices, PARTS } from "./parts"
 
 const t = text.collection
@@ -43,7 +46,12 @@ export function CollectionHome() {
     [account],
   )
   const crystals = useMemo(() => (account ? spincrystalView(account) : undefined), [account])
-  const cooking = useMemo(() => (account ? cookingView(account) : undefined), [account])
+  const arcana = useMemo(() => (account ? arcanaView(account) : undefined), [account])
+  const recipesShown = useCookingListStore(s => s.shown)
+  const cooking = useMemo(
+    () => (account ? cookingView(account, recipesShown) : undefined),
+    [account, recipesShown],
+  )
   const quests = useMemo(() => (account ? questView(account) : undefined), [account])
   const questKinds = QUEST_KINDS.flatMap(kind => {
     const of = quests?.kinds[kind]
@@ -116,7 +124,7 @@ export function CollectionHome() {
             icon={CookingPot}
             title={text.cookingPage.title}
             part={PARTS.cooking}
-            progress={cooking && { done: cooking.learned, total: RECIPES.length }}
+            progress={cooking && { done: cooking.learned, total: cooking.rows.length }}
             line={
               cooking &&
               t.cookingLine(
@@ -126,6 +134,13 @@ export function CollectionHome() {
                   : `${formatNumber(cooking.specialsHad)} / ${formatNumber(SPECIAL_DISHES)}`,
               )
             }
+          />
+          <PartCard
+            icon={MoonStar}
+            title={text.arcanaPage.title}
+            part={PARTS.arcana}
+            progress={arcana && { done: arcana.kinds, total: ARCANA.length }}
+            line={arcana && t.arcanaLine(arcana.copies, arcana.copies - arcana.kinds)}
           />
           <PartCard
             icon={ScrollText}

@@ -8,8 +8,6 @@ import type { Account } from "@/domain/account"
 import { isNewest } from "@/domain/accounts"
 import { Countdowns } from "@/features/home/Countdowns"
 import { NoticesCard } from "@/features/home/NoticesCard"
-import { TodoCard } from "@/features/tasks/TodoCard"
-import { useTaskBoard } from "@/features/tasks/useTaskBoard"
 import { text } from "@/i18n"
 import { isHead, type Snapshot } from "@/lib/backend"
 import { useNow } from "@/lib/useNow"
@@ -28,7 +26,7 @@ import { ReviewNotices } from "./ReviewNotices"
 
 /**
  * The account overview: account, totals, the event calendar,
- * the to-do card and the resin plan, the world, then the history. Blocks are
+ * the resin plan, the world, then the history. Blocks are
  * direct children of the page's root so they rise in one after another.
  */
 export function OverviewPage() {
@@ -92,7 +90,11 @@ export function OverviewPage() {
             />
           )}
           {account &&
-            (latest ? <Plans account={account} snapshot={snapshot} now={now} /> : <LatestOnly />)}
+            (latest ? (
+              <ResinPlanCard account={account} takenAt={snapshot.takenAt} now={now} />
+            ) : (
+              <LatestOnly />
+            ))}
           {account && <WorldBlocks account={account} />}
           <History snapshots={list} now={now} />
         </>
@@ -133,18 +135,7 @@ function Header({
   )
 }
 
-/** The to-do card and the resin plan, of the newest snapshot. */
-function Plans({ account, snapshot, now }: { account: Account; snapshot: Snapshot; now: number }) {
-  const board = useTaskBoard(account, snapshot.uid, now)
-  return (
-    <div className="flex flex-wrap items-start gap-4">
-      <TodoCard board={board} uid={snapshot.uid} now={now} />
-      <ResinPlanCard account={account} takenAt={snapshot.takenAt} now={now} />
-    </div>
-  )
-}
-
-/** In place of the tasks and the resin plan while an older snapshot is shown. */
+/** In place of the resin plan while an older snapshot is shown. */
 function LatestOnly() {
   return (
     <Notice

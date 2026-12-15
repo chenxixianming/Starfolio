@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** The overview's to-do card and resin plan, and the planner's upgrade panel. */
+/** Calendar progress, the overview's resin plan and the planner's upgrade panel. */
 
 export const tasks = {
   countdown: {
@@ -9,14 +9,7 @@ export const tasks = {
     hours: (hours: number, minutes: number) => `${hours} 小时 ${minutes} 分`,
     minutes: (minutes: number) => `${minutes} 分`,
   },
-  todo: "待办",
-  tabsLabel: "任务分类",
-  tabs: { all: "全部", standing: "常驻", events: "活动", custom: "自定义" },
-  hideDone: "隐藏已完成",
-  shown: "显示的任务",
-  shownHint: "选择待办卡中显示哪些任务。自定义任务始终显示，可在此编辑。",
-  newTask: "新建任务",
-  noUid: "此快照不含 UID，无法手动勾选或添加自定义任务。",
+  noUid: "此快照不含 UID，无法手动勾选。",
   loadFailed: (error: string) => `读取任务失败：${error}`,
   saveFailed: (error: string) => `保存任务失败，最近的更改尚未保存：${error}`,
   empty: "暂无任务",

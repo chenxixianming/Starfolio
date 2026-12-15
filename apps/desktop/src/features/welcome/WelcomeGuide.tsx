@@ -14,6 +14,7 @@ import {
   GrantRow,
   IconPrefetchRow,
   LanguageRow,
+  StartupRows,
   WishAutoReadRow,
 } from "@/features/settings/rows"
 import { UpdateRouteRow } from "@/features/settings/updateRows"
@@ -71,7 +72,7 @@ export function WelcomeGuide() {
               <AlertDialog.Heading>{step === 0 ? t.title : t.steps[step]}</AlertDialog.Heading>
             </AlertDialog.Header>
             {/* Clipped sideways, so a step sliding in shows no scroll bar. */}
-            <AlertDialog.Body className="h-[420px] max-h-[calc(100vh-220px)] flex-none overflow-x-clip overflow-y-auto">
+            <AlertDialog.Body className="h-[440px] max-h-[calc(100vh-220px)] flex-none overflow-x-clip overflow-y-auto">
               <TabFrame
                 key={opening}
                 value={String(step)}
@@ -144,6 +145,7 @@ function Welcome() {
 function General() {
   return (
     <>
+      <StartupRows />
       <CloseWindowRow />
       <IconPrefetchRow />
       <UpdateRouteRow />

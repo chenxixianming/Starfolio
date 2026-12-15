@@ -2,13 +2,17 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Check, CircleHelp, LoaderCircle, X } from "lucide-react"
-import { useState } from "react"
-import { tagClass } from "@/components/Tag"
+import { useMemo, useState } from "react"
 import { Tip } from "@/components/Tip"
-import type { Account } from "@/domain/account"
-import { type PoolKey, type PoolSummary, poolOf, type Tag, type WishRecord } from "@/domain/wishes"
+import {
+  type PoolKey,
+  type PoolSummary,
+  poolOf,
+  pullsByPool,
+  type WishRecord,
+} from "@/domain/wishes"
 import { text } from "@/i18n"
-import { type Snapshot, toBackendError } from "@/lib/backend"
+import { toBackendError } from "@/lib/backend"
 import { revealFile } from "@/lib/backend/wishes"
 import { cn } from "@/lib/cn"
 import { formatDateTime, maskUid } from "@/lib/format"
@@ -16,63 +20,45 @@ import { receiver } from "@/lib/platform"
 import { navigate } from "@/lib/route"
 import { useWishStore, type WishNotice } from "@/stores/wishStore"
 import { FullRecords } from "./FullRecords"
-import { fateOf, LUCK_TONES, poolHidden, TAG_TONES } from "./items"
+import { poolHidden } from "./items"
+import { PoolDeck } from "./PoolDeck"
 import { PoolDisplay } from "./PoolDisplay"
-import { PoolRow } from "./PoolRow"
+import { poolCard } from "./poolCards"
 import { ReadMenu } from "./ReadMenu"
 
 const t = text.wishes
-const TAGS: Tag[] = ["won", "guaranteed", "lost", "radiance"]
-
 type Props = {
   uid: number
   name: string
   records: readonly WishRecord[]
   pools: readonly PoolSummary[]
-  snapshot: Snapshot | undefined
-  account: Account | undefined
 }
 
-/** The records: how auto reading stands with the view's buttons, and each pool's row. */
-export function RecordsView({ uid, name, records, pools, snapshot, account }: Props) {
+/** The records: each pool's card in a stack, with the view's buttons above them. */
+export function RecordsView({ uid, name, records, pools }: Props) {
   const hideEmpty = useWishStore(s => s.hideEmpty)
   const hideNovice = useWishStore(s => s.hideNovice)
   const [full, setFull] = useState<PoolKey | "all" | null>(null)
   const shown = pools.filter(pool => !poolHidden(pool, hideEmpty, hideNovice))
-  const hidden = pools.filter(pool => poolHidden(pool, hideEmpty, hideNovice))
-  const fate = fateOf(pools, account, snapshot)
+  const cards = useMemo(() => {
+    const pulls = pullsByPool(records)
+    return pools
+      .filter(pool => !poolHidden(pool, hideEmpty, hideNovice))
+      .map(pool => poolCard(pool, pulls[pool.key]))
+  }, [records, pools, hideEmpty, hideNovice])
   return (
     <>
-      <div className="flex items-center gap-4">
-        <div className="min-w-0 flex-1">{!receiver && snapshot && <AutoReadLine uid={uid} />}</div>
-        <div className="flex flex-none items-center gap-2">
-          <PoolDisplay pools={pools} uid={uid} name={name} records={records} />
-          {!receiver && <ReadMenu uid={uid} />}
-        </div>
-      </div>
       <NoticeBar uid={uid} />
-      <div className="flex flex-col gap-2.5">
-        {shown.map(pool => (
-          <PoolRow key={pool.key} pool={pool} fate={fate} onOpen={() => setFull(pool.key)} />
-        ))}
-        {hidden.length > 0 && (
-          <button
-            type="button"
-            onClick={() => useWishStore.getState().setDisplayOpen(true)}
-            className="mg-press h-7 cursor-pointer self-start rounded-[8px] px-2.5 font-medium text-[13px] text-muted transition-colors duration-200 ease-[ease] before:border before:border-(--field-border) before:border-dashed hover:text-foreground hover:before:border-(--field-hover) hover:before:bg-default/60 motion-reduce:transition-none"
-          >
-            {t.display.hidden(
-              hidden.length,
-              t.list(
-                hidden.map(
-                  pool => t.pools[pool.key] + (pool.total === 0 ? t.display.emptyMark : ""),
-                ),
-              ),
-            )}
-          </button>
-        )}
-      </div>
-      <Legend />
+      <PoolDeck
+        cards={cards}
+        onFull={setFull}
+        tools={
+          <>
+            <PoolDisplay pools={pools} uid={uid} name={name} records={records} />
+            {!receiver && <ReadMenu uid={uid} />}
+          </>
+        }
+      />
       <FullRecords
         pool={full}
         name={name}
@@ -86,7 +72,7 @@ export function RecordsView({ uid, name, records, pools, snapshot, account }: Pr
 }
 
 /** Whether the game's history is read by itself, and when it last was; with a read under way, how it goes. */
-function AutoReadLine({ uid }: { uid: number }) {
+export function AutoReadLine({ uid }: { uid: number }) {
   const autoRead = useWishStore(s => s.autoRead)
   const readAt = useWishStore(s => s.readAt)
   const progress = useWishStore(s => s.progress)
@@ -236,27 +222,4 @@ function noticeLines(notice: WishNotice, uid: number): string[] {
     case "error":
       return [notice.message]
   }
-}
-
-function Legend() {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-muted">
-      {TAGS.map(tag => (
-        <span key={tag} className="flex items-center gap-1.5">
-          <span className={tagClass(TAG_TONES[tag])}>{t.tags[tag]}</span>
-          {t.tagNotes[tag]}
-        </span>
-      ))}
-      <span aria-hidden className="h-3.5 w-px bg-(--separator)" />
-      <span className="flex items-center gap-1.5">
-        {t.legendNumber}
-        {(["good", "fair", "bad"] as const).map(luck => (
-          <span key={luck} className="flex items-center gap-1.5">
-            <span aria-hidden className={cn("h-3 w-2.5 rounded-[3px]", LUCK_TONES[luck])} />
-            {t.luck[luck]}
-          </span>
-        ))}
-      </span>
-    </div>
-  )
 }

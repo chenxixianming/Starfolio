@@ -23,6 +23,7 @@ export const collection: Text["collection"] = {
     `${counted(count, "entry", "entries")} from a newer game version. Update Starfolio to show ${count === 1 ? "it" : "them"}.`,
   furnishingLine: (primogems: number) => `${n(primogems)} Primogems left to claim from companions`,
   spincrystalLine: (placed: string, bag: number) => `Owned: ${placed} · In inventory: ${n(bag)}`,
+  arcanaLine: (copies: number, spare: number) => `${n(copies)} held · ${n(spare)} tradable`,
   cookingLine: (mastered: number, specials: string) =>
     `Proficiency complete: ${n(mastered)} · Special dishes: ${specials}`,
 }
@@ -116,6 +117,13 @@ export const furnishingPage: Text["furnishingPage"] = {
     getting: "Source",
     usedBy: "Used in",
   },
+  setColumns: {
+    set: "Set",
+    bag: "Inventory",
+    craft: "Crafting",
+    companions: "Companions",
+    primogems: "Primogems",
+  },
   usedBy: (sets: string[]) =>
     sets.length > 3
       ? `${sets.slice(0, 3).join(", ")} and ${n(sets.length - 3)} more`
@@ -173,7 +181,6 @@ export const spincrystalPage: Text["spincrystalPage"] = {
     string,
     string
   >,
-  filterLabel: "Status",
   columns: { label: "No.", song: "Song title", hint: "Location", status: "Status" },
   status: { placed: "Owned", bag: "In inventory", none: "Not owned" } as Record<string, string>,
   noMatch: "No matching Spincrystals",
@@ -193,7 +200,6 @@ export const cookingPage: Text["cookingPage"] = {
   specials: "Special dishes",
   specialsLine: "In the Archive",
   specialsNotRead: "Not read",
-  typesLabel: "Dish type",
   allTypes: "All",
   types: {
     heal: "Recovery Dish",
@@ -201,23 +207,37 @@ export const cookingPage: Text["cookingPage"] = {
     defense: "DEF-Boosting Dish",
     adventure: "Adventurer's Dish",
   },
-  filterLabel: "Proficiency",
   filters: {
     all: "All",
     unlearned: "Not learned",
     learning: "Incomplete",
     mastered: "Complete",
   },
-  showSpecials: "Show special dishes",
+  shownMenu: "Show",
+  shownHidden: (count: number) => `Show · ${n(count)} hidden`,
+  shownLine: "When off, such recipes not yet learned are neither listed nor counted.",
+  shownEnded: "Recipes past their deadline",
+  shownEndedHint: "Events, collabs and the like that have ended",
+  shownOtherServer: "Recipes of other servers",
+  shownOtherServerHint: "Not given on this account's server",
   search: "Search dishes",
   columns: {
     recipe: "Dish",
     type: "Type",
     proficiency: "Proficiency",
+    special: "Special dish",
     source: "How to obtain",
     status: "Status",
   },
   status: { unlearned: "Not learned", learning: "Incomplete", mastered: "Complete" },
+  allRarities: "All rarities",
+  specialFilters: {
+    all: "All",
+    any: "Has a special dish",
+    had: "In the Archive",
+    notHad: "Not obtained",
+    notOwned: "Character not owned",
+  },
   level: (level: number, most: number) => `${level}/${most}`,
   ingredients: "Ingredients",
   ingredient: (name: string, count: number) => `${name} ×${count}`,
@@ -244,8 +264,6 @@ export const cookingPage: Text["cookingPage"] = {
     quest: (type: string, quest: string) => `Reward from the ${type} ${quoted(quest)}`,
     separator: "; ",
   },
-  footnote:
-    "Learned recipes and Proficiency are read when you log in to the game. Where the game data does not say how to obtain a recipe, that information is compiled with reference to the Genshin Impact Wiki and other sources.",
   noMatch: "No matching dishes",
   notRead: "Recipes were not read in this snapshot.",
 }
@@ -444,4 +462,56 @@ export const anecdotePage: Text["anecdotePage"] = {
   none: "All completed",
   noMatch: "No matching anecdotes",
   notRead: "Travelers' Tales were not read in this snapshot.",
+}
+
+export const arcanaPage: Text["arcanaPage"] = {
+  shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
+  title: "Lunar Arcana",
+  summary: (kinds: number, total: number, copies: number) =>
+    `${n(kinds)} / ${n(total)} collected · ${counted(copies, "card")} held`,
+  notRead: "Lunar Arcana were not read in this snapshot.",
+  notReadDetail: "Return to the title screen and enter the game again to read them.",
+  stats: "Statistics",
+  kinds: "Collected",
+  kindsOf: (total: number) => `/ ${n(total)}`,
+  copies: "Held",
+  copiesUnit: "cards",
+  spare: "Tradable",
+  spareLine: "Copies beyond one of each",
+  achievement: `Achievement ${quoted("Magnum Opus")}`,
+  tiersOf: (total: number) => `/ ${n(total)} tiers`,
+  tierLeft: (kinds: number) => `${n(kinds)} more for the next tier`,
+  tiersDone: "All completed",
+  tier: (kinds: number) => n(kinds),
+  filterLabel: "Held",
+  filters: { all: "All", held: "Held", missing: "Not held", duplicate: "Duplicates" },
+  list: "Lunar Arcana",
+  copyBox: "Copy Box code",
+  boxCopied: "Box code copied",
+  openSite: "Open exchange site",
+  noMatch: "No matching Lunar Arcana",
+  count: (count: number) => `×${n(count)}`,
+  cardLabel: (full: string, count: number) =>
+    `${full}, ${count > 0 ? `${counted(count, "copy", "copies")} held` : "not held"}`,
+  fullName: (full: string) => full,
+  held: (count: number) =>
+    count > 1
+      ? `${counted(count, "copy", "copies")} held (${n(count - 1)} tradable)`
+      : `${counted(count, "copy", "copies")} held`,
+  notHeld: "Not held",
+  obtain: "How to obtain",
+  obtainBody:
+    "In Imaginarium Theater's Lunar Mode, complete every Arcana Challenge and clear Act 10 to draw a Lunar Arcanum, once each season.",
+  trade: "Exchange",
+  tradeBody:
+    "In Co-Op Mode with friends (outside the Serenitea Pot), use the Lunar Arcana Case to exchange Lunar Arcana.",
+  close: "Close",
+  siteTitle: "Open the Lunar Arcana exchange site?",
+  siteBody: "las.bettergi.com opens in your browser.",
+  siteSends: (kinds: number, copies: number, uid: boolean) =>
+    `las.bettergi.com opens in your browser with your card counts (${counted(kinds, "kind")}, ${counted(copies, "card")})${uid ? " and UID" : ""}. Confirm on the site to import them.`,
+  siteCapped: (kinds: number) => `${counted(kinds, "kind")} held more than 9 times: imported as 9.`,
+  siteNote: "The exchange site is run by BetterGI.",
+  cancel: "Cancel",
+  openFailed: "Could not open the browser",
 }

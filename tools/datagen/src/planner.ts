@@ -5,13 +5,14 @@ import type { Game } from "./agdItems.ts"
 import { TWINS } from "./animeGameData.ts"
 import { type Talent, TRAVELER_ELEMENTS } from "./builds.ts"
 import { customTemplate, customWeaponTemplate, type Slot, type WeaponSlot } from "./customCosts.ts"
-import { talentOrders } from "./manual.ts"
+import { cities, talentOrders } from "./manual.ts"
 import {
   byId,
   byPhase,
   type ConvertGroup,
   type ConvertKind,
   conversions,
+  domainCities,
   expItems,
   expList,
   hasGaps,
@@ -22,6 +23,9 @@ import { goodKey, type Ids, list, num, type Raw } from "./tables.ts"
 
 /** Material GOOD key to count; Mora is one of the materials. */
 export type Cost = Record<string, number>
+/** "Local Specialty", ending each local specialty type's Chinese name ("Mondstadt Local Specialty"). */
+const LOCAL_SPECIALTY = String.fromCharCode(0x533a, 0x57df, 0x7279, 0x4ea7)
+
 export type Planner = {
   /**
    * Cost lists, which characters and weapons point into by index: an ascension list's item i is
@@ -54,6 +58,8 @@ export type Planner = {
    * Friday, 2 Wednesday and Saturday; all of them give it on Sunday.
    */
   openDays: Record<string, number>
+  /** The city a domain material or local specialty comes from, by the city ids of overview.json. */
+  regions: Record<string, number>
   /**
    * The costs of a character not out yet, indexed as `costs`' lists are. Its own materials are
    * "<slot>:<tier>", tier 0 the lowest, for one of the slot's families to fill in.
@@ -94,25 +100,23 @@ export async function buildPlanner(g: Game, ids: Ids, materialKeys: Set<string>)
     daily,
     dungeons,
     previews,
-  ] = await Promise.all(
-    [
-      "AvatarExcelConfigData.json",
-      "AvatarSkillDepotExcelConfigData.json",
-      "AvatarSkillExcelConfigData.json",
-      "ProudSkillExcelConfigData.json",
-      "AvatarPromoteExcelConfigData.json",
-      "WeaponExcelConfigData.json",
-      "WeaponPromoteExcelConfigData.json",
-      "MaterialExcelConfigData.json",
-      "AvatarLevelExcelConfigData.json",
-      "WeaponLevelExcelConfigData.json",
-      "AvatarRecommendDataExcelConfigData.json",
-      "CombineExcelConfigData.json",
-      "DailyDungeonConfigData.json",
-      "DungeonExcelConfigData.json",
-      "RewardPreviewExcelConfigData.json",
-    ].map(g.table),
-  )
+  ] = await Promise.all([
+    g.table("AvatarExcelConfigData.json"),
+    g.table("AvatarSkillDepotExcelConfigData.json"),
+    g.table("AvatarSkillExcelConfigData.json"),
+    g.table("ProudSkillExcelConfigData.json"),
+    g.table("AvatarPromoteExcelConfigData.json"),
+    g.table("WeaponExcelConfigData.json"),
+    g.table("WeaponPromoteExcelConfigData.json"),
+    g.table("MaterialExcelConfigData.json"),
+    g.table("AvatarLevelExcelConfigData.json"),
+    g.table("WeaponLevelExcelConfigData.json"),
+    g.table("AvatarRecommendDataExcelConfigData.json"),
+    g.table("CombineExcelConfigData.json"),
+    g.table("DailyDungeonConfigData.json"),
+    g.table("DungeonExcelConfigData.json"),
+    g.table("RewardPreviewExcelConfigData.json"),
+  ])
   const materialById = byId(materials, "id")
   const keyOf = (id: unknown) => {
     const row = materialById.get(Number(id))
@@ -219,6 +223,7 @@ export async function buildPlanner(g: Game, ids: Ids, materialKeys: Set<string>)
     combineMora: {},
     convert: { gem: [], weekly: [] },
     openDays: {},
+    regions: {},
   }
   for (const [key, id] of ids.characters) {
     const avatar = avatarById.get(id)
@@ -315,6 +320,15 @@ export async function buildPlanner(g: Game, ids: Ids, materialKeys: Set<string>)
 
   planner.convert = conversions(combines, keyOf, needed)
   planner.openDays = openDays(daily, byId(dungeons, "id"), byId(previews, "id"), keyOf, needed)
+  planner.regions = domainCities(daily, byId(dungeons, "id"), byId(previews, "id"), keyOf, needed)
+  for (const row of materials) {
+    const type = row.typeDescTextMapHash === undefined ? "" : g.chs(row.typeDescTextMapHash)
+    if (!type.endsWith(LOCAL_SPECIALTY)) continue
+    const city = Object.entries(cities).find(([, { name }]) => type === name + LOCAL_SPECIALTY)
+    if (!city) throw new Error(`no city for local specialty type ${type}`)
+    const key = goodKey(g.english(row.nameTextMapHash))
+    if (needed.has(key)) planner.regions[key] = Number(city[0])
+  }
   const rankOf = (key: string) => Number(materialById.get(idOf.get(key))?.rankLevel ?? 0)
   return {
     ...planner,

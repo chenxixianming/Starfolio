@@ -15,6 +15,8 @@ mod events;
 #[cfg(windows)]
 mod hutao;
 mod icons;
+#[cfg(windows)]
+mod launcher;
 mod logging;
 mod notices;
 mod planner;
@@ -24,6 +26,8 @@ mod portable;
 mod receiver;
 mod sharing;
 mod snapshots;
+#[cfg(windows)]
+mod startup;
 mod tasks;
 mod text;
 #[cfg(windows)]
@@ -131,8 +135,10 @@ fn main() {
 
     let result = tauri::Builder::default()
         // First, so a second launch only shows the running app and goes away.
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            background::show_main(app);
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if !startup::launched(&args) {
+                background::show_main(app);
+            }
         }))
         .plugin(tauri_plugin_decorum::init())
         .plugin(tauri_plugin_dialog::init())
@@ -155,6 +161,7 @@ fn main() {
                 location.unwrap_or_else(|| data_location::DataLocation::fixed(data.clone())),
             );
             app.manage(snapshots::Storage::open(data));
+            app.manage(launcher::Launcher::new(&app.state::<snapshots::Storage>()));
             app.manage(win::mini::Mini::default());
             app.manage(video::Guides::default());
             sharing::init(app.handle());
@@ -173,7 +180,11 @@ fn main() {
             if window.theme()? == Theme::Dark {
                 window.set_background_color(Some(DARK_BACKGROUND))?;
             }
-            window.show()?;
+            if startup::launched(std::env::args_os()) {
+                background::set_page_shown(app.handle(), false);
+            } else {
+                window.show()?;
+            }
             background::tray(app.handle())?;
             background::on_notification_click(app.handle())?;
             app.manage(capture::service::AutoSync::spawn(
@@ -197,6 +208,13 @@ fn main() {
             background::notify,
             background::set_language,
             background::set_close_quits,
+            startup::start_with_windows,
+            startup::set_start_with_windows,
+            launcher::launcher_status,
+            launcher::reset_corrupt_launcher,
+            launcher::configure_game,
+            launcher::set_starward,
+            launcher::launch_game,
             snapshots::import_snapshot,
             snapshots::keep_snapshot,
             snapshots::delete_snapshot,
@@ -222,6 +240,7 @@ fn main() {
             snapshots::open_homepage,
             snapshots::open_video_search,
             snapshots::open_travelers_tales,
+            snapshots::open_arcana_exchange,
             planner::planner_data,
             planner::save_planner_data,
             tasks::tasks_data,

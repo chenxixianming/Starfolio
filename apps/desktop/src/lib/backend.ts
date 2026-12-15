@@ -421,6 +421,11 @@ export async function openTravelersTales() {
   await call("open_travelers_tales")
 }
 
+/** The Lunar Arcana exchange site; its address is fixed on the Rust side. */
+export async function openArcanaExchange(code: string | null, uid: number | null) {
+  await call("open_arcana_exchange", { code, uid })
+}
+
 /** The account's planner as saved, parsed but not checked; null before the first save. */
 export async function getPlannerData(uid: number): Promise<unknown> {
   const value = await call("planner_data", { uid })
@@ -468,6 +473,20 @@ export async function setLanguage(english: boolean) {
 /** Tells the Rust side whether closing the window quits the app or keeps it in the tray. */
 export async function setCloseQuits(quits: boolean) {
   await call("set_close_quits", { quits })
+}
+
+const STARTUPS = ["off", "tray", "window"] as const
+/** Whether Windows starts this copy of the app when the user signs in, and into what. */
+export type Startup = (typeof STARTUPS)[number]
+
+export async function getStartWithWindows(): Promise<Startup> {
+  const startup = await call("start_with_windows")
+  if (!isOneOf(STARTUPS, startup)) throw protocolError("start_with_windows")
+  return startup
+}
+
+export async function setStartWithWindows(startup: Startup) {
+  await call("set_start_with_windows", { startup })
 }
 
 /**

@@ -7,6 +7,7 @@ import type { GameNotice } from "@/lib/backend/notices"
 import type { Account } from "./account"
 import { lookup } from "./names"
 import {
+  arGate,
   challengeNotices,
   detailOf,
   LONGEST,
@@ -34,6 +35,21 @@ const notice = (id: number, from: number, to: number, parts: Partial<GameNotice>
   image: null,
   sections: [],
   ...parts,
+})
+
+describe("notice admission requirements", () => {
+  it("recognizes Chinese and English ranks but omits the default rank", () => {
+    const rank = (line: string) =>
+      arGate(
+        notice(1, 0, 2, {
+          sections: [{ heading: "", lines: ["", line], images: [] }],
+        }),
+      )
+    expect(rank("冒险等阶 ≥ 28")).toBe(28)
+    expect(rank("Adventure Rank of 20 or above")).toBe(20)
+    expect(rank("冒险等阶>=1")).toBeUndefined()
+    expect(arGate(notice(2, -1, 2))).toBeUndefined()
+  })
 })
 
 describe("the notices shown", () => {
@@ -193,9 +209,11 @@ describe("a notice's detail", () => {
 })
 
 describe("the board's server", () => {
-  it("follows a nine-digit UID's leading digit", () => {
+  it("follows the server prefix before the last eight digits", () => {
     expect(regionOf(null)).toBe("cn_gf01")
     expect(regionOf(100000001)).toBe("cn_gf01")
+    expect(regionOf(180000001)).toBe("cn_gf01")
+    expect(regionOf(1800000001)).toBe("os_asia")
     expect(regionOf(600000001)).toBe("os_usa")
     expect(regionOf(800000001)).toBe("os_asia")
     expect(regionOf(900000001)).toBe("os_cht")

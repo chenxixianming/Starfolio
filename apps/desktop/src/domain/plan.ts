@@ -421,7 +421,7 @@ export type MaterialTotal = {
   made: number
   converted: number
   spentElsewhere: number
-  goals: string[]
+  goals: Goal[]
   steps?: CombineStep[]
   conversion?: Conversion
 }
@@ -478,7 +478,7 @@ export function materialTotals(cards: readonly Card[]): Map<string, MaterialTota
       total.have += line.have
       total.made += line.made
       total.converted += line.converted?.count ?? 0
-      total.goals.push(goalName(card.goal))
+      total.goals.push(card.goal)
       const steps = combineSteps(line)
       if (steps.length > 0) total.steps = addSteps(line.key, total.steps ?? [], steps)
       if (line.converted) total.conversion = addConversion(total.conversion, line.converted)

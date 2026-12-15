@@ -14,6 +14,7 @@ import type { Account } from "@/domain/account"
 import { serverDate, serverDay } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import {
+  arGate,
   challengeNotices,
   followedBy,
   type NoticeRank,
@@ -47,7 +48,7 @@ type CardProps = { uid: number | null; now: number; takenAt: number; account: Ac
 /**
  * The wishes and events the game's announcement board lists, on a timeline of
  * days with a line at now; a bar opens its notice. Events on the account's
- * to-do say whether they are done. Read when the home page shows, and again
+ * calendar tasks say whether they are done. Read when the home page shows, and again
  * every few hours.
  */
 export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
@@ -110,7 +111,7 @@ type TimelineProps = {
   reset: number
 }
 
-/** The to-do rows of an event's notice. */
+/** The task rows of an event's notice. */
 const rowsOf = (board: TaskBoard | null, id: number | null) =>
   board?.rows.filter(r => r.kind === "event" && r.notice?.id === id) ?? []
 
@@ -324,16 +325,18 @@ type BarProps = {
 /**
  * One wish or event from its start to its end; its name keeps in view while
  * the bar scrolls past. The time left follows the bar, or the time until it
- * starts leads it. An event on the to-do is marked done or not, a period
+ * starts leads it. An event with progress is marked done or not, a period
  * by the account's own record.
  */
 function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
+  const rank = arGate(notice)
   const tip = [
     pool ? `${t.wish(text.wishes.pools[pool])} · ${notice.label}` : notice.label,
-    notice.detail,
+    notice.wish || notice.challenge ? notice.detail : undefined,
     t.period(formatDateTime(notice.start), formatDateTime(notice.end)),
+    rank === undefined ? undefined : t.arTip(rank),
     done === true ? t.done : half ? t.half : done === false ? t.notDone : undefined,
     t.open,
   ]

@@ -7,6 +7,7 @@
 pub mod capture;
 pub mod grant;
 pub mod mini;
+pub mod starward;
 pub mod trust;
 
 use webview2_com::Microsoft::Web::WebView2::Win32::{

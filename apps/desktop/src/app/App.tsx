@@ -8,6 +8,7 @@ import { WhatsNewDialog } from "@/features/about/WhatsNewDialog"
 import { ArtifactsPage } from "@/features/artifacts/ArtifactsPage"
 import { CharactersPage } from "@/features/characters/CharactersPage"
 import { CollectionPage } from "@/features/collection/CollectionPage"
+import { LauncherEvents } from "@/features/launcher/LauncherEvents"
 import { MaterialsPage } from "@/features/materials/MaterialsPage"
 import { ConfirmImport } from "@/features/overview/ConfirmImport"
 import { OverviewPage } from "@/features/overview/OverviewPage"
@@ -57,6 +58,7 @@ export function App() {
       {!receiver && <AutoStartDialog />}
       {!receiver && <WhatsNewDialog />}
       {!receiver && <WelcomeGuide />}
+      {!receiver && <LauncherEvents />}
       <SyncEvents />
       {receiver ? <ReceiverEvents /> : <WishEvents />}
       <IconPrefetch />

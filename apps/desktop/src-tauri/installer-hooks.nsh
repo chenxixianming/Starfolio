@@ -61,3 +61,19 @@ LangString ^Name 2052 "星笺"
     ExecShellWait "runas" "$INSTDIR\${MAINBINARYNAME}.exe" "--unauthorize ${BUNDLEID}" SW_HIDE
   ${EndIf}
 !macroend
+
+; Starting with Windows (src/startup.rs), unless another copy took it over.
+!define STARFOLIO_RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
+!define STARFOLIO_APPROVED_KEY "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    ReadRegStr $R8 HKCU "${STARFOLIO_RUN_KEY}" "${BUNDLEID}"
+    ${If} $R8 == '"$INSTDIR\${MAINBINARYNAME}.exe" --autostart'
+    ${OrIf} $R8 == '"$INSTDIR\${MAINBINARYNAME}.exe"'
+      DeleteRegValue HKCU "${STARFOLIO_RUN_KEY}" "${BUNDLEID}"
+      DeleteRegValue HKCU "${STARFOLIO_APPROVED_KEY}" "${BUNDLEID}"
+    ${EndIf}
+    ClearErrors
+  ${EndIf}
+!macroend

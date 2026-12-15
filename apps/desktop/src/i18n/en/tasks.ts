@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** The overview's to-do card and resin plan, and the planner's upgrade panel. */
+/** Calendar progress, the overview's resin plan and the planner's upgrade panel. */
 
 import type { Text } from "@/i18n"
 
@@ -16,16 +16,7 @@ export const tasks: Text["tasks"] = {
     hours: (hours: number, minutes: number) => `${hours}h ${minutes}m`,
     minutes: (minutes: number) => `${minutes}m`,
   },
-  todo: "To-do",
-  tabsLabel: "Task categories",
-  tabs: { all: "All", standing: "Regular", events: "Events", custom: "Custom" },
-  hideDone: "Hide completed",
-  shown: "Shown tasks",
-  shownHint:
-    "Choose which tasks the To-do card shows. Custom tasks are always shown and can be edited here.",
-  newTask: "New task",
-  noUid:
-    "This snapshot has no UID, so tasks cannot be checked manually and custom tasks cannot be added.",
+  noUid: "This snapshot has no UID, so tasks cannot be checked manually.",
   loadFailed: (error: string) => `Failed to load tasks: ${error}`,
   saveFailed: (error: string) => `Failed to save tasks; recent changes are not saved: ${error}`,
   empty: "No tasks",

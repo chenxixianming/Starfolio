@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-alpha2] - 2026-12-15
+
+### Added
+
+- Wish records now stack by banner. Switch cards by dragging, using the arrow keys or selecting a banner. Each card offers sequence, grid and bar views.
+- The collection now shows held, missing and spare Lunar Arcana. Copy a Box code or confirm before opening the BetterGI exchange site. The prompt explains whether the link includes card counts and the account UID.
+- Planner material tips show the monsters that drop the item and the goals that need it. Custom materials are grouped by region.
+- Windows can start Starfolio at sign-in, either in the tray or with the main window open. This option is off by default.
+- Launch the Chinese or global Genshin Impact client from the Windows sidebar and see the current session time. Manage game paths in Settings. When detected, Starward tracks games launched from Starfolio by default. You can turn this off in Settings.
+
+### Changed
+
+- Cooking hides unlearned recipes exclusive to other servers by default and can hide expired recipes. Special dishes appear next to their base dishes. Cooking, furnishing sets and Radiant Spincrystals share table styles, column sorting and filters.
+- Artifact slots and weapon types use in-game icons in filters.
+- Removed the overview To-do card. The calendar keeps daily tasks, event progress and manual checks. Events with announcements show dates, any Adventure Rank requirement and a prompt to open the notice on hover. Other events keep the group description. Calendar filters are unchanged.
+
 ## [0.8.8-alpha1] - 2026-12-15
 
 ### Added
@@ -834,7 +850,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...HEAD
+[0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2
 [0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1
 [0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7
 [0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5

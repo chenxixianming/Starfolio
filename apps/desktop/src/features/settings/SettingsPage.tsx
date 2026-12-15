@@ -25,6 +25,7 @@ import { useWishStore } from "@/stores/wishStore"
 import { CaptureMethodRows } from "./CaptureMethod"
 import { Devices } from "./Devices"
 import { HutaoImportRow } from "./HutaoImport"
+import { LauncherSettings } from "./LauncherSettings"
 import { ROW_BUTTON, Row, Section, Segments } from "./parts"
 import {
   AutoStartRow,
@@ -32,6 +33,7 @@ import {
   GrantRow,
   IconPrefetchRow,
   LanguageRow,
+  StartupRows,
   WishAutoReadRow,
   WishFilesRow,
 } from "./rows"
@@ -53,6 +55,7 @@ export function SettingsPage() {
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4.5 p-6">
       <h1 className="font-semibold text-[20px] leading-[1.3]">{text.settings.title}</h1>
       <Devices />
+      {!receiver && <LauncherSettings />}
       {!receiver && <SyncSection />}
       <WishSection />
       {!receiver && <VideoKeysSection />}
@@ -232,6 +235,7 @@ function AppearancePanel() {
         onPick={picked => store().setNumbers(picked)}
         disabledHint={lang === "en" ? text.settings.numbersEnglish : undefined}
       />
+      {!receiver && <StartupRows />}
       {!receiver && <CloseWindowRow />}
       <Row title={text.settings.glass} hint={text.settings.glassHint}>
         <Switch checked={glass} label={text.settings.glass} onChange={on => store().setGlass(on)} />

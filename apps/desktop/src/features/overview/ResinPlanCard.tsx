@@ -60,7 +60,7 @@ export function ResinPlanCard({ account, takenAt, now }: Props) {
   const short = shortBySource(totals)
   const weekly = planned ? short.weeklyBoss : []
   return (
-    <Panel aria-label={r.title} className="min-w-0 flex-[1_1_380px] gap-0 px-[18px] pt-3.5 pb-2">
+    <Panel aria-label={r.title} className="min-w-0 gap-0 px-[18px] pt-3.5 pb-2">
       <CardHeader title={r.title}>
         <span className="tabular text-[12px] text-muted">
           {resin ? r.original(resin.value, RESIN_CAP) : r.originalNotRead}
