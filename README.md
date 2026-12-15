@@ -145,7 +145,7 @@ Windows 端负责采集并与游戏新版本同步资料包，Debian 端（`.deb
 <summary>数据备份、部分卡片无数据与安装包校验</summary>
 
 - **备份与迁移**：在「设置 → 数据」打开目录，完全退出 Starfolio 后复制/替换该文件夹即可。
-- **部分记录为空**：自动同步只解析游戏下发的网络包，例如幽境危战需在游戏中打开对应菜单后才会同步。
+- **部分记录为空**：自动同步只解析游戏下发的数据。幽境危战记录需要在游戏中打开「战绩回顾」后才会同步。
 - **校验文件哈希**：在文件目录运行 `Get-FileHash .\Starfolio*` 对照 Release 的 `sha256`，或使用 [GitHub CLI](https://cli.github.com) 运行 `gh attestation verify 文件名 --repo chenxixianming/Starfolio`。
 
 </details>

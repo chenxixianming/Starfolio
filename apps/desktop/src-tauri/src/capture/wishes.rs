@@ -439,7 +439,8 @@ async fn read_banner(
     mut on_page: impl FnMut(u32, usize),
 ) -> Result<usize, &'static str> {
     let storage = app.state::<Storage>();
-    let mut new = Vec::new();
+    let mut batch = Vec::new();
+    let mut unseen = 0;
     let mut end_id = 0;
     for page in 1..=MAX_PAGES {
         if stopped() {
@@ -486,13 +487,14 @@ async fn read_banner(
             })
             .map_err(|_| "failed")?;
         let met = known.iter().any(|&known| known);
-        for (wish, known) in wishes.into_iter().zip(known) {
-            end_id = wish.id;
-            if !known {
-                new.push(wish);
-            }
+        // Keep known ids in the batch too. They must not be matched to another
+        // identical pull in the same ten-pull when reconciling imported ids.
+        unseen += known.iter().filter(|&&seen| !seen).count();
+        if let Some(last) = wishes.last() {
+            end_id = last.id;
         }
-        on_page(owner, new.len());
+        batch.extend(wishes);
+        on_page(owner, unseen);
         if (met && !all) || !full {
             break;
         }
@@ -504,7 +506,7 @@ async fn read_banner(
         return Ok(0);
     };
     storage
-        .with_db(|db| db.add_wishes(u64::from(owner), &new))
+        .with_db(|db| db.add_read_wishes(u64::from(owner), &batch))
         .map_err(|_| "failed")
 }
 

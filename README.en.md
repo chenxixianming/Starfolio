@@ -145,7 +145,7 @@ Open the [Releases page](https://github.com/chenxixianming/Starfolio/releases/la
 <summary>Backups, missing challenge cards, and file verification</summary>
 
 - **Backup & migration**: Open the data folder from **Settings → Data**, quit Starfolio, and copy/replace the folder.
-- **Missing cards**: Auto sync only captures packets sent by the game (e.g., Stygian Onslaught populates after opening its menu in-game).
+- **Missing cards**: Auto sync only reads data sent by the game. For Stygian Onslaught records, open Battle Records Review in the game.
 - **Verify downloads**: Run `Get-FileHash .\Starfolio*` in PowerShell against the Release `sha256`, or verify build provenance with `gh attestation verify file-name --repo chenxixianming/Starfolio` using [GitHub CLI](https://cli.github.com).
 
 </details>

@@ -10,6 +10,8 @@ name: Test release
 on:
   push:
     tags: ["v*-alpha*", "v*-beta*"]
+    # Publish this pre-release from an exact commit, as in release.yml.
+    branches: ["release/v0.8.8-alpha1"]
   workflow_dispatch:
     inputs:
       tag:
@@ -24,7 +26,7 @@ permissions:
   contents: read
 
 env:
-  TEST_TAG: ${{ inputs.tag || github.ref_name }}
+  TEST_TAG: ${{ inputs.tag || (github.ref_type == 'branch' && 'v0.8.8-alpha1') || github.ref_name }}
   CARGO_TERM_COLOR: always
   RUSTUP_TOOLCHAIN: "1.100.0"
   RUSTUP_AUTO_INSTALL: "0"
@@ -41,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TEST_TAG }}
+          ref: ${{ inputs.tag || github.sha }}
           # No later step needs git credentials; build scripts should not see them.
           persist-credentials: false
       - name: Install Rust
@@ -76,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TEST_TAG }}
+          ref: ${{ inputs.tag || github.sha }}
           # No later step needs git credentials; build scripts should not see them.
           persist-credentials: false
       - name: Install Rust
@@ -109,7 +111,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TEST_TAG }}
+          ref: ${{ inputs.tag || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -162,7 +164,11 @@ jobs:
             '.version == $version and
              (.platforms["windows-x86_64"].url | contains("/download/" + $tag + "/"))' \
             "$RUNNER_TEMP/dist/latest.json"
-          gh release create "$TEST_TAG" --verify-tag --prerelease --latest=false \
+          target=(--verify-tag)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == branch ]]; then
+            target=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$TEST_TAG" "${target[@]}" --prerelease --latest=false \
             --title "$TEST_TAG" --notes-file "$RUNNER_TEMP/release-notes.md" \
             "$RUNNER_TEMP/dist"/*
           test "$(gh release view "$TEST_TAG" --json isPrerelease --jq .isPrerelease)" = true

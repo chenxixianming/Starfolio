@@ -9,6 +9,7 @@ import { CollectionHome } from "./CollectionHome"
 import { CookingPage } from "./CookingPage"
 import { FurnishingPage } from "./FurnishingPage"
 import { PARTS } from "./parts"
+import { QuestsPage } from "./QuestsPage"
 import { SpincrystalsPage } from "./SpincrystalsPage"
 
 /**
@@ -25,5 +26,6 @@ export function CollectionPage() {
   if (part === PARTS.furnishings) return <FurnishingPage />
   if (part === PARTS.spincrystals) return <SpincrystalsPage />
   if (part === PARTS.cooking) return <CookingPage />
+  if (part === PARTS.quests) return <QuestsPage />
   return <CollectionHome />
 }

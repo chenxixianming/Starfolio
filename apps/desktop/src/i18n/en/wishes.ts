@@ -18,11 +18,25 @@ export const wishes: Text["wishes"] = {
     `${name} · ${counted(count, "record")} · ${from} to ${to}`,
   views: {
     records: "Wish records",
+    summary: "Wish summary",
     predict: "Wish forecast",
     banners: "Past banners",
     history: "Banner history",
   },
   viewLabel: "Wishes",
+  summary: {
+    kindLabel: "Type",
+    kinds: {
+      characters: (count: number) => `Characters ${n(count)}`,
+      weapons: (count: number) => `Weapons ${n(count)}`,
+    },
+    group: (kind: "characters" | "weapons", kinds: number, total: number) =>
+      `${n(kinds)} ${kind === "characters" ? "characters" : "weapons"} · ${n(total)} in all`,
+    empty: "The wish records hold no items of this type.",
+    pity: (pity: number) => `Pull ${n(pity)}`,
+    more: (count: number) => `${n(count)} more before these; click to see all`,
+    total: (count: number) => (count === 1 ? "Pulled once" : `Pulled ${n(count)} times`),
+  },
   noAccount:
     "Import or sync account data first. Wish history is kept per account, so Starfolio needs to know the account.",
   noUid: "This snapshot has no UID, so its wish history cannot be kept.",
@@ -153,8 +167,8 @@ export const wishes: Text["wishes"] = {
     smallTip: "The next 5-star is featured with a 50% chance",
     smallWeaponTip: "The next 5-star is a featured weapon with a 75% chance",
     radiance: (count: number) => `Radiance ${count} / 3`,
-    radianceTip: (count: number) =>
-      `From the records: ${counted(count, "50/50")} lost in a row (since 5.0). After 3 lost in a row, the next 50/50 is won by Capturing Radiance`,
+    radianceTip: (_count: number) =>
+      `Counter worked out from the records (1 at 5.0, +1 for a lost 50/50, −1 for a won one). At 3, the next 50/50 is won by Capturing Radiance`,
     fate: (points: number) => `Fate ${points} / 1`,
     fateRead: (when: string) => `As the wish screen showed it on ${when}`,
     fateGuess: "Epitomized Path not read; worked out from the records",
@@ -185,7 +199,7 @@ export const wishes: Text["wishes"] = {
     won: "won the 50/50",
     guaranteed: "the featured one after a lost 50/50",
     lost: "a standard 5-star",
-    radiance: "won after 3 lost in a row (worked out)",
+    radiance: "won with the counter at 3 (worked out)",
   },
   legendNumber: "Number = the wish it came on",
   luck: { good: "≤ 60", fair: "61–75", bad: "> 75" },
@@ -264,9 +278,9 @@ export const wishes: Text["wishes"] = {
     addCharacter: "+ Character",
     addWeapon: "+ Weapon",
     pickCharacter: "Add a character",
-    addCustom: "Custom character",
-    customName: "New character",
-    customNameLabel: "Character name",
+    addCustom: { characters: "Custom character", weapons: "Custom weapon" },
+    customName: { characters: "New character", weapons: "New weapon" },
+    customNameLabel: { characters: "Character name", weapons: "Weapon name" },
     pickWeapon: "Add a weapon",
     pickSearch: "Search",
     close: "Close",
@@ -280,7 +294,7 @@ export const wishes: Text["wishes"] = {
     noTargets: "No targets yet; add one below",
     stepLabel: (label: string) => `Target ${label}`,
     model:
-      "Estimated with the public model of the rates: the 5-star chance rises with each wish from the 74th (characters) and 63rd (weapons), certain at 90 and 80; a character 50/50 is 50%, won for sure after 3 lost in a row (Capturing Radiance); weapons by the Epitomized Path; Starglitter given back is counted as an average.",
+      "Estimated with the public model of the rates: the 5-star chance rises with each wish from the 74th (characters) and 63rd (weapons), certain at 90 and 80; a character 50/50 is 50%, Capturing Radiance by the counter model (+1 lost, −1 won, the next is won at 3); weapons by the Epitomized Path; Starglitter given back is counted as an average.",
     percent: (share: number) =>
       share >= 0.9995 ? "100%" : share < 0.001 ? "< 0.1%" : `${(share * 100).toFixed(1)}%`,
   },
@@ -303,9 +317,12 @@ export const wishes: Text["wishes"] = {
     fours: (count: number) => `4-star ${count}`,
     carried: (count: number) => `Pity ${count} carried on`,
     noFive: "No 5-star",
-    notPulled: "Not wished on",
     up5: (name: string) => `${name} (featured 5-star)`,
     up4: (name: string) => `${name} (featured 4-star)`,
+    four: (name: string, count: number, up: boolean) =>
+      `${up ? `${name} (featured 4-star)` : name} × ${count}`,
+    featured: (fives: number, fours: number) =>
+      `${fives} featured 5-star · ${fours} featured 4-star`,
     more: (from: string, to: string) => `Show earlier versions (${from} … ${to})`,
     empty: "No matching banners",
     emptyRecent: "No matching banners in recent versions",

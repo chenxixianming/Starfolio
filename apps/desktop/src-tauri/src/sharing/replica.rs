@@ -64,6 +64,7 @@ fn shared_export(raw: &str, uid: u64) -> Result<Export> {
                 | "gi_achievements"
                 | "gi_achievement_times"
                 | "gi_achievement_progress"
+                | "gi_achievement_counts"
                 | "gi_anecdotes"
                 | "gi_characters"
                 | "gi_collections"
@@ -149,7 +150,7 @@ pub(super) fn publish(
     let mut revision = None;
     let mut last_id = None;
     let mut docs = None;
-    let mut count = None;
+    let mut wish_state = None;
     let mut check = Instant::now();
     let mut heartbeat = check;
     while link.active() {
@@ -184,17 +185,20 @@ pub(super) fn publish(
                 channel.send(serde_json::to_vec(&Frame::Documents { plan, tasks })?)?;
                 docs = Some(documents);
             }
-            let n = store
-                .with_db(|db| db.wish_count(uid))
+            let state = store
+                .with_db(|db| Ok((db.wish_count(uid)?, db.wish_revision())))
                 .map_err(|_| anyhow!("wish count"))?;
-            if count != Some(n) {
+            if wish_state != Some(state) {
                 let rows = store
                     .with_db(|db| db.wishes(uid))
                     .map_err(|_| anyhow!("wishes"))?;
-                for chunk in rows.chunks(1000) {
+                let mut rest = rows.as_slice();
+                while !rest.is_empty() {
+                    let (chunk, tail) = rest.split_at(wish_chunk_len(rest));
                     channel.send(serde_json::to_vec(&Frame::Wishes(chunk.to_vec()))?)?;
+                    rest = tail;
                 }
-                count = Some(n);
+                wish_state = Some(state);
             }
         }
         if Instant::now() >= heartbeat {
@@ -302,10 +306,14 @@ pub(super) fn receive(
             },
             Frame::Wishes(rows) => {
                 ensure!(previous.is_some() && rows.len() <= 1000);
-                let added = store
-                    .with_db(|db| db.add_wishes(uid, &rows))
+                let changed = store
+                    .with_db(|db| {
+                        let before = db.wish_revision();
+                        db.add_read_wishes(uid, &rows)?;
+                        Ok(before != db.wish_revision())
+                    })
                     .map_err(|_| anyhow!("wishes"))?;
-                if added > 0 {
+                if changed {
                     crate::events::emit_main(app, "remote-wishes", uid)?;
                 }
             }
@@ -336,6 +344,18 @@ pub(super) fn receive(
     Ok(())
 }
 
+// Keep a ten-pull together so its identical drops are distinct during reconciliation.
+// Rows arrive in time order. Preserve the wire limit for malformed imports too.
+fn wish_chunk_len(rows: &[Wish]) -> usize {
+    if rows.len() <= 1000 {
+        return rows.len();
+    }
+    (1..=1000)
+        .rev()
+        .find(|&i| rows[i - 1].time != rows[i].time)
+        .unwrap_or(1000)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -348,9 +368,31 @@ mod tests {
     }
 
     #[test]
+    fn a_ten_pull_crossing_the_frame_limit_stays_together() {
+        let rows = (0_u64..1005)
+            .map(|id| Wish {
+                id,
+                item_id: 11_301,
+                gacha_type: 301,
+                name: String::new(),
+                item_type: String::new(),
+                time: if id < 995 { 1000 } else { 2000 },
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(wish_chunk_len(&rows), 995);
+        assert_eq!(wish_chunk_len(&rows[995..]), 10);
+    }
+
+    #[test]
     fn unknown_extensions_are_not_shared() -> Result<()> {
         let mut value = sample(123, 40).value;
         value["private_extension"] = Value::from("local");
+        value["gi_achievement_counts"] = serde_json::json!({"1": 4});
+        let shared = shared_export(&value.to_string(), 123)?;
+        assert_eq!(
+            shared.value["gi_achievement_counts"],
+            value["gi_achievement_counts"]
+        );
         let text = value.to_string();
         assert!(
             shared_export(&text, 123)?

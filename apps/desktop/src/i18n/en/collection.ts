@@ -27,6 +27,45 @@ export const collection: Text["collection"] = {
     `Proficiency complete: ${n(mastered)} · Special dishes: ${specials}`,
 }
 
+export const questPage: Text["questPage"] = {
+  shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
+  title: "Quests",
+  summary: (total: number) => counted(total, "entry", "entries"),
+  kinds: {
+    archon: "Archon Quests",
+    story: "Story Quests",
+    world: "World Quests",
+    hangout: "Hangout Events",
+  } as Record<string, string>,
+  short: { archon: "Archon", story: "Story", world: "World", hangout: "Hangout" } as Record<
+    string,
+    string
+  >,
+  progress: (done: number, total: number) => `${n(done)}/${n(total)}`,
+  stats: "Statistics",
+  endings: (claimed: number, total: number) => `Endings ${n(claimed)} / ${n(total)}`,
+  notRead: "Quests were not read in this snapshot.",
+  hangoutsNotRead: "Not read",
+  kindLabel: "Quest type",
+  all: "All",
+  other: "Other",
+  columns: {
+    name: "Name",
+    city: "Region",
+    progress: "Progress",
+    status: "Status",
+  },
+  status: { done: "Completed", progress: "In progress", todo: "Not completed" } as Record<
+    string,
+    string
+  >,
+  statusNotRead: "Not read",
+  choice: "Mutually exclusive: completing any one counts",
+  notChosen: "Not chosen",
+  noMatch: "No matching quests",
+  search: "Search quests",
+}
+
 export const furnishingPage: Text["furnishingPage"] = {
   shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
   title: "Furnishing Sets",
@@ -51,8 +90,8 @@ export const furnishingPage: Text["furnishingPage"] = {
   wholeMissing: "Inventory counts not read",
   primogems: "Companion Primogems left",
   primogemsLine: (claimed: number, total: number) => `Claimed ${n(claimed)} / ${n(total)}`,
-  claimNeedNote:
-    "Only sets with rewards left to claim are counted. When several sets need the same furnishing, the set that needs the most is counted (it can be taken down after claiming and used for the next set).",
+  needNote: filter =>
+    `${{ all: "All sets are counted.", notLearned: "Only sets with blueprints not learned are counted.", claimable: "Only sets with rewards left to claim are counted." }[filter]} When several sets need the same furnishing, the set that needs the most is counted (it can be taken down after claiming and used for the next set).`,
   indoor: "Indoor",
   outdoor: "Outdoor",
   kinds: (kinds: number, pieces: number) =>
@@ -94,6 +133,15 @@ export const furnishingPage: Text["furnishingPage"] = {
   materialsWhole: "Crafting materials (whole set)",
   materialShort: (count: number) => `${n(count)} short`,
   noMaterials: "No missing furnishings to craft",
+  price: "Sold by Tubby: ",
+  blueprintPrice: "Blueprint sold by Tubby: ",
+  coins: "Realm Currency to buy",
+  coinsWhole: "Realm Currency to buy (whole set)",
+  coinsHave: (have: number) => `${n(have)} in inventory`,
+  coinsNote:
+    "Counts the blueprints not learned (set blueprints included) and the furnishings to buy that Tubby sells.",
+  coinsOther: (kinds: number) =>
+    `${n(kinds)} more ${kinds === 1 ? "is" : "are"} not sold by Tubby and must be obtained elsewhere.`,
   materialsEnough: "The inventory has enough materials",
   copyName: "Click to copy the name",
   copied: "Copied",

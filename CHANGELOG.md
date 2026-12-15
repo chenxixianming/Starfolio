@@ -6,6 +6,26 @@
 
 ## [Unreleased]
 
+## [0.8.8-alpha1] - 2026-12-15
+
+### 新增
+
+- 养成规划在添加角色时显示已拥有角色的基础天赋等级。「可升级」按背包材料计算能连续升到的等级和突破阶段，再列出剩余材料够升的天赋。
+- 祈愿总结按角色和武器统计获取次数，展开可查看每次获取的时间和抽数。往期卡池可查看抽到的四星物品和 UP 情况。
+- 祈愿多目标预测支持自定义武器。捕获明光按社区计数模型推算，结果仅供参考。
+- 图鉴增加任务页，可按类型、地区和完成状态筛选魔神任务、传说任务、世界任务和邀约事件。成就页可显示游戏保留的已完成成就计数。
+- 尘歌壶套装按未学图纸和需购买的摆设估算洞天宝钱，并显示背包余额和需从其他途径获得的项目。
+
+### 变更
+
+- 采集组件升级至 1.18.10。学习食谱、提升烹饪熟练度和放入旋曜玉帛后，图鉴可在游戏过程中更新。
+- 幽境危战缺少记录时提示在游戏内打开「战绩回顾」。
+
+### 修复
+
+- 从文件导入的祈愿记录与游戏记录按卡池、物品和时间逐条匹配，减少重复计入。替换记录编号后，已连接的展示端也会收到更新。
+- 图标源返回网页时继续尝试其他来源。Debian 端收到缺少任务表的旧版资料包时使用内置图鉴。
+
 ## [0.8.7] - 2026-12-15
 
 ### 变更
@@ -684,7 +704,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...HEAD
+[0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1
 [0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7
 [0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5
 [0.8.7-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...v0.8.7-beta4

@@ -108,7 +108,8 @@ function SeasonList({ uid, kind }: { uid: number; kind: ChallengeKind }) {
       </p>
     )
   if (!seasons) return <p role="status">{t.loading}</p>
-  if (seasons.length === 0) return <p>{t.noChallenges}</p>
+  if (seasons.length === 0)
+    return <p>{kind === "stygian" ? text.challenges.stygianMissing : t.noChallenges}</p>
   return (
     <>
       <ol className="flex flex-col gap-1.5">

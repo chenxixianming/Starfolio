@@ -69,6 +69,8 @@ describe("parseAccount on a Leyline export", () => {
       [5, { current: 0, total: 1 }],
     ])
     expect(leyline({ gi_achievements: [] }).achievements?.progress).toBeNull()
+    const kept = leyline({ gi_achievements: [1], gi_achievement_counts: { 1: 213, x: 2, 2: "3" } })
+    expect([...(kept.achievements?.counts ?? [])]).toEqual([[1, 213]])
   })
 
   it("reads each anecdote's state, the unlocked areas, the seals and the last wish", () => {
@@ -292,7 +294,9 @@ describe("parseAccount on a Leyline export", () => {
     expect(collections?.tcgCards).toBe(3)
     expect(collections?.recipes).toBe(2)
     expect(collections?.blueprints).toBe(4)
+    expect(collections?.activeQuests).toEqual(new Set([6021]))
     expect(collections?.hangouts).toEqual({ claimed: 3, total: 5 })
+    expect(collections?.hangoutEndings?.get(101402)).toEqual({ claimed: 1, total: 2 })
     expect(collections?.livingBeings).toBe(5)
     expect(collections?.outfits).toBe(2)
     expect(collections?.gliders).toBe(3)
@@ -303,7 +307,9 @@ describe("parseAccount on a Leyline export", () => {
     expect(collections?.outfits).toBe(1)
     expect(collections?.gliders).toBeUndefined()
     expect(collections?.quests).toBeUndefined()
+    expect(collections?.activeQuests).toBeUndefined()
     expect(collections?.hangouts).toBeUndefined()
+    expect(collections?.hangoutEndings).toBeUndefined()
     expect(collections?.recipes).toBeUndefined()
   })
 })

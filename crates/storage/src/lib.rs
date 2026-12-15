@@ -358,6 +358,8 @@ pub enum Outcome {
 
 pub struct Db {
     conn: Connection,
+    // In-process signal for linked devices when a wish changes without a new row.
+    wish_revision: u64,
 }
 
 impl Db {
@@ -381,7 +383,10 @@ impl Db {
         // the last few, never the file. Auto sync commits every 15 s in play.
         conn.pragma_update(None, "synchronous", "NORMAL")?;
         migrate(&mut conn)?;
-        Ok(Self { conn })
+        Ok(Self {
+            conn,
+            wish_revision: 0,
+        })
     }
 
     /// Saves `export` as a snapshot taken at `taken_at` (unix milliseconds),

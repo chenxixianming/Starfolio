@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-alpha1] - 2026-12-15
+
+### Added
+
+- The planner shows base talent levels for owned characters. Upgrade suggestions cover consecutive levels and ascensions, then talents affordable with the remaining materials.
+- The wish summary lists characters and weapons with their pull counts, times and pity. Past banners show four-star drops and whether they were featured.
+- Multi-target forecasts support custom weapons and use a community estimate for the Capturing Radiance counter.
+- The collection now tracks Archon, Story and World Quests and Hangout Events, with filters for region and progress. Completed achievements show counts where the game provides them.
+- Furnishing sets show the Realm Currency needed for missing blueprints and purchases, the amount in the bag and items to obtain elsewhere.
+
+### Changed
+
+- Updated the capture component to 1.18.10. Learning a recipe, gaining cooking proficiency or adding a Radiant Spincrystal updates the collection during play.
+- Missing Stygian Onslaught records now point to Battle Records Review in the game.
+
+### Fixed
+
+- Reconcile imported wishes with game records one at a time by banner, item and time. Linked viewers receive corrected record IDs even when the count stays the same.
+- Try another icon source when the first returns an HTML page. The Debian viewer falls back to its bundled collection for older data packs without quests.
+
 ## [0.8.7] - 2026-12-15
 
 ### Changed
@@ -814,7 +834,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...HEAD
+[0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1
 [0.8.7]: https://github.com/chenxixianming/Starfolio/compare/v0.8.6...v0.8.7
 [0.8.7-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta4...v0.8.7-beta5
 [0.8.7-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7-beta3...v0.8.7-beta4

@@ -74,6 +74,11 @@ export const builds = pick<typeof bundledBuilds>("builds", bundledBuilds)
 export const planner = pick<typeof bundledPlanner>("planner", bundledPlanner)
 export const names = pick<typeof bundledNames>(local("names"), bundledNames)
 export const overview = pick<typeof bundledOverview>(local("overview"), bundledOverview)
-export const collection = pick<typeof bundledCollection>(local("collection"), bundledCollection)
+// Packs from 0.8.7 also use schema 1 but lack quests and furnishing prices.
+const receivedCollection = pick<typeof bundledCollection>(local("collection"), bundledCollection)
+export const collection =
+  Array.isArray(receivedCollection?.quests) && receivedCollection.quests.length > 0
+    ? receivedCollection
+    : bundledCollection
 export const activities = pick<typeof bundledActivities>(local("activities"), bundledActivities)
 export const wishes = pick<typeof bundledWishes>(local("wishes"), bundledWishes)

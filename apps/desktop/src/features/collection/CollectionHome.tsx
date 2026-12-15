@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Armchair, BookOpen, CookingPot, Disc3, type LucideIcon, Trophy } from "lucide-react"
+import {
+  Armchair,
+  BookOpen,
+  CookingPot,
+  Disc3,
+  type LucideIcon,
+  ScrollText,
+  Trophy,
+} from "lucide-react"
 import { useMemo } from "react"
 import { Bar } from "@/components/Bar"
 import { CARD_CLICK } from "@/components/Panel"
@@ -10,6 +18,7 @@ import { achievementView } from "@/domain/achievements"
 import { anecdoteView } from "@/domain/anecdotes"
 import { cookingView, RECIPES, SPECIAL_DISHES } from "@/domain/cooking"
 import { COMPANION_PRIMOGEMS, FURNISHING_SETS, furnishingView } from "@/domain/furnishing"
+import { QUEST_KINDS, questView } from "@/domain/quests"
 import { SPINCRYSTALS, spincrystalView } from "@/domain/spincrystals"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
@@ -35,6 +44,11 @@ export function CollectionHome() {
   )
   const crystals = useMemo(() => (account ? spincrystalView(account) : undefined), [account])
   const cooking = useMemo(() => (account ? cookingView(account) : undefined), [account])
+  const quests = useMemo(() => (account ? questView(account) : undefined), [account])
+  const questKinds = QUEST_KINDS.flatMap(kind => {
+    const of = quests?.kinds[kind]
+    return of ? [{ kind, ...of }] : []
+  })
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4 p-6">
       <div className="flex flex-col">
@@ -111,6 +125,26 @@ export function CollectionHome() {
                   ? text.cookingPage.specialsNotRead
                   : `${formatNumber(cooking.specialsHad)} / ${formatNumber(SPECIAL_DISHES)}`,
               )
+            }
+          />
+          <PartCard
+            icon={ScrollText}
+            title={text.questPage.title}
+            part={PARTS.quests}
+            progress={
+              quests && {
+                done: questKinds.reduce((sum, k) => sum + k.done, 0),
+                total: questKinds.reduce((sum, k) => sum + k.total, 0),
+              }
+            }
+            line={
+              quests &&
+              questKinds
+                .map(
+                  k =>
+                    `${text.questPage.short[k.kind]} ${text.questPage.progress(k.done, k.total)}`,
+                )
+                .join(" · ")
             }
           />
         </div>

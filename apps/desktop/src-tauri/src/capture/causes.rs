@@ -17,6 +17,8 @@ use teyvatme_protocol::{CommandMatch, GameCommand, matches_get_authkey_rsp, unio
 
 /// What a cause from the anecdote book's notifies is read as (see anecdotes.rs).
 pub const BOOK: &str = "starfolio anecdotes";
+/// A recipe or a newly placed track read by Starfolio.
+pub const COLLECTIONS: &str = "starfolio collections";
 
 /// One message applied.
 #[derive(Serialize)]
@@ -82,13 +84,13 @@ impl Causes {
         }
     }
 
-    /// Notes a notify the anecdote book took.
-    pub fn note_book(&mut self, at_ms: u64, command: &GameCommand) {
+    /// Notes a message Starfolio read itself, as `kind`.
+    pub fn note_own(&mut self, at_ms: u64, command: &GameCommand, kind: &'static str) {
         if self.on {
             self.list.push(Cause {
                 t: at_ms,
                 c: command.command_id,
-                k: BOOK,
+                k: kind,
                 b: encoded([command.proto_data.as_slice()]),
             });
         }

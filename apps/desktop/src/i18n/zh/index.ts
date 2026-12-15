@@ -14,6 +14,7 @@ import {
   collection,
   cookingPage,
   furnishingPage,
+  questPage,
   spincrystalPage,
 } from "./collection"
 import { faq } from "./faq"
@@ -180,6 +181,7 @@ export const zh = {
   filters: {
     clearSearch: "清除搜索",
     clear: "清除筛选",
+    column: (name: string) => `筛选：${name}`,
   },
   pager: {
     label: "分页",
@@ -317,7 +319,7 @@ export const zh = {
     stygianNote: (done: number, total: number) =>
       done === total ? `${total} 场全部通过` : `通过 ${done} / ${total} 场`,
     stygianDifficulty: (n: number) => `难度 ${n}`,
-    stygianMissing: "需先在游戏中打开危战菜单",
+    stygianMissing: "需先在游戏中打开幽境危战的「战绩回顾」",
     notStarted: "本期未挑战",
     done: "已完成",
     blessing: "本期月相",
@@ -368,6 +370,7 @@ export const zh = {
   furnishingPage,
   spincrystalPage,
   cookingPage,
+  questPage,
   planner,
   tasks,
   resinPlan,

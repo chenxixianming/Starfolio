@@ -20,6 +20,37 @@ export const collection = {
     `熟练度已满 ${n(mastered)} · 特色料理 ${specials}`,
 }
 
+export const questPage = {
+  shown: (shown: string, total: string) => `显示 ${shown} / ${total}`,
+  title: "任务",
+  summary: (total: number) => `共 ${n(total)} 项`,
+  kinds: {
+    archon: "魔神任务",
+    story: "传说任务",
+    world: "世界任务",
+    hangout: "邀约事件",
+  } as Record<string, string>,
+  short: { archon: "魔神", story: "传说", world: "世界", hangout: "邀约" } as Record<
+    string,
+    string
+  >,
+  progress: (done: number, total: number) => `${n(done)}/${n(total)}`,
+  stats: "统计",
+  endings: (claimed: number, total: number) => `结局 ${n(claimed)} / ${n(total)}`,
+  notRead: "此快照未读取到任务。",
+  hangoutsNotRead: "未读取到",
+  kindLabel: "任务类型",
+  all: "全部",
+  other: "其他",
+  columns: { name: "名称", city: "地区", progress: "进度", status: "状态" },
+  status: { done: "已完成", progress: "进行中", todo: "未完成" } as Record<string, string>,
+  statusNotRead: "未读取到",
+  choice: "互斥任务，完成其中一个即可",
+  notChosen: "未选择",
+  noMatch: "无符合条件的任务",
+  search: "搜索任务",
+}
+
 export const furnishingPage = {
   shown: (shown: string, total: string) => `显示 ${shown} / ${total}`,
   title: "摆设套装",
@@ -43,8 +74,8 @@ export const furnishingPage = {
   wholeMissing: "未读取到背包数量",
   primogems: "伙伴原石尚可领取",
   primogemsLine: (claimed: number, total: number) => `已领取 ${n(claimed)} / ${n(total)} 次`,
-  claimNeedNote:
-    "仅计算尚可领取的套装。同一种摆设在多个套装中都需要时，按需要最多的一套计算（领取后可拆下用于下一套）。",
+  needNote: (filter: "all" | "notLearned" | "claimable") =>
+    `${{ all: "计算全部套装。", notLearned: "仅计算未学习图纸的套装。", claimable: "仅计算尚可领取的套装。" }[filter]}同一种摆设在多个套装中都需要时，按需要最多的一套计算（领取后可拆下用于下一套）。`,
   indoor: "室内",
   outdoor: "室外",
   kinds: (kinds: number, pieces: number) => `${n(kinds)} 种 ${n(pieces)} 件`,
@@ -79,6 +110,13 @@ export const furnishingPage = {
   materialsWhole: "制作所需材料（整套）",
   materialShort: (count: number) => `差 ${n(count)}`,
   noMaterials: "暂无可制作的缺少摆设",
+  price: "壶灵出售：",
+  blueprintPrice: "壶灵出售图纸：",
+  coins: "购买所需洞天宝钱",
+  coinsWhole: "购买所需洞天宝钱（整套）",
+  coinsHave: (have: number) => `背包现有 ${n(have)}`,
+  coinsNote: "按壶灵出售的未学习图纸（含套装图纸）和需购买的摆设计算。",
+  coinsOther: (kinds: number) => `另有 ${n(kinds)} 项壶灵不出售，需从其他途径获得。`,
   materialsEnough: "背包中的材料已足够",
   copyName: "点击复制名称",
   copied: "已复制",

@@ -60,15 +60,15 @@ export async function buildCooking(
 ): Promise<Cooking> {
   const [recipeRows, bonuses, items, codex, goods, rewards, quests, reputation] = await Promise.all(
     [
-      "CookRecipeExcelConfigData.json",
-      "CookBonusExcelConfigData.json",
-      "MaterialExcelConfigData.json",
-      "MaterialCodexExcelConfigData.json",
-      "ShopGoodsExcelConfigData.json",
-      "RewardExcelConfigData.json",
-      "MainQuestExcelConfigData.json",
-      "ReputationLevelExcelConfigData.json",
-    ].map(g.table),
+      g.table("CookRecipeExcelConfigData.json"),
+      g.table("CookBonusExcelConfigData.json"),
+      g.table("MaterialExcelConfigData.json"),
+      g.table("MaterialCodexExcelConfigData.json"),
+      g.table("ShopGoodsExcelConfigData.json"),
+      g.table("RewardExcelConfigData.json"),
+      g.table("MainQuestExcelConfigData.json"),
+      g.table("ReputationLevelExcelConfigData.json"),
+    ],
   )
   const itemById = new Map(items.map(row => [num(row, "id"), row]))
   const materialKey = (id: number) => {

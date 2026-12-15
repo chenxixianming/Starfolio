@@ -12,7 +12,28 @@ export const wishes = {
   list: (items: readonly string[]) => items.join("、"),
   subtitle: (name: string, count: number, from: string, to: string) =>
     `${name} · ${n(count)} 条 · ${from} 至 ${to}`,
-  views: { records: "祈愿记录", predict: "祈愿预测", banners: "往期卡池", history: "卡池历史" },
+  views: {
+    records: "祈愿记录",
+    summary: "祈愿总结",
+    predict: "祈愿预测",
+    banners: "往期卡池",
+    history: "卡池历史",
+  },
+  summary: {
+    kindLabel: "类别",
+    kinds: {
+      characters: (count: number) => `角色 ${n(count)}`,
+      weapons: (count: number) => `武器 ${n(count)}`,
+    },
+    group: (kind: "characters" | "weapons", kinds: number, total: number) =>
+      kind === "characters"
+        ? `${n(kinds)} 位 · 共 ${n(total)} 个`
+        : `${n(kinds)} 把 · 共 ${n(total)} 个`,
+    empty: "祈愿记录中暂无此类物品。",
+    pity: (pity: number) => `第 ${n(pity)} 抽`,
+    more: (count: number) => `另有更早的 ${n(count)} 次，点击查看全部`,
+    total: (count: number) => `共抽到 ${n(count)} 次`,
+  },
   viewLabel: "祈愿",
   noAccount: "请先导入或同步账号数据。祈愿记录按账号保存，星笺需要先识别此账号。",
   noUid: "此快照中没有 UID，无法保存祈愿记录。",
@@ -134,8 +155,8 @@ export const wishes = {
     smallTip: "下一个五星有 50% 的概率为 UP",
     smallWeaponTip: "下一个五星有 75% 的概率为 UP 武器",
     radiance: (count: number) => `捕获明光 ${count} / 3`,
-    radianceTip: (count: number) =>
-      `按记录推算：已连续歪 ${count} 次（5.0 起的记录）。连续歪 3 次后，下次小保底必定触发捕获明光`,
+    radianceTip: (_count: number) =>
+      `按记录推算的计数（5.0 起为 1，小保底歪了加 1、没歪减 1）。计数为 3 时，下次小保底必定触发捕获明光`,
     fate: (points: number) => `定轨 ${points} / 1`,
     fateRead: (when: string) => `按 ${when} 打开祈愿界面时读取到的`,
     fateGuess: "未读取到定轨，按记录推算",
@@ -166,7 +187,7 @@ export const wishes = {
     won: "小保底未歪",
     guaranteed: "歪了之后必出的 UP",
     lost: "出了常驻",
-    radiance: "连续歪 3 次后必中（推算）",
+    radiance: "计数为 3 时必中（推算）",
   },
   legendNumber: "数字 = 第几抽出",
   luck: { good: "≤ 60", fair: "61–75", bad: "> 75" },
@@ -241,9 +262,9 @@ export const wishes = {
     addCharacter: "＋ 角色",
     addWeapon: "＋ 武器",
     pickCharacter: "添加角色",
-    addCustom: "自定义角色",
-    customName: "新角色",
-    customNameLabel: "角色名",
+    addCustom: { characters: "自定义角色", weapons: "自定义武器" },
+    customName: { characters: "新角色", weapons: "新武器" },
+    customNameLabel: { characters: "角色名", weapons: "武器名" },
     pickWeapon: "添加武器",
     pickSearch: "搜索",
     close: "关闭",
@@ -257,7 +278,7 @@ export const wishes = {
     noTargets: "暂无目标，请在下方添加",
     stepLabel: (label: string) => `目标 ${label}`,
     model:
-      "按公开的概率模型估计：角色 74 抽、武器 63 抽起出金概率逐抽上升，90 / 80 抽必出；角色小保底 50%，连续歪 3 次后下次必中（捕获明光），武器按定轨；抽卡返还的星辉按平均值折成抽数。",
+      "按公开的概率模型估计：角色 74 抽、武器 63 抽起出金概率逐抽上升，90 / 80 抽必出；角色小保底 50%，捕获明光按计数器模型（歪了加 1、没歪减 1，到 3 时下次必中），武器按定轨；抽卡返还的星辉按平均值折成抽数。",
     percent: (share: number) =>
       share >= 0.9995 ? "100%" : share < 0.001 ? "< 0.1%" : `${(share * 100).toFixed(1)}%`,
   },
@@ -275,9 +296,11 @@ export const wishes = {
     fours: (count: number) => `四星 ${count}`,
     carried: (count: number) => `已垫 ${count} 带到下期`,
     noFive: "未出五星",
-    notPulled: "本期未抽",
     up5: (name: string) => `${name}（UP 五星）`,
     up4: (name: string) => `${name}（UP 四星）`,
+    four: (name: string, count: number, up: boolean) =>
+      `${up ? `${name}（UP 四星）` : name} × ${count}`,
+    featured: (fives: number, fours: number) => `UP 五星 ${fives} · UP 四星 ${fours}`,
     more: (from: string, to: string) => `显示更早的版本（${from} … ${to}）`,
     empty: "无符合条件的卡池",
     emptyRecent: "最近几个版本无符合条件的卡池",

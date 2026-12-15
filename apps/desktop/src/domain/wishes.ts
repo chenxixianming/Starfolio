@@ -48,8 +48,21 @@ export const HARD_PITY: Record<PoolKey, number> = {
 
 /** Capturing Radiance starts with 5.0 (2024-08-28): records before it do not count. */
 export const RADIANCE_FROM = Date.UTC(2024, 7, 27, 22)
-/** Three 50/50s lost in a row, and the next one is won by Capturing Radiance. */
+/**
+ * Capturing Radiance's counter, after the community's counter model
+ * (BV13XBiYZErT): it starts at 1 with 5.0, a lost 50/50 adds 1, a won one
+ * takes 1 off (not below 0), and at 3 the next 50/50 is won by Capturing
+ * Radiance and the counter goes back to 1.
+ */
 export const RADIANCE_LIMIT = 3
+export const RADIANCE_START = 1
+
+/** The counter after a 50/50 that went `tag`. */
+export function nextRadiance(count: number, tag: "won" | "lost" | "radiance"): number {
+  if (tag === "radiance") return RADIANCE_START
+  if (tag === "won") return Math.max(0, count - 1)
+  return Math.min(RADIANCE_LIMIT, count + 1)
+}
 
 /** What a five-star of an event banner was: a 50/50 won, the featured one after a lost 50/50, a 50/50 lost, or won by Capturing Radiance. */
 export type Tag = "won" | "guaranteed" | "lost" | "radiance"
@@ -149,7 +162,7 @@ export type PoolSummary = {
   pity4: number
   /** The next five-star is the featured one: the last was not. */
   guaranteed: boolean
-  /** Capturing Radiance's count: 50/50s lost in a row (character event only). */
+  /** Capturing Radiance's counter, 0 to 3 (character event only). */
   radiance: number
   /** Newest first. */
   fives: Pull[]
@@ -182,7 +195,7 @@ export function pullsByPool(records: readonly WishRecord[]): Record<PoolKey, Pul
     standard: false,
     novice: false,
   }
-  let radiance = 0
+  let radiance = RADIANCE_START
   for (const record of records) {
     const pool = poolOf(record.gachaType)
     if (pool === undefined) continue
@@ -207,11 +220,11 @@ export function pullsByPool(records: readonly WishRecord[]): Record<PoolKey, Pul
           guaranteed[pool] = !up
         } else if (up) {
           pull.tag = counted && radiance >= RADIANCE_LIMIT ? "radiance" : "won"
-          if (counted) radiance = 0
+          if (counted) radiance = nextRadiance(radiance, pull.tag)
         } else {
           pull.tag = "lost"
           guaranteed[pool] = true
-          if (counted) radiance++
+          if (counted) radiance = nextRadiance(radiance, pull.tag)
         }
       }
     }
@@ -232,11 +245,11 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
   const ups = fives.filter(pull => pull.tag !== "lost")
   const lastUp = pulls.findLastIndex(pull => pull.rank === 5 && pull.tag !== "lost")
   const last5 = fives.at(-1)
-  let radiance = 0
+  let radiance = RADIANCE_START
   if (key === "character") {
     for (const pull of fives) {
-      if (pull.time < RADIANCE_FROM || pull.tag === "guaranteed") continue
-      radiance = pull.tag === "lost" ? radiance + 1 : 0
+      if (pull.time < RADIANCE_FROM || pull.tag === undefined || pull.tag === "guaranteed") continue
+      radiance = nextRadiance(radiance, pull.tag)
     }
   }
   return {
@@ -247,7 +260,7 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
     pity,
     pity4,
     guaranteed: last5?.tag === "lost",
-    radiance: Math.min(radiance, RADIANCE_LIMIT),
+    radiance,
     fives: fives.toReversed(),
     fours: pulls.filter(pull => pull.rank === 4).toReversed(),
     average:
@@ -278,11 +291,32 @@ export type BannerPulls = {
   banner: Banner
   pulls: number
   fours: number
+  /** The four-stars got, one entry an item: featured first, then by count, then newest. */
+  fourItems: { itemId: number; name: string; count: number; up: boolean }[]
   /** Newest first. */
   fives: Pull[]
   /** The pity carried to the next banner when it gave no five-star. */
   carried: number
   gotUp: boolean
+}
+
+/** A banner's four-stars by item, those in `up4` marked featured. */
+function fourItems(pulls: readonly Pull[], up4: readonly number[]): BannerPulls["fourItems"] {
+  const items = new Map<number, BannerPulls["fourItems"][number] & { last: number }>()
+  for (const [index, pull] of pulls.entries()) {
+    if (pull.rank !== 4) continue
+    const item = items.get(pull.itemId)
+    if (item) {
+      item.count++
+      item.last = index
+    } else {
+      const up = up4.includes(pull.itemId)
+      items.set(pull.itemId, { itemId: pull.itemId, name: pull.name, count: 1, up, last: index })
+    }
+  }
+  return [...items.values()]
+    .sort((a, b) => Number(b.up) - Number(a.up) || b.count - a.count || b.last - a.last)
+    .map(({ itemId, name, count, up }) => ({ itemId, name, count, up }))
 }
 
 /**
@@ -308,6 +342,8 @@ export function bannerPulls(records: readonly WishRecord[]): BannerPulls[] {
       banner,
       pulls: mine.length,
       fours: mine.filter(pull => pull.rank === 4).length,
+      // The chronicled wish features nearly every four-star: none is marked there.
+      fourItems: fourItems(mine, pool === "chronicled" ? [] : banner.up4),
       fives: fives.toReversed(),
       carried,
       gotUp: fives.some(pull => banner.up5.includes(pull.itemId)),
@@ -365,4 +401,19 @@ export function featuredHistory(): Featured[] {
     }
   }
   return [...byItem.values()]
+}
+
+/** How many of each character or weapon the records hold, rarest and most first. */
+export function wishInventory(records: readonly WishRecord[], kind: "characters" | "weapons") {
+  const counts = new Map<number, { record: WishRecord; count: number }>()
+  for (const record of records) {
+    if (itemOf(record.itemId)?.kind !== kind) continue
+    const item = counts.get(record.itemId)
+    if (item) item.count++
+    else counts.set(record.itemId, { record, count: 1 })
+  }
+  return [...counts.values()].sort(
+    (a, b) =>
+      b.record.rank - a.record.rank || b.count - a.count || a.record.itemId - b.record.itemId,
+  )
 }

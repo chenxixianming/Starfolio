@@ -472,6 +472,7 @@ fn a_v6_database_keeps_its_rows_and_exports_and_never_reuses_a_deleted_id() {
     let path = dir.0.join("starfolio.db");
     let mut db = Db {
         conn: old_database(&path, 6),
+        wish_revision: 0,
     };
     let first = export_text(1000, 1, 1);
     let login = saved(import_into(
