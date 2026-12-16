@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-beta3] - 2026-12-16
+
+### Added
+
+- On Windows, turn on Save full packet captures in Settings → Auto sync before login to troubleshoot login or reward issues. Open capture folder takes you to the local .pcapng files. Recording is off by default and remembers your choice after restart. It stops at 2 GiB total without overwriting older files. Captures may contain account and network details. Keep them private.
+
+### Fixed
+
+- When Daily Commissions reach 4/4 without a reward status, Home now shows “Claim status unknown” instead of “Reward claimable”. Confirmed claims still show a check mark.
+
 ## [0.8.8-beta2] - 2026-12-16
 
 ### Added
@@ -873,7 +883,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...HEAD
+[0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3
 [0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2
 [0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1
 [0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2

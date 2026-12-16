@@ -285,6 +285,26 @@ export async function setCaptureMethod(method: CaptureMethod) {
   await call("set_capture_method", { method })
 }
 
+const RECORDING_STATES = ["off", "waiting", "recording", "full", "failed", "overloaded"] as const
+export type RecordingStatus = (typeof RECORDING_STATES)[number]
+
+export function parseRecordingStatus(value: unknown): RecordingStatus {
+  if (isOneOf(RECORDING_STATES, value)) return value
+  throw protocolError("recording status")
+}
+
+export async function recordingStatus() {
+  return parseRecordingStatus(await call("recording_status"))
+}
+
+export async function setCaptureRecording(on: boolean) {
+  return parseRecordingStatus(await call("set_capture_recording", { on }))
+}
+
+export async function openRecordingDir() {
+  await call("open_recording_dir")
+}
+
 /**
  * Downloads Npcap's installer from npcap.com and opens it; resolves once it
  * closed with Npcap installed. "npcap-install" events say which step it is on.

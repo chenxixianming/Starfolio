@@ -33,6 +33,7 @@ use super::ipc::{Command, Report};
 use super::link::{Link, LinkError};
 use super::now_ms;
 use super::pack::Pack;
+use super::recording::Recorder;
 use super::settings::{self, Method};
 use super::wishes::{Reader, Refresh};
 use super::worker::{self, Clocks, Input, Output};
@@ -712,6 +713,7 @@ impl Supervisor {
         let last_frame = Arc::new(AtomicU64::new(0));
         let frame_count = Arc::new(AtomicU64::new(0));
         let deliver = {
+            let recorder = self.app.state::<Recorder>().inner().clone();
             let events = self.events.clone();
             let frames = decoder.clone();
             let last_frame = last_frame.clone();
@@ -721,6 +723,7 @@ impl Supervisor {
                     let at_ms = now_ms();
                     last_frame.store(at_ms, Ordering::Relaxed);
                     frame_count.fetch_add(1, Ordering::Relaxed);
+                    recorder.frame(at_ms, &frame);
                     // Gone only after decoding stopped, which the supervisor
                     // hears about on its own.
                     let _ = frames.send(Input::Frame(frame, at_ms));
@@ -841,6 +844,7 @@ impl Supervisor {
         // Dropping the input ends the decoding thread.
         drop(run.decoder);
         let exited = run.link.close(EXIT_WAIT);
+        self.app.state::<Recorder>().finish();
         if !exited {
             tracing::warn!("the capture mode did not exit in time");
         }
@@ -1462,6 +1466,7 @@ impl Supervisor {
             // The game closed: keep what changed in this session. One started
             // again between two scans closed as well.
             self.save(true);
+            self.app.state::<Recorder>().finish();
             // The next game starts at the title screen, not mid-login.
             self.raw_grace = RAW_GRACE;
             self.key = None;

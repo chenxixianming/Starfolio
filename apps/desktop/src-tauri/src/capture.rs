@@ -34,6 +34,7 @@ mod ipc;
 mod link;
 pub mod npcap;
 mod pack;
+pub mod recording;
 #[cfg(test)]
 mod replay;
 pub mod service;

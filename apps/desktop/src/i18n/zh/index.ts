@@ -270,6 +270,7 @@ export const zh = {
     commissionsLeft: (n: number) => `剩余 ${n} 个`,
     commissionsClaimable: "可领奖励",
     commissionsClaimed: "已领奖励",
+    commissionsClaimUnknown: "领奖状态未知",
     commissionsNotRead: "返回标题界面重新进入即可读取。",
     realm: "洞天宝钱",
     realmRoom: (n: string) => `可再存 ${n}`,
@@ -913,6 +914,18 @@ export const zh = {
       npcap: "使用 Npcap 读取，需另外安装。适合开着加速器或 VPN、或其他方式读取有问题的电脑。",
     },
     captureMethodNote: "切换后需返回标题界面重新进入游戏。",
+    recordFrames: "保存完整抓包",
+    recordHint:
+      "建议在登录前开启。自动同步收到的游戏数据将保存为本地 .pcapng 文件，重启后仍会录制。文件可能含账号和网络信息，请勿公开分享。排查结束后请关闭并删除不再需要的文件。",
+    recordFolder: "打开抓包目录",
+    recording: {
+      off: "已关闭，已有文件会保留。总上限 2 GiB。",
+      waiting: "已开启，等待自动同步收到游戏数据。总上限 2 GiB。",
+      recording: "正在录制，达到 2 GiB 后停止，不会覆盖旧文件。",
+      full: "录制已停止。请移走或删除旧抓包文件，腾出空间后重新打开开关。",
+      failed: "录制失败。请检查磁盘空间和目录写入权限，再重新打开开关。",
+      overloaded: "写入速度不足，录制已停止。文件可能不完整，请重新打开开关。",
+    },
     npcap: "Npcap",
     npcapHint:
       "Nmap 提供的免费抓包驱动。按其许可，需由你自己安装：星笺会从 npcap.com 下载官方安装程序并核对签名，安装时按提示点击“下一步”即可。",

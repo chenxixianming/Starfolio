@@ -8,6 +8,7 @@ import {
   parseBatches,
   parseCaptureStatus,
   parseChanges,
+  parseRecordingStatus,
   parseSyncGrant,
   parseSyncSettings,
   parseTimeline,
@@ -28,6 +29,15 @@ const status = {
 }
 
 describe("auto sync responses", () => {
+  it("accepts recording states without assuming an unknown value means off", () => {
+    for (const state of ["off", "waiting", "recording", "full", "failed", "overloaded"]) {
+      expect(parseRecordingStatus(state)).toBe(state)
+    }
+    for (const bad of [null, false, "active"]) {
+      expect(() => parseRecordingStatus(bad)).toThrow(BackendError)
+    }
+  })
+
   it("checks the sync status down to its account and problem", () => {
     expect(parseCaptureStatus(status)).toEqual(status)
     const off = { ...status, phase: "off", account: null, server: null, loginAt: null }

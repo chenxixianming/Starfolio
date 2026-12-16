@@ -13,7 +13,8 @@ export type Fate = { item: string; currency: string; bought: number; limit?: num
 
 export type Tasks = {
   resin?: { value: number; nextAt?: number }
-  commissions?: { finished: number; total: number; claimed: boolean }
+  /** A full list can arrive without Katheryne's reward status. */
+  commissions?: { finished: number; total: number; claimed?: boolean }
   /** `comfort` is the highest Adeptal Energy among the realm layouts, which sets the rate. */
   realm?: { value: number; limit: number; comfort?: number }
   /** The discounts left this week, of `limit`. */
@@ -111,7 +112,7 @@ export function parseTasks(
     commissions: commissions && {
       finished: count(commissions.finished),
       total: count(commissions.total),
-      claimed: commissions.claimed === true,
+      claimed: typeof commissions.claimed === "boolean" ? commissions.claimed : undefined,
     },
     realm: realm && { value: count(realm.value), limit: count(realm.limit), comfort },
     weeklyBosses: bosses && weeklyBosses(bosses),

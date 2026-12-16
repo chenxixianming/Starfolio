@@ -74,20 +74,21 @@ function CommissionRow({
   claimed,
   now,
 }: NonNullable<Tasks["commissions"]> & { now: number }) {
+  const unknown = finished >= total && claimed === undefined
+  let status: string
+  if (claimed) status = t.commissionsClaimed
+  else if (finished < total) status = t.commissionsLeft(total - finished)
+  else status = unknown ? t.commissionsClaimUnknown : t.commissionsClaimable
   return (
     <Row
       label={t.commissions}
-      done={claimed === true}
+      done={unknown ? undefined : claimed === true}
       tip={text.home.notices.endsIn(formatCountdown(nextDailyReset(now) - now))}
     >
       <span className="tabular flex items-center gap-2">
         {text.tasks.detail.count(finished, total)}
         <span className="whitespace-nowrap rounded-full bg-surface-secondary px-2 text-[11px] text-muted leading-[20px]">
-          {claimed
-            ? t.commissionsClaimed
-            : finished >= total
-              ? t.commissionsClaimable
-              : t.commissionsLeft(total - finished)}
+          {status}
         </span>
       </span>
     </Row>

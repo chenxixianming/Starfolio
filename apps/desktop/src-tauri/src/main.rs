@@ -161,6 +161,9 @@ fn main() {
                 location.unwrap_or_else(|| data_location::DataLocation::fixed(data.clone())),
             );
             app.manage(snapshots::Storage::open(data));
+            app.manage(capture::recording::Recorder::load(
+                &app.state::<snapshots::Storage>(),
+            ));
             app.manage(launcher::Launcher::new(&app.state::<snapshots::Storage>()));
             app.manage(win::mini::Mini::default());
             app.manage(video::Guides::default());
@@ -274,6 +277,9 @@ fn main() {
             capture::settings::set_sync_auto_start,
             capture::settings::set_wish_auto_read,
             capture::settings::set_capture_method,
+            capture::recording::recording_status,
+            capture::recording::set_capture_recording,
+            capture::recording::open_recording_dir,
             capture::npcap::install_npcap,
             capture::npcap::open_npcap_page,
             capture::npcap::check_npcap,

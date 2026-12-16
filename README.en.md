@@ -133,6 +133,15 @@ Open the [Releases page](https://github.com/chenxixianming/Starfolio/releases/la
 ## FAQ
 
 <details>
+<summary>How do I record a login or a commission reward problem?</summary>
+
+1. Before starting the game, enable **Settings → Auto sync → Save full packet captures** and start auto sync. Recording is off by default. Starfolio remembers your choice after restart. If already in the game, re-enter from the title screen to include the next login.
+2. Reproduce the problem, note the time, turn off recording and choose **Open capture folder**. Each recording goes to `recordings/<UTC time and random suffix>/login.pcapng` under the data directory. Files contain the game frames delivered to auto sync, including unrecognized messages. Missing frames cannot be recovered.
+3. Files can contain account, session and network details. Starfolio keeps them local and excludes them from device sharing. **Never attach them to a public issue.** Recordings are separate from logs and snapshots. At 2 GiB total, recording stops without deleting old files. Move or remove unneeded files and toggle recording off and on to resume.
+
+</details>
+
+<details>
 <summary>Auto sync stays at “Waiting to enter Teyvat” with a game accelerator or VPN?</summary>
 
 1. Switch accelerator mode (routing, process, or TUN/adapter) and restart the game completely.

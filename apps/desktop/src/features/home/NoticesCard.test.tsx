@@ -3,7 +3,7 @@
 
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import type { Account, Tasks } from "@/domain/account"
+import { type Account, parseAccount, type Tasks } from "@/domain/account"
 import { formatCountdown } from "@/features/tasks/taskText"
 import { text } from "@/i18n"
 import { NoticesCard } from "./NoticesCard"
@@ -34,6 +34,23 @@ describe("daily rows in the event calendar", () => {
     expect(html.lastIndexOf(text.daily.expeditions)).toBe(expeditions)
     expect(html.slice(commissions, expeditions)).toContain(text.snapshot.notRead)
     expect(html.slice(expeditions)).toContain(text.snapshot.notRead)
+  })
+
+  it("does not infer a claimable reward from a full list on login or relogin", () => {
+    for (const extra of [{}, { claimed: null }, { claimed: "false" }]) {
+      const { tasks } = parseAccount({
+        format: "GOOD",
+        version: 3,
+        leyline: 1,
+        gi_tasks: { commissions: { finished: 4, total: 4, ...extra } },
+      })
+      const html = render(tasks ?? {})
+      expect(html).toContain("4/4")
+      expect(html).not.toContain(text.daily.commissionsClaimable)
+      expect(html).not.toContain(text.daily.commissionsClaimed)
+      expect(html).toContain(text.daily.commissionsClaimUnknown)
+      expect(render(tasks ?? {}, now - 86_400_000)).toContain(text.daily.commissionsLeft(4))
+    }
   })
 
   it("checks off a full set only on collection and resets stale snapshots", () => {

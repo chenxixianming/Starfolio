@@ -153,7 +153,7 @@ describe("parseAccount on a Leyline export", () => {
     })
     expect(tasks?.resin?.value).toBe(210)
     expect(tasks?.resin?.nextAt).toBeUndefined()
-    expect(tasks?.commissions).toEqual({ finished: 0, total: 4, claimed: false })
+    expect(tasks?.commissions).toEqual({ finished: 0, total: 4, claimed: undefined })
     expect(tasks?.weeklyBosses?.left).toBe(0)
     expect(tasks?.welkin?.days).toBe(0)
     expect(tasks?.abyss?.stars).toBe(0)

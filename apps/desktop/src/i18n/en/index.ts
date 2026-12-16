@@ -293,6 +293,7 @@ export const en: Text = {
     commissionsLeft: (n: number) => `${n} left`,
     commissionsClaimable: "Reward claimable",
     commissionsClaimed: "Reward claimed",
+    commissionsClaimUnknown: "Claim status unknown",
     commissionsNotRead: "Return to the title screen and enter again to read it.",
     realm: "Realm Currency",
     realmRoom: (n: string) => `${n} until full`,
@@ -956,6 +957,20 @@ export const en: Text = {
         "Reads through Npcap, which is installed separately. For PCs with an accelerator or VPN on, or where the other methods have problems.",
     },
     captureMethodNote: " After switching, return to the title screen and enter the game again.",
+    recordFrames: "Save full packet captures",
+    recordHint:
+      "Turn on before login to save the game traffic received by auto sync to local .pcapng files. Stays on after restart. Files may contain account and network details. Keep them private, then turn this off and delete unneeded files after troubleshooting.",
+    recordFolder: "Open capture folder",
+    recording: {
+      off: "Off. Existing files are kept. Total limit 2 GiB.",
+      waiting: "Waiting for auto sync to receive game traffic. Total limit 2 GiB.",
+      recording: "Recording. Stops at 2 GiB without overwriting older files.",
+      full: "Recording stopped. Move or delete old captures, then turn recording off and back on.",
+      failed:
+        "Recording failed. Check disk space and folder permissions, then toggle recording off and on.",
+      overloaded:
+        "Disk writes fell behind. Recording stopped and the file may be incomplete. Toggle recording off and on.",
+    },
     npcap: "Npcap",
     npcapHint:
       "A free packet capture driver from Nmap. Its license has you install it yourself: Starfolio downloads the official installer from npcap.com and checks its signature, and you click Next through it.",

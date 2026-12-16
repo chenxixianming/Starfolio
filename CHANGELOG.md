@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+## [0.8.8-beta3] - 2026-12-16
+
+### 新增
+
+- Windows 版「设置 → 自动同步」新增「保存完整抓包」开关和「打开抓包目录」按钮。登录前开启后，星笺会把自动同步收到的游戏数据保存为本地 .pcapng 文件，方便排查登录或领奖异常。开关默认关闭，重启后保留选择。文件总量达到 2 GiB 时停止录制，不会覆盖旧文件。抓包可能包含账号和网络信息，请勿公开分享。
+
+### 修复
+
+- 每日委托达到 4/4 但未读到领奖信息时，首页会显示「领奖状态未知」，避免误报「可领奖励」。已确认领取的奖励仍会打勾。
+
 ## [0.8.8-beta2] - 2026-12-16
 
 ### 新增
@@ -743,7 +753,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...HEAD
+[0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3
 [0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2
 [0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1
 [0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2

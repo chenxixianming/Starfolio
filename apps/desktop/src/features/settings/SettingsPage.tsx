@@ -27,6 +27,7 @@ import { Devices } from "./Devices"
 import { HutaoImportRow } from "./HutaoImport"
 import { LauncherSettings } from "./LauncherSettings"
 import { ROW_BUTTON, Row, Section, Segments } from "./parts"
+import { RecordingRow } from "./RecordingRow"
 import {
   AutoStartRow,
   CloseWindowRow,
@@ -109,6 +110,7 @@ function SyncSection() {
       <AutoStartRow />
       <GrantRow />
       <CaptureMethodRows />
+      <RecordingRow />
       <Row
         title={text.settings.status}
         hint={text.settings.statusHint}
