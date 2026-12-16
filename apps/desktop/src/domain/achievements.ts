@@ -8,6 +8,7 @@
 
 import { collection as data } from "@/domain/gameData"
 import type { Achievements } from "./account"
+import { achievementNoteKey, type NoteFilters } from "./collectionNotes"
 
 export type AchievementInfo = {
   id: number
@@ -156,7 +157,7 @@ export type AchievementFilter = "all" | "done" | "todo"
 /** The game's order, or the latest finished first. */
 export type AchievementSort = "game" | "recent"
 
-type ListOptions = {
+type ListOptions = NoteFilters & {
   goal: number | null
   filter: AchievementFilter
   query: string
@@ -171,19 +172,23 @@ type ListOptions = {
  */
 export function visibleSeries(
   view: AchievementView,
-  { goal, filter, query, hiddenShown, sort }: ListOptions,
+  { goal, filter, query, hiddenShown, sort, notes, onlyNoted }: ListOptions,
 ): AchievementSeries[] {
   const q = query.trim().toLowerCase()
   const matches = (row: AchievementRow) =>
     row.info.title.toLowerCase().includes(q) || row.info.desc.toLowerCase().includes(q)
   const shown = view.series.flatMap(s => {
     if (goal !== null && s.goal !== goal) return []
-    if (q && !s.rows.some(matches)) return []
-    const rows = s.rows.filter(
-      r =>
-        (filter === "all" || r.done === (filter === "done")) &&
-        (hiddenShown || q !== "" || !r.info.hidden || r.done),
-    )
+    // A title/description match still shows the series. A note belongs
+    // to a specific tier, which may itself be an unfinished hidden one.
+    const seriesMatch = !q || s.rows.some(matches)
+    const rows = s.rows.filter(r => {
+      if (filter !== "all" && r.done !== (filter === "done")) return false
+      const note = notes?.get(achievementNoteKey(r.info.id))
+      if (onlyNoted && !note) return false
+      if (!seriesMatch && !note?.toLowerCase().includes(q)) return false
+      return onlyNoted || hiddenShown || q !== "" || !r.info.hidden || r.done
+    })
     return rows.length > 0 ? [{ goal: s.goal, rows }] : []
   })
   if (sort === "game") return shown

@@ -11,6 +11,24 @@ export const collection = {
   hint: "点击卡片进入",
   searchVideo: (title: string) => `在 B 站搜索「${title}」`,
   searchFailed: "无法打开浏览器",
+  notes: {
+    label: "进度笔记",
+    add: (title: string) => `为「${title}」添加笔记`,
+    edit: (title: string) => `编辑「${title}」的笔记`,
+    count: (count: number) => `${n(count)} 条笔记`,
+    only: "仅看有笔记",
+    placeholder: "记录已完成的步骤、次数，或下次要去的地点…",
+    local: "保存在本机当前账号下，同一账号的所有快照共用。Ctrl + Enter 保存。",
+    unassigned: "未识别到账号，笔记由本机未关联账号的快照共用。",
+    save: "保存",
+    cancel: "取消",
+    remove: "删除笔记",
+    confirm: "确定删除这条笔记吗？删除后无法恢复，不影响游戏进度。",
+    confirmRemove: "确认删除",
+    loadFailed: "读取笔记失败，请重试后再编辑。",
+    saveFailed: "未能保存更改，草稿已保留，请重试。",
+    retry: "重试",
+  },
   percent: (done: number, total: number) => `${total > 0 ? Math.floor((done / total) * 100) : 0}%`,
   achievementsLeft: (primogems: number) => `尚可获得原石 ${n(primogems)}`,
   anecdotesLine: (earned: string, total: number, days: string) =>
@@ -82,7 +100,7 @@ export const questPage = {
   statusNotRead: "未读取到",
   choice: "互斥任务，完成其中一个即可",
   noMatch: "无符合条件的任务",
-  search: "搜索任务",
+  search: "搜索任务或笔记",
 }
 
 export const furnishingPage = {
@@ -278,7 +296,7 @@ export const achievementPage = {
   primogemsLeft: "尚可获得原石",
   byState: "完成状态",
   filters: { all: "全部", done: "已完成", todo: "未完成" },
-  search: "搜索标题或描述",
+  search: "搜索成就或笔记",
   sort: "排序",
   sorts: { game: "默认", recent: "完成时间" },
   hiddenShown: "隐藏成就",

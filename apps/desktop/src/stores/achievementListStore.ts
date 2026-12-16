@@ -18,6 +18,8 @@ type AchievementListState = {
   filter: AchievementFilter
   query: string
   hiddenShown: boolean
+  onlyNoted: boolean
+  setOnlyNoted: (value: boolean) => void
   sort: AchievementSort
   setGoal: (goal: number | null) => void
   setFilter: (filter: AchievementFilter) => void
@@ -32,6 +34,8 @@ export const useAchievementListStore = create<AchievementListState>((set, get) =
   goal: null,
   filter: "all",
   query: "",
+  onlyNoted: false,
+  setOnlyNoted: onlyNoted => set({ onlyNoted }),
   hiddenShown: readStored(HIDDEN_SHOWN_KEY) === "on",
   sort: "game",
   setGoal: goal => set({ goal }),
@@ -44,6 +48,6 @@ export const useAchievementListStore = create<AchievementListState>((set, get) =
   setSort: sort => set({ sort }),
   reset: () => {
     get().setHiddenShown(false)
-    set({ goal: null, filter: "all", query: "" })
+    set({ goal: null, filter: "all", query: "", onlyNoted: false })
   },
 }))

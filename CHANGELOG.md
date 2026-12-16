@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [0.8.8-beta5] - 2026-12-16
+
+### 新增
+
+- 「收集 → 任务」和「收集 → 成就」新增进度笔记。点击名称旁的笔记图标即可记录步骤、次数和下一步计划，支持多行输入和 Ctrl + Enter 保存。每条任务、每个成就阶段都能单独记录。
+- 列表直接显示笔记摘要，点击即可编辑或删除。搜索框支持匹配笔记内容，勾选「仅看有笔记」可快速找回记录。
+- 笔记按账号保存在本机，同一账号的不同快照共用。删除单份快照会保留笔记，删除整个账号会同时清除该账号在本机的笔记。
+
+### 修复
+
+- 修复 Debian 接收端在编译祈愿导入、导出对话框时找不到窗口接口的问题。
+
 ## [0.8.8-beta4] - 2026-12-16
 
 ### 新增
@@ -766,7 +778,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...HEAD
+[0.8.8-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...v0.8.8-beta5
 [0.8.8-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...v0.8.8-beta4
 [0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3
 [0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2

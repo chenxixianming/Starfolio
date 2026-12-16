@@ -232,8 +232,27 @@ pub async fn delete_snapshot(storage: State<'_, Storage>, id: i64) -> Result<(),
     Ok(())
 }
 
+/// Local notes are edited independently of snapshots and device sharing.
+#[tauri::command]
+pub async fn collection_notes(
+    storage: State<'_, Storage>,
+    uid: Option<u64>,
+) -> Result<std::collections::BTreeMap<String, String>, SnapshotError> {
+    storage.with_db(|db| db.collection_notes(uid))
+}
+
+#[tauri::command]
+pub async fn save_collection_note(
+    storage: State<'_, Storage>,
+    uid: Option<u64>,
+    entry: String,
+    note: Option<String>,
+) -> Result<(), SnapshotError> {
+    storage.with_db(|db| db.save_collection_note(uid, &entry, note.as_deref()))
+}
+
 /// Deletes an account: all its snapshots with their sessions' batches, its
-/// wishes, and its planner and task settings. `uid` `None` is the snapshots
+/// wishes, notes and its planner and task settings. `uid` `None` is the snapshots
 /// of no account.
 #[tauri::command]
 pub async fn delete_account(

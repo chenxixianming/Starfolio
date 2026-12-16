@@ -12,6 +12,7 @@ import {
   listedSeries,
   visibleSeries,
 } from "./achievements"
+import { achievementNoteKey } from "./collectionNotes"
 
 const all: AchievementInfo[] = data.achievements
 
@@ -124,6 +125,25 @@ describe("visibleSeries", () => {
     expect(todo.find(s => s.rows.some(r => r.info.id === two.id))?.rows.length).toBe(2)
     const done = visibleSeries(view, { ...base, filter: "done" })
     expect(done.map(s => s.rows.map(r => r.info.id))).toEqual([[one.id]])
+  })
+
+  it("searches an individual tier's note and lets the user find noted hidden achievements", () => {
+    if (!hidden) throw new Error("missing hidden achievement")
+    const notes = new Map([
+      [achievementNoteKey(two.id), "Next visit: harbor"],
+      [achievementNoteKey(hidden.id), "Mystery target"],
+      [`quest:${one.id}`, "Next visit: harbor"],
+    ])
+    const options = { ...base, notes, hiddenShown: false }
+    const find = (query: string, onlyNoted: boolean) =>
+      listedSeries(view, { ...options, query, onlyNoted }).series.flatMap(s =>
+        s.rows.map(r => r.info.id),
+      )
+    expect(find("NEXT visit", false)).toEqual([two.id])
+    expect(find("", true).sort()).toEqual([two.id, hidden.id].sort())
+    expect(find("", false)).not.toContain(hidden.id)
+    expect(find("mystery target", true)).toEqual([hidden.id])
+    expect(visibleSeries(view, { ...options, onlyNoted: true, filter: "done" })).toHaveLength(0)
   })
 
   it("searches titles and descriptions, an unfinished hidden one's even when hidden ones are not shown", () => {

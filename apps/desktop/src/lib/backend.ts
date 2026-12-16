@@ -360,9 +360,24 @@ export async function deleteSnapshot(id: number) {
   await call("delete_snapshot", { id })
 }
 
-/** Deletes an account's snapshots, timelines, planner and tasks; `null` is no account's. */
+/** Deletes an account's snapshots, timelines, notes, planner and tasks; `null` is no account's. */
 export async function deleteAccount(uid: number | null) {
   await call("delete_account", { uid })
+}
+
+export async function getCollectionNotes(uid: number | null) {
+  const value = await call("collection_notes", { uid })
+  if (!isRecord(value)) throw protocolError("collection notes")
+  const notes = new Map<string, string>()
+  for (const [key, note] of Object.entries(value)) {
+    if (typeof note !== "string") throw protocolError("collection note")
+    notes.set(key, note)
+  }
+  return notes
+}
+
+export async function saveCollectionNote(uid: number | null, entry: string, note: string | null) {
+  await call("save_collection_note", { uid, entry, note })
 }
 
 /** Where the data is; only the installed build can move it. */

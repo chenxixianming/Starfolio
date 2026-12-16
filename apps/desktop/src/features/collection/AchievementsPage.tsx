@@ -27,6 +27,7 @@ import { formatDateTime, formatNumber } from "@/lib/format"
 import { useBatches } from "@/lib/useBatches"
 import { useAccountStore, useCurrentAccount } from "@/stores/accountStore"
 import { useAchievementListStore } from "@/stores/achievementListStore"
+import { CollectionNotes, useCollectionNotes } from "./CollectionNotes"
 import { AccountNotices, BackLink } from "./parts"
 import { SeriesCard } from "./SeriesCard"
 
@@ -80,8 +81,12 @@ export function AchievementsPage() {
       <AccountNotices />
       {account && !view && <EmptyState>{t.notRead}</EmptyState>}
       {view && view.newer > 0 && <Notice title={text.collection.newer(view.newer)} />}
-      {view && <Toolbar view={view} />}
-      {view && <Body view={view} />}
+      {view && (
+        <CollectionNotes>
+          <Toolbar view={view} />
+          <Body view={view} />
+        </CollectionNotes>
+      )}
     </div>
   )
 }
@@ -104,14 +109,22 @@ function Toolbar({ view }: { view: AchievementView }) {
   const query = useAchievementListStore(s => s.query)
   const hiddenShown = useAchievementListStore(s => s.hiddenShown)
   const sort = useAchievementListStore(s => s.sort)
-  const { setFilter, setQuery, setHiddenShown, setSort } = useAchievementListStore.getState()
+  const notes = useCollectionNotes()
+  const onlyNoted = useAchievementListStore(s => s.onlyNoted)
+  const { setFilter, setQuery, setHiddenShown, setSort, setOnlyNoted } =
+    useAchievementListStore.getState()
   const shown = useMemo(
     () =>
-      listedSeries(view, { goal, filter, query, hiddenShown, sort: "game" }).series.reduce(
-        (n, s) => n + s.rows.length,
-        0,
-      ),
-    [view, goal, filter, query, hiddenShown],
+      listedSeries(view, {
+        goal,
+        filter,
+        query,
+        hiddenShown,
+        sort: "game",
+        notes,
+        onlyNoted,
+      }).series.reduce((n, s) => n + s.rows.length, 0),
+    [view, goal, filter, query, hiddenShown, notes, onlyNoted],
   )
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -134,6 +147,11 @@ function Toolbar({ view }: { view: AchievementView }) {
         />
         <SearchBox value={query} label={t.search} onChange={setQuery} />
         <CheckboxField checked={hiddenShown} label={t.hiddenShown} onChange={setHiddenShown} />
+        <CheckboxField
+          checked={onlyNoted}
+          label={text.collection.notes.only}
+          onChange={setOnlyNoted}
+        />
         <ShownCount shown={shown} total={view.total} format={t.shown} />
       </div>
     </div>
@@ -144,6 +162,8 @@ function Toolbar({ view }: { view: AchievementView }) {
 function Body({ view }: { view: AchievementView }) {
   const token = useAccountStore(s => s.shownAccount)
   const chosen = useAccountStore(s => s.shownSelected)
+  const notes = useCollectionNotes()
+  const onlyNoted = useAchievementListStore(s => s.onlyNoted)
   const goal = useAchievementListStore(s => s.goal)
   const filter = useAchievementListStore(s => s.filter)
   const query = useAchievementListStore(s => s.query)
@@ -154,8 +174,8 @@ function Body({ view }: { view: AchievementView }) {
     goal: shownGoal,
     hits,
   } = useMemo(
-    () => listedSeries(view, { goal, filter, query, hiddenShown, sort }),
-    [view, goal, filter, query, hiddenShown, sort],
+    () => listedSeries(view, { goal, filter, query, hiddenShown, sort, notes, onlyNoted }),
+    [view, goal, filter, query, hiddenShown, sort, notes, onlyNoted],
   )
   const { visible, more, sentinel } = useBatches(series, [
     token,
@@ -164,6 +184,7 @@ function Body({ view }: { view: AchievementView }) {
     filter,
     query,
     hiddenShown,
+    onlyNoted,
     sort,
   ])
   const name = shownGoal === null ? t.allGoals : (GOAL_NAMES.get(shownGoal) ?? "")

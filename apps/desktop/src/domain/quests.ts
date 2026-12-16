@@ -8,6 +8,7 @@
 
 import { collection as data } from "@/domain/gameData"
 import type { Account } from "./account"
+import { type NoteFilters, questNoteKey } from "./collectionNotes"
 import { uidRegion } from "./gameClient"
 
 export const QUEST_KINDS = ["archon", "story", "world", "hangout"] as const
@@ -267,7 +268,7 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
   return { rows, kinds, endings: account.collections?.hangouts, refreshAt }
 }
 
-export type QuestFilters = {
+export type QuestFilters = NoteFilters & {
   kind: "all" | QuestKind
   /** A city id, "other" for none, or "all". */
   city: string
@@ -276,14 +277,19 @@ export type QuestFilters = {
 }
 
 /** The rows the table shows for a kind, a city, a status and a search in the names and summary. */
-export function listedQuests(view: QuestView, { kind, city, status, query }: QuestFilters) {
+export function listedQuests(
+  view: QuestView,
+  { kind, city, status, query, notes, onlyNoted }: QuestFilters,
+) {
   const q = query.trim().toLowerCase()
   return view.rows.filter(
     r =>
       (kind === "all" || r.info.kind === kind) &&
       (city === "all" || String(r.info.city ?? "other") === city) &&
       (status === "all" || r.status === status) &&
+      (!onlyNoted || notes?.has(questNoteKey(r.info))) &&
       (q === "" ||
+        notes?.get(questNoteKey(r.info))?.toLowerCase().includes(q) ||
         [r.info.series, r.info.act, r.info.title, r.info.desc].some(text =>
           text?.toLowerCase().includes(q),
         )),

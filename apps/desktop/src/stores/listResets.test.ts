@@ -58,6 +58,7 @@ describe("clearing a list's filters", () => {
       filter: "done",
       query: "x",
       hiddenShown: true,
+      onlyNoted: true,
       sort: "recent",
     })
     achievements.getState().reset()
@@ -66,6 +67,7 @@ describe("clearing a list's filters", () => {
       filter: "all",
       query: "",
       hiddenShown: false,
+      onlyNoted: false,
       sort: "recent",
     })
   })
@@ -117,13 +119,14 @@ describe("clearing a list's filters", () => {
   it("puts the quests' filters back and keeps the sort and the open series", () => {
     const quests = useQuestListStore
     const sort = { key: "status", desc: true } as const
-    quests.setState({ kind: "world", city: "3", status: "todo", query: "x", sort })
+    quests.setState({ kind: "world", city: "3", status: "todo", query: "x", sort, onlyNoted: true })
     quests.getState().toggle("archon:x")
     quests.getState().reset()
     expect(quests.getState()).toMatchObject({
       kind: "all",
       city: "all",
       status: "all",
+      onlyNoted: false,
       query: "",
       sort,
     })

@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-beta5] - 2026-12-16
+
+### Added
+
+- Write a progress note for each quest or achievement tier in Collection. Click the notebook beside a title to record steps, counts or plans. Notes support multiple lines and Ctrl + Enter to save.
+- Click a note preview to edit or delete it. Search note text in either list or select “With notes” to find your entries.
+- Notes stay on this device and are shared across snapshots of the same account. Deleting one snapshot keeps the notes. Deleting an account removes its local notes.
+
+### Fixed
+
+- Fixed a Debian receiver build error in the wish history import and export dialogs.
+
 ## [0.8.8-beta4] - 2026-12-16
 
 ### Added
@@ -896,7 +908,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...HEAD
+[0.8.8-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...v0.8.8-beta5
 [0.8.8-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...v0.8.8-beta4
 [0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3
 [0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2

@@ -8,7 +8,9 @@ import type { Sort } from "@/lib/sortRows"
 export type QuestSortKey = "name" | "city" | "progress" | "status"
 
 /** How the quests page is filtered, kept while other pages show. */
-type QuestListState = QuestFilters & {
+type QuestListState = Omit<QuestFilters, "notes"> & {
+  onlyNoted: boolean
+  setOnlyNoted: (value: boolean) => void
   sort: Sort<QuestSortKey>
   setKind: (kind: QuestFilters["kind"]) => void
   setCity: (city: string) => void
@@ -27,6 +29,8 @@ export const useQuestListStore = create<QuestListState>(set => ({
   city: "all",
   status: "all",
   query: "",
+  onlyNoted: false,
+  setOnlyNoted: onlyNoted => set({ onlyNoted }),
   sort: null,
   setKind: kind => set({ kind }),
   setCity: city => set({ city }),
@@ -40,5 +44,5 @@ export const useQuestListStore = create<QuestListState>(set => ({
       if (!next.delete(key)) next.add(key)
       return { open: next }
     }),
-  reset: () => set({ kind: "all", city: "all", status: "all", query: "" }),
+  reset: () => set({ kind: "all", city: "all", status: "all", query: "", onlyNoted: false }),
 }))

@@ -746,6 +746,48 @@ fn a_snapshot_of_a_session_whose_login_snapshot_was_deleted_starts_a_new_one() {
 }
 
 #[test]
+fn collection_notes_survive_snapshot_changes_and_reopening() {
+    let dir = TempDir::new("collection-notes");
+    let path = dir.0.join("starfolio.db");
+    let mut db = Db::open(&path).unwrap();
+    let first = saved(import(&mut db, &export_text(1000, 1, 1), Check::Mark));
+    let uid = Some(1);
+    db.save_collection_note(uid, "quest:42", Some("first"))
+        .unwrap();
+    db.save_collection_note(uid, "quest:42", Some("step 2\nnext: return"))
+        .unwrap();
+    db.save_collection_note(uid, "hangout:42", Some("ending 1"))
+        .unwrap();
+    db.save_collection_note(uid, "achievement:42", Some("tier 2"))
+        .unwrap();
+    db.save_collection_note(Some(10), "quest:42", Some("other"))
+        .unwrap();
+    db.save_collection_note(None, "quest:42", Some("unassigned"))
+        .unwrap();
+    assert!(
+        db.save_collection_note(uid, "quest:42", Some("  "))
+            .is_err()
+    );
+    assert!(db.save_collection_note(uid, "other:42", Some("x")).is_err());
+    saved(import(&mut db, &export_text(2000, 1, 1), Check::Confirmed));
+    db.delete(first.id).unwrap();
+    drop(db);
+
+    let mut db = Db::open(&path).unwrap();
+    let notes = db.collection_notes(uid).unwrap();
+    assert_eq!(notes.len(), 3);
+    assert_eq!(notes["quest:42"], "step 2\nnext: return");
+    assert_eq!(notes["hangout:42"], "ending 1");
+    assert_eq!(notes["achievement:42"], "tier 2");
+    db.save_collection_note(uid, "quest:42", None).unwrap();
+    assert_eq!(db.collection_notes(uid).unwrap().len(), 2);
+    db.delete_account(uid, &[]).unwrap();
+    assert!(db.collection_notes(uid).unwrap().is_empty());
+    assert_eq!(db.collection_notes(Some(10)).unwrap()["quest:42"], "other");
+    assert_eq!(db.collection_notes(None).unwrap()["quest:42"], "unassigned");
+}
+
+#[test]
 fn deleting_an_account_takes_its_snapshots_batches_and_settings_only() {
     let mut db = Db::open_in_memory().unwrap();
     // Two accounts, each with a login, a batch and a later snapshot.

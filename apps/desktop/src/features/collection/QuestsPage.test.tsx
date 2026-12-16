@@ -28,6 +28,7 @@ describe("quest actions", () => {
   it("offers a guide for a standalone quest with no prerequisites", () => {
     const html = renderToStaticMarkup(<QuestLine row={row} />)
     expect(html).toContain(text.collection.searchVideo(row.info.title))
+    expect(html).toContain(text.collection.notes.add(row.info.title))
     expect(html).not.toContain("aria-expanded")
   })
 

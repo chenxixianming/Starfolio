@@ -4,6 +4,7 @@
 import { ChevronRight, Split } from "lucide-react"
 import { useEffect, useId, useMemo, useState } from "react"
 import { Bar } from "@/components/Bar"
+import { CheckboxField } from "@/components/CheckboxField"
 import { ColumnHeader } from "@/components/ColumnHeader"
 import { ClearFilters, EmptyLine, EmptyState } from "@/components/EmptyState"
 import { FilterChip } from "@/components/FilterChip"
@@ -15,6 +16,7 @@ import { SearchBox } from "@/components/SearchBox"
 import { ShownCount } from "@/components/ShownCount"
 import { Tag } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
+import { questNoteKey } from "@/domain/collectionNotes"
 import { CITIES } from "@/domain/overviewData"
 import {
   listedQuests,
@@ -32,6 +34,7 @@ import { formatDateTime, formatNumber } from "@/lib/format"
 import { type SortValues, sortRows } from "@/lib/sortRows"
 import { useCurrentAccount } from "@/stores/accountStore"
 import { type QuestSortKey, useQuestListStore } from "@/stores/questListStore"
+import { CollectionNotes, NoteButton, NotePreview, useCollectionNotes } from "./CollectionNotes"
 import { GuideSearchButton } from "./GuideSearchButton"
 import { AccountNotices, BackLink } from "./parts"
 
@@ -95,8 +98,12 @@ export function QuestsPage() {
       <AccountNotices />
       {account && !view && <EmptyState>{t.notRead}</EmptyState>}
       {view && <Stats view={view} />}
-      {view && <Toolbar view={view} />}
-      {view && <Table view={view} />}
+      {view && (
+        <CollectionNotes>
+          <Toolbar view={view} />
+          <Table view={view} />
+        </CollectionNotes>
+      )}
     </div>
   )
 }
@@ -142,7 +149,9 @@ function Toolbar({ view }: { view: QuestView }) {
   const city = useQuestListStore(s => s.city)
   const status = useQuestListStore(s => s.status)
   const query = useQuestListStore(s => s.query)
-  const { setKind, setQuery } = useQuestListStore.getState()
+  const onlyNoted = useQuestListStore(s => s.onlyNoted)
+  const notes = useCollectionNotes()
+  const { setKind, setQuery, setOnlyNoted } = useQuestListStore.getState()
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <fieldset aria-label={t.kindLabel} className="flex flex-wrap gap-1.5">
@@ -161,8 +170,13 @@ function Toolbar({ view }: { view: QuestView }) {
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
         <SearchBox value={query} label={t.search} onChange={setQuery} />
+        <CheckboxField
+          checked={onlyNoted}
+          label={text.collection.notes.only}
+          onChange={setOnlyNoted}
+        />
         <ShownCount
-          shown={listedQuests(view, { kind, city, status, query }).length}
+          shown={listedQuests(view, { kind, city, status, query, notes, onlyNoted }).length}
           total={view.rows.length}
           format={t.shown}
         />
@@ -178,9 +192,16 @@ function Table({ view }: { view: QuestView }) {
   const query = useQuestListStore(s => s.query)
   const sort = useQuestListStore(s => s.sort)
   const open = useQuestListStore(s => s.open)
+  const onlyNoted = useQuestListStore(s => s.onlyNoted)
+  const notes = useCollectionNotes()
   const items = useMemo(
-    () => sortRows(questItems(view, { kind, city, status, query }), sort, SORT_VALUES),
-    [view, kind, city, status, query, sort],
+    () =>
+      sortRows(
+        questItems(view, { kind, city, status, query, notes, onlyNoted }),
+        sort,
+        SORT_VALUES,
+      ),
+    [view, kind, city, status, query, sort, notes, onlyNoted],
   )
   const store = useQuestListStore.getState()
   const sortBy = (key: QuestSortKey) => ({ key, sort, onSort: store.setSort })
@@ -236,7 +257,7 @@ function Table({ view }: { view: QuestView }) {
             key={item.key}
             item={item}
             tagged={kind === "all"}
-            opened={searching || open.has(item.key)}
+            opened={searching || onlyNoted || open.has(item.key)}
             onToggle={() => store.toggle(item.key)}
           />
         ) : item.choice ? (
@@ -262,6 +283,8 @@ type SeriesProps = { item: QuestItem; tagged: boolean; opened: boolean; onToggle
 /** A series' line, which opens to the entries of it the filters keep. */
 function SeriesLines({ item, tagged, opened, onToggle }: SeriesProps) {
   const id = useId()
+  const notes = useCollectionNotes()
+  const noted = item.rows.filter(row => notes.has(questNoteKey(row.info))).length
   return (
     <div className="border-border border-t">
       <button
@@ -283,6 +306,7 @@ function SeriesLines({ item, tagged, opened, onToggle }: SeriesProps) {
           {item.rows[0] && <ChapterIcon icon={item.rows[0].info.icon} />}
           {item.series}
           {tagged && <KindTag kind={item.kind} />}
+          {noted > 0 && <Tag tone="accent">{text.collection.notes.count(noted)}</Tag>}
         </span>
         <Cells item={item} />
       </button>
@@ -319,6 +343,7 @@ type LineProps = { row: QuestRow; tagged?: boolean; nested?: boolean; choice?: b
 /** The title, guide and known quest conditions for one entry. */
 export function QuestLine({ row, tagged = false, nested = false, choice = false }: LineProps) {
   const { info } = row
+  const note = { id: questNoteKey(info), title: info.title, detail: info.act ?? info.series }
   const passed = row.status === "missed" || row.status === "unavailable"
   const [expanded, setExpanded] = useState(false)
   const id = useId()
@@ -356,6 +381,7 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
               {tagged && <KindTag kind={info.kind} />}
             </span>
             <GuideSearchButton title={info.title} />
+            <NoteButton {...note} />
             {needs && needs.length > 0 && (
               <button
                 type="button"
@@ -378,6 +404,7 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
               {info.desc}
             </Tip>
           )}
+          <NotePreview {...note} />
         </span>
       </span>
       <Cells

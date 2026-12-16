@@ -17,6 +17,7 @@
 //!
 //! Each account's wish history is kept too ([`wishes`]).
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::Path;
@@ -37,6 +38,15 @@ pub use imports::{ChallengeSeasons, Imported, PlannerGoals, planner_key};
 pub use wishes::Wish;
 
 pub const FULL_SNAPSHOTS: u32 = 100;
+
+// The trailing separator keeps account 1 distinct from 10. Imports without
+// an identified account have their own namespace, just as for snapshots.
+fn note_prefix(uid: Option<u64>) -> String {
+    match uid {
+        Some(id) => format!("collection.note:{id}:"),
+        None => "collection.note:unassigned:".into(),
+    }
+}
 
 type Migration = fn(&Transaction<'_>) -> Result<()>;
 
@@ -719,7 +729,7 @@ impl Db {
     }
 
     /// Deletes an account: every snapshot of `uid` (of no account when
-    /// `None`), the batches of their sessions, its wishes, and the settings
+    /// `None`), the batches of their sessions, its wishes, notes and the settings
     /// `settings` names. How many snapshots went.
     pub fn delete_account(&mut self, uid: Option<u64>, settings: &[String]) -> Result<usize> {
         let tx = self.conn.transaction()?;
@@ -729,11 +739,52 @@ impl Db {
         )?;
         let gone = tx.execute("DELETE FROM snapshots WHERE uid IS ?1", params![uid])?;
         tx.execute("DELETE FROM wishes WHERE uid IS ?1", params![uid])?;
+        tx.execute(
+            "DELETE FROM settings WHERE key GLOB ?1",
+            [format!("{}*", note_prefix(uid))],
+        )?;
         for key in settings {
             tx.execute("DELETE FROM settings WHERE key = ?1", [key])?;
         }
         tx.commit()?;
         Ok(gone)
+    }
+
+    /// Local notes belong to the account, independently of snapshot retention.
+    pub fn collection_notes(&self, uid: Option<u64>) -> Result<BTreeMap<String, String>> {
+        let prefix = note_prefix(uid);
+        let mut query = self
+            .conn
+            .prepare("SELECT substr(key, length(?1) + 1), value FROM settings WHERE key GLOB ?2")?;
+        let rows = query.query_map(params![prefix, format!("{prefix}*")], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Each save changes just one entry. Only an explicit deletion removes it.
+    pub fn save_collection_note(
+        &self,
+        uid: Option<u64>,
+        entry: &str,
+        note: Option<&str>,
+    ) -> Result<()> {
+        let Some(("quest" | "hangout" | "achievement", id)) = entry.split_once(':') else {
+            bail!("invalid collection note entry")
+        };
+        if id.parse::<u32>().unwrap_or(0) == 0 {
+            bail!("invalid collection note id")
+        }
+        let key = format!("{}{entry}", note_prefix(uid));
+        match note {
+            Some(body) if body.trim().is_empty() => bail!("empty collection note"),
+            Some(body) => self.set_setting(&key, body),
+            None => {
+                self.conn
+                    .execute("DELETE FROM settings WHERE key = ?1", [key])?;
+                Ok(())
+            }
+        }
     }
 
     /// A setting's stored value; `None` until one is set.

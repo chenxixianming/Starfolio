@@ -6,10 +6,12 @@ import { GameIcon } from "@/components/GameIcon"
 import { Tag, tagClass } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
 import type { AchievementRow, AchievementSeries } from "@/domain/achievements"
+import { achievementNoteKey } from "@/domain/collectionNotes"
 import { lookup } from "@/domain/names"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatDateTime, formatNumber } from "@/lib/format"
+import { NoteButton, NotePreview } from "./CollectionNotes"
 import { GuideSearchButton } from "./GuideSearchButton"
 
 const t = text.achievementPage
@@ -55,6 +57,7 @@ type TierProps = {
 
 function Tier({ row, lead, quest, goalName, version }: TierProps) {
   const { info } = row
+  const note = { id: achievementNoteKey(info.id), title: info.title, detail: info.desc }
   const count =
     row.current !== undefined && row.shownTarget !== undefined
       ? `${formatNumber(row.current)} / ${formatNumber(row.shownTarget)}`
@@ -100,8 +103,10 @@ function Tier({ row, lead, quest, goalName, version }: TierProps) {
             </Tip>
           )}
           {lead && <GuideSearchButton title={info.title} keyword={t.searchKeyword(info.title)} />}
+          <NoteButton {...note} />
         </span>
         <span className="text-[13px] text-muted">{info.desc}</span>
+        <NotePreview {...note} />
       </span>
       <span className="flex flex-col items-end gap-0.5 text-right text-[12px] text-muted tabular">
         {count && <span>{count}</span>}

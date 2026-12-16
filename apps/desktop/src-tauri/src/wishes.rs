@@ -172,16 +172,26 @@ pub struct PickedFile {
     pub accounts: Vec<FileAccount>,
 }
 
+fn wish_dialog(app: &AppHandle) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
+    let dialog = app.dialog().file().add_filter("UIGF", &["json"]);
+    // Windows can have a guide child webview. The receiver has just one
+    // webview and builds without Tauri's unstable multi-webview API.
+    #[cfg(windows)]
+    let parent = app.get_window("main");
+    #[cfg(not(windows))]
+    let parent = app.get_webview_window("main");
+    match parent {
+        Some(window) => dialog.set_parent(&window),
+        None => dialog,
+    }
+}
+
 /// Asks for a UIGF file and reads it; `None` when the user cancels. Read
 /// here rather than in the webview, where a file could fail to read without
 /// a word.
 #[tauri::command]
 pub async fn read_wish_file(app: AppHandle) -> Result<Option<PickedFile>, WishFileError> {
-    let mut dialog = app.dialog().file().add_filter("UIGF", &["json"]);
-    if let Some(window) = app.get_window("main") {
-        dialog = dialog.set_parent(&window);
-    }
-    let Some(picked) = dialog.blocking_pick_file() else {
+    let Some(picked) = wish_dialog(&app).blocking_pick_file() else {
         return Ok(None);
     };
     let result = picked
@@ -276,14 +286,7 @@ pub async fn export_wish_file(
     let wishes = stored_wishes(&storage, uid)?;
     let version = app.package_info().version.to_string();
     let json = to_uigf(uid, &wishes, &items, &lang, now_ms() / 1000, &version);
-    let mut dialog = app
-        .dialog()
-        .file()
-        .set_file_name(&file_name)
-        .add_filter("UIGF", &["json"]);
-    if let Some(window) = app.get_window("main") {
-        dialog = dialog.set_parent(&window);
-    }
+    let dialog = wish_dialog(&app).set_file_name(&file_name);
     let Some(picked) = dialog.blocking_save_file() else {
         return Ok(None);
     };

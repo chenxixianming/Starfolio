@@ -17,6 +17,24 @@ export const collection: Text["collection"] = {
   hint: "Click a card to open it",
   searchVideo: (title: string) => `Search for video guides on ${quoted(title)}`,
   searchFailed: "Could not open the browser",
+  notes: {
+    label: "Progress note",
+    add: title => `Add a note to ${quoted(title)}`,
+    edit: title => `Edit the note for ${quoted(title)}`,
+    count: count => counted(count, "note"),
+    only: "With notes",
+    placeholder: "Record a step, a count, or where to go next…",
+    local: "Saved on this device for all snapshots of this account. Press Ctrl + Enter to save.",
+    unassigned: "No account identified. Unassigned snapshots on this device share these notes.",
+    save: "Save",
+    cancel: "Cancel",
+    remove: "Delete note",
+    confirm: "Permanently delete this note? Your game progress will be unchanged.",
+    confirmRemove: "Confirm deletion",
+    loadFailed: "Could not load notes. Retry before editing.",
+    saveFailed: "Could not save changes. Your draft is still here. Please try again.",
+    retry: "Retry",
+  },
   percent: (done: number, total: number) => `${total > 0 ? Math.floor((done / total) * 100) : 0}%`,
   achievementsLeft: (primogems: number) => `${n(primogems)} Primogems left to earn`,
   anecdotesLine: (earned: string, total: number, days: string) =>
@@ -98,7 +116,7 @@ export const questPage: Text["questPage"] = {
   statusNotRead: "Not read",
   choice: "Mutually exclusive: completing any one counts",
   noMatch: "No matching quests",
-  search: "Search quests",
+  search: "Quests or notes",
 }
 
 export const furnishingPage: Text["furnishingPage"] = {
@@ -311,7 +329,7 @@ export const achievementPage: Text["achievementPage"] = {
   primogemsLeft: "Primogems left to earn",
   byState: "Completion",
   filters: { all: "All", done: "Completed", todo: "Incomplete" },
-  search: "Search achievements",
+  search: "Achievements or notes",
   sort: "Sort",
   sorts: { game: "Default", recent: "Completion time" },
   hiddenShown: "Hidden achievements",

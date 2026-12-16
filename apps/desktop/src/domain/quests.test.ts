@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import { parseAccount } from "./account"
+import { achievementNoteKey, questNoteKey } from "./collectionNotes"
 import {
   listedQuests,
   QUEST_KINDS,
@@ -32,6 +33,37 @@ describe("questView", () => {
 
   it("is undefined without a quest list", () => {
     expect(questView(account({ recipes: { 1: 0 } }))).toBeUndefined()
+  })
+
+  it("keeps notes distinct for each row and finds them across series, choices and hangouts", () => {
+    expect(new Set(QUESTS.map(questNoteKey)).size).toBe(QUESTS.length)
+    const branch = QUESTS.find(q => q.choice)
+    const view = questView(account({ quests: { finished: act.quests } }))
+    if (!view || !branch) throw new Error("missing quest data")
+    const notes = new Map([
+      [questNoteKey(act), "Part One\nReturn to Port"],
+      [questNoteKey(branch), "Option B"],
+      [questNoteKey(hangout), "Ending 3"],
+      [achievementNoteKey(first), "Unrelated"],
+    ])
+    const filters: QuestFilters = {
+      kind: "all",
+      city: "all",
+      status: "all",
+      query: "",
+      notes,
+      onlyNoted: true,
+    }
+    const shown = questItems(view, filters).flatMap(item => item.rows.map(r => r.info))
+    expect(shown).toHaveLength(3)
+    expect(shown).toEqual(expect.arrayContaining([act, branch, hangout]))
+    expect(
+      listedQuests(view, { ...filters, onlyNoted: false, query: "return TO port" }).map(
+        r => r.info,
+      ),
+    ).toEqual([act])
+    expect(listedQuests(view, { ...filters, status: "done" }).map(r => r.info)).toEqual([act])
+    expect(listedQuests(view, { ...filters, notes: new Map() })).toHaveLength(0)
   })
 
   it("counts an act done when all its main quests are, under way when one is started", () => {
