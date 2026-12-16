@@ -45,9 +45,9 @@ describe("notice admission requirements", () => {
           sections: [{ heading: "", lines: ["", line], images: [] }],
         }),
       )
-    expect(rank("冒险等阶 ≥ 28")).toBe(28)
+    expect(rank(`${text.account.ar} ≥ 28`)).toBe(28)
     expect(rank("Adventure Rank of 20 or above")).toBe(20)
-    expect(rank("冒险等阶>=1")).toBeUndefined()
+    expect(rank(`${text.account.ar}>=1`)).toBeUndefined()
     expect(arGate(notice(2, -1, 2))).toBeUndefined()
   })
 })
