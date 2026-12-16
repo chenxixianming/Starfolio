@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-beta4] - 2026-12-16
+
+### Added
+
+- Collection → Quests now has a “Not open yet” tag and filter. Hover to see the local start time. “The Wind’s Refrain, the Flower’s Name: Echoes” switches to “Not completed” when the event opens on your server. You can still check the story prerequisite. Accepted and completed quests keep their progress.
+
+### Fixed
+
+- “Next Time, On King of Invokations...” now lists the Sumeru daily commission “King of Invokations” as its prerequisite. Quests such as “Equivalent Exchange” and “The Narukami Trail” show the commission region and any repeat or branch requirements. Incomplete commission history is marked “Unconfirmed”.
+- Corrected prerequisites and missed quest detection for mutually exclusive routes, event follow-ups, daily quest chains and weekly reputation quests. Removed circular dependencies in several Natlan quests.
+- The Chasm Delvers counts either introduction once and recognizes going straight to Muning. The event and permanent versions of the reunion with the Fungi at Port Bayda share progress.
+- Updated the Version 7.3 quest data. “Palace Maid’s Discipline” now shows all six chapters and their progress.
+
 ## [0.8.8-beta3] - 2026-12-16
 
 ### Added
@@ -883,7 +896,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...HEAD
+[0.8.8-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...v0.8.8-beta4
 [0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3
 [0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2
 [0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1

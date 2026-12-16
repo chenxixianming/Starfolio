@@ -97,6 +97,23 @@ describe("questView", () => {
     expect(kept?.total).toBe(series.length)
   })
 
+  it("lists the six Palace Maid chapters by quest name with one series progress", () => {
+    const view = questView(account({ quests: { finished: [77259, 77260], active: [77261] } }))
+    if (!view) throw new Error("no view")
+    const items = questItems(view, { kind: "world", city: "all", status: "all", query: "" })
+    const story = items.find(i => i.rows.some(r => r.info.quests.includes(77259)))
+    expect(story).toMatchObject({ status: "progress", done: 2, total: 6 })
+    expect(new Set(story?.rows.map(r => r.info.title)).size).toBe(6)
+    expect(story?.rows.map(r => r.status)).toEqual([
+      "done",
+      "done",
+      "progress",
+      "todo",
+      "todo",
+      "todo",
+    ])
+  })
+
   it("counts a choice once, done when one of its quests is, and lists it together", () => {
     const choice = QUESTS.filter(
       q => q.choice !== undefined && q.choice === QUESTS.find(c => c.choice)?.choice,
@@ -153,6 +170,83 @@ describe("quest requirements and closed routes", () => {
     expect(needs?.find(q => q.id === 103401)).toMatchObject({ status: undefined })
   })
 
+  it("shows the Sumeru commission for King of Invokations, independently of story progress", () => {
+    const need = (finished: number[], active: number[] = []) =>
+      snapshot(finished, active)(23035)?.prerequisites?.flat()
+    expect(need([13011, 3026])).toMatchObject([{ id: 23033, commissionCity: 4, status: undefined }])
+    expect(need([], [23033])?.[0]?.status).toBe("progress")
+    expect(need([23033])?.[0]?.status).toBe("done")
+    expect(need([], [23035])?.[0]?.status).toBe("done")
+    expect(need([23035])?.[0]?.status).toBe("done")
+  })
+
+  it("does not treat one repeat or one branch as proof of the full commission chain", () => {
+    const row = snapshot([20600, 22046, 23017])
+    expect(row(70810)?.prerequisites?.flat()).toMatchObject([
+      { id: 20600, commissionCity: 1, status: "done" },
+    ])
+    expect(row(22050)?.prerequisites?.map(group => group.map(q => q.id))).toEqual([
+      [72216],
+      [22041, 22042, 22046, 22048],
+    ])
+    expect(row(22050)?.prerequisites?.[1]?.[2]?.status).toBe("progress")
+    expect(row(73803)?.prerequisites?.[0]?.[0]?.status).toBe("progress")
+    const proof = parseAccount({
+      format: "GOOD",
+      gi_achievements: [84547],
+      gi_collections: { quests: { finished: [] } },
+    })
+    const gift = questView(proof)?.rows.find(r => r.info.quests.includes(73803))
+    expect(gift?.prerequisites?.[0]?.[0]?.status).toBe("done")
+  })
+
+  it("uses the entry point of each chain and the ordered weekly reputation stages", () => {
+    const row = snapshot([])
+    const ids = (id: number) =>
+      row(id)
+        ?.prerequisites?.flat()
+        .map(q => q.id) ?? []
+    expect(ids(75000)).toEqual([])
+    expect(ids(75169)).toEqual([75000])
+    expect(ids(71037)).toEqual([1025])
+    expect(ids(72209)).toEqual([72164])
+    expect(ids(72216)).toEqual([72215])
+    expect(ids(76122)).toEqual([76052, 6017])
+    expect(ids(77689)).toEqual([77686, 7037])
+    expect(ids(77259)).toEqual([7037])
+  })
+
+  it("propagates missed gates only when every route is closed", () => {
+    const past = snapshot([40029, 396, 602, 75149])
+    expect(past(70802)?.status).toBe("missed")
+    expect(past(70803)?.status).toBe("missed")
+    expect(past(70803)?.blockedBy).toBe(past(70802)?.blockedBy)
+    expect(past(70813)?.status).toBe("todo")
+    expect(past(70102)?.status).toBe("missed")
+    expect(past(75197)?.status).toBe("todo")
+    expect(past(75169)?.status).toBe("missed")
+    expect(snapshot([40029], [70802])(70802)?.status).toBe("progress")
+    expect(snapshot([40029, 70802])(70803)?.status).toBe("todo")
+  })
+
+  it("counts alternate IDs once, including optional introductions and event variants", () => {
+    const chasm = [71037, 71040, 71041, 71042, 71043, 71044, 71045]
+    for (const intro of [[], [71048], [71049], [71048, 71049]]) {
+      expect(snapshot([...chasm, ...intro])(71037)).toMatchObject({
+        status: "done",
+        done: 8,
+        total: 8,
+      })
+    }
+    expect(snapshot([], [71049])(71037)?.status).toBe("progress")
+    expect(snapshot([73708])(73355)?.status).toBe("done")
+    expect(snapshot([6017])(73355)?.prerequisites?.flat()).toMatchObject([
+      { id: 6017, status: "done" },
+    ])
+    expect(snapshot([73081, 73248])(73081)?.done).toBe(1)
+    expect(snapshot([74261])(74259)?.status).toBe("done")
+  })
+
   it("keeps accepted and completed quests ahead of cutoffs and expired events", () => {
     expect(snapshot([357])(20601)?.status).toBe("todo")
     expect(snapshot([311])(20601)?.status).toBe("missed")
@@ -163,5 +257,70 @@ describe("quest requirements and closed routes", () => {
     expect(snapshot([71033])(71033)?.status).toBe("done")
     expect(snapshot([76047])(76139)?.status).toBe("unavailable")
     expect(snapshot([], [76047])(76139)?.status).toBe("todo")
+  })
+})
+
+describe("scheduled quests", () => {
+  const start = Date.parse("2026-12-31T10:00:00+08:00")
+  const end = Date.parse("2027-01-18T04:00:00+08:00")
+  const echo = (now: number, finished: number[] = [], active: number[] = [], extra = {}) => {
+    const view = questView(
+      parseAccount({
+        format: "GOOD",
+        gi_collections: { quests: { finished, active } },
+        ...extra,
+      }),
+      now,
+    )
+    const row = view?.rows.find(r => r.info.quests.includes(70171))
+    if (!view || !row) throw new Error("missing event follow-up")
+    return { view, row }
+  }
+
+  it("moves Echoes between filters at the opening instant and keeps the story requirement", () => {
+    const before = echo(start - 1)
+    expect(before.row).toMatchObject({ status: "upcoming", opensAt: start })
+    expect(before.view.refreshAt).toBe(start)
+    const filters = { kind: "world", city: "all", query: before.row.info.title } as const
+    expect(listedQuests(before.view, { ...filters, status: "upcoming" })).toEqual([before.row])
+    expect(listedQuests(before.view, { ...filters, status: "todo" })).toHaveLength(0)
+    const open = echo(start)
+    expect(open.row.status).toBe("todo")
+    expect(open.row.prerequisites?.flat()).toMatchObject([{ id: 40257, status: "todo" }])
+    expect(open.view.refreshAt).toBe(end)
+    expect(listedQuests(open.view, { ...filters, status: "todo" })).toEqual([open.row])
+    expect(listedQuests(open.view, { ...filters, status: "upcoming" })).toHaveLength(0)
+  })
+
+  it("applies server time to defaults and prefers the actual account event", () => {
+    for (const [uid, hours] of [
+      [100000001, 0],
+      [800000001, 0],
+      [700000001, 7],
+      [600000001, 13],
+    ] as const) {
+      const localStart = start + hours * 3_600_000
+      const player = { gi_player: { uid } }
+      expect(echo(localStart - 1, [], [], player).row.opensAt).toBe(localStart)
+      expect(echo(localStart, [], [], player).row.status).toBe("todo")
+    }
+    const live = {
+      gi_player: { uid: 600000001 },
+      gi_events: { 2053: { start: start / 1000 - 60, end: end / 1000 + 60 } },
+    }
+    expect(echo(start - 60_001, [], [], live).view.refreshAt).toBe(start - 60_000)
+    expect(echo(start, [], [], live).row.status).toBe("todo")
+    expect(echo(end, [], [], live).view.refreshAt).toBe(end + 60_000)
+  })
+
+  it("preserves recorded progress and only closes a follow-up missing its limited prerequisite", () => {
+    expect(echo(end - 1).row.status).toBe("todo")
+    expect(echo(end).row).toMatchObject({ status: "missed", eventEnded: true })
+    expect(echo(end).view.refreshAt).toBeUndefined()
+    expect(echo(end, [40257]).row.status).toBe("todo")
+    for (const now of [start - 1, end]) {
+      expect(echo(now, [], [70171]).row.status).toBe("progress")
+      expect(echo(now, [70171]).row.status).toBe("done")
+    }
   })
 })

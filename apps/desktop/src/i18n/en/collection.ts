@@ -62,12 +62,35 @@ export const questPage: Text["questPage"] = {
     done: "Completed",
     progress: "In progress",
     todo: "Not completed",
+    upcoming: "Not open yet",
     missed: "Missed",
     unavailable: "Unavailable",
   } as Record<string, string>,
   prerequisites: "Prerequisites",
   requirementLabel: (name: string) => `Prerequisites for ${quoted(name)}`,
   anyOf: "Any one",
+  opensAt: when => `Event opens at ${when} (local time). The story prerequisites still apply.`,
+  commission: city => `${city} daily commission`,
+  commissionGroup: "Combined commission progress",
+  commissionUnknown: "Unconfirmed",
+  commissionVariants: { 22046: " (stains)", 22048: " (leaves)" },
+  commissionHistory:
+    "Snapshots may omit past commissions. Repetitions or choices may need confirmation in the game.",
+  hints: {
+    22016: "Ask Xiangling for advice in Qingce Village during the commission.",
+    22050: "After Neko Is a Cat, complete a total of four of Neko's commissions above.",
+    23035:
+      "If the quest does not appear after the commission, check the Sumeru Archon Quest and Cyno's Story Quest.",
+    72803: "Make offerings at both the Komore Teahouse shrine and the shrine outside the city.",
+    72804: "Complete the commission four times.",
+    72812: "Finish both branches and unlock the Editorial Opinion achievement.",
+    73104: "Available the day after completing the commission three times.",
+    73800:
+      "Earn Meal For Two, A Question of Diet, and Samurice. Complete the listed commission at least once after the Version 3.1 update.",
+    73803: "Available the day after completing The Echo of Someone three times.",
+    74118:
+      "After A Gift of Compatibility, complete two more of the listed commissions in total and wait until the next day.",
+  },
   expired: "The limited-time event has ended",
   blockedBy: (name: string) => `Completing ${quoted(name)} prevents you from accepting this quest.`,
   conditions:

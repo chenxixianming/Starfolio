@@ -2,9 +2,17 @@
 // Copyright (c) 2026 Capybara_sea
 
 import type { Game } from "./agdItems.ts"
+import { CLOSED_BY, EVENT_WINDOWS, questOverrides, VARIANTS } from "./questRules.ts"
 import { list, num, plain, type Raw } from "./tables.ts"
 
 export type QuestKind = "archon" | "story" | "world" | "hangout"
+type Requirement = {
+  id: number
+  title: string
+  hangout?: boolean
+  commissionCity?: number
+  event?: { id: number; start?: number; end?: number }
+}
 /**
  * An act of an Archon Quest, a story quest or a hangout, a chapter of a world quest series, or a
  * world quest of its own: what it is called, its city and the main quests that finish it.
@@ -29,11 +37,13 @@ type QuestEntry = {
   /** The first main quest of the world quests it is a choice between, one of which an account can do. */
   choice?: number
   /** Direct quest requirements. Each group needs one of its alternatives. */
-  prerequisites?: { id: number; title: string; hangout?: boolean }[][]
+  prerequisites?: Requirement[][]
+  variants?: { id: number; alternatives: number[] }[]
+  closedBy?: { id: number; title: string }
   /** An old event quest still listed as a normal world quest. */
   expired?: boolean
 }
-export type Quests = { quests: QuestEntry[] }
+export type Quests = { quests: QuestEntry[]; questRulesVersion: number }
 
 /** ChapterExcelConfigData's style field, an obfuscated name that changes between versions. */
 const STYLE = "HBFFDCCKNMK"
@@ -138,23 +148,16 @@ const EXPIRED = new Set([
   70652, 71033, 71815, 71816, 71817, 71818, 71819, 71820, 71821, 71822, 71823, 71824, 71500, 70501,
 ])
 
-// Both FmtQuestRelate tables use the same field in 7.3. The lists can also
-// include a cutoff or a mutually exclusive route. Keep only the positive
-// conditions for those cases. Thief-Catcher follows either of Cyrus's quests.
+// Both FmtQuestRelate tables use the same field in 7.3.
 const REQUIRED = "MBMBIAELMGP"
-const OVERRIDES = new Map<number, number[]>([
-  [20601, [357]],
-  [20602, [311]],
-  [70102, [309]],
-  [75197, [602]],
-  [70813, [20602, 20603]],
-])
 
 async function addPrerequisites(g: Game, entries: QuestEntry[], main: Map<number, Raw>) {
-  const [quests, chapters, hangouts] = await Promise.all([
+  const [quests, chapters, hangouts, daily, overrides] = await Promise.all([
     g.table("MainQuestFmtQuestRelateExcelConfigData.json"),
     g.table("ChapterFmtQuestRelateExcelConfigData.json"),
     g.table("CoopChapterExcelConfigData.json"),
+    g.table("DailyTaskExcelConfigData.json"),
+    questOverrides(g),
   ])
   const relations = (rows: Raw[], key: string) => {
     if (!rows.some(r => Array.isArray(r[REQUIRED]))) throw new Error(`${key} quest relations moved`)
@@ -170,7 +173,39 @@ async function addPrerequisites(g: Game, entries: QuestEntry[], main: Map<number
   const byMain = relations(quests, "mainQuestID")
   const byChapter = relations(chapters, "chapterID")
   const byId = new Map(entries.flatMap(e => e.quests.map(id => [id, e] as const)))
+  for (const [id, alternatives] of VARIANTS) {
+    const entry = byId.get(id)
+    if (!entry || alternatives.some(other => !main.has(other) || byId.has(other)))
+      throw new Error(`invalid quest variants for ${id}`)
+    entry.variants = [...(entry.variants ?? []), { id, alternatives }]
+  }
   const coop = new Map(hangouts.map(r => [num(r, "id"), r]))
+  const commissions = new Map(daily.map(r => [num(r, "id"), r]))
+  const requirement = (id: number): Requirement | undefined => {
+    const step = main.get(id)
+    if (!step) return
+    // 311 is the hidden marker for finishing the three temples in Act I.
+    const owner = byId.get(id === 311 ? 352 : id)
+    const title = id === 311 ? owner?.title : tidy(plain(g.text(step.titleTextMapHash)))
+    if (
+      !title ||
+      (id !== 311 && (UNUSED.test(g.chs(step.titleTextMapHash)) || title.includes("$HIDDEN")))
+    )
+      return
+    const label = owner && owner.title !== title ? [owner.title, title].join(" · ") : title
+    const result: Requirement = { id, title: label }
+    if (step.type === "IQ") {
+      const task = commissions.get(num(step, "taskID"))
+      if (!task) throw new Error(`unknown commission for quest ${id}`)
+      result.commissionCity = num(task, "cityId")
+    }
+    if (step.type === "EQ" && typeof step.activityId === "number")
+      result.event = { id: step.activityId, ...EVENT_WINDOWS.get(step.activityId) }
+    return result
+  }
+  for (const id of [...overrides.keys(), ...CLOSED_BY.keys()]) {
+    if (byId.get(id)?.quests[0] !== id) throw new Error(`missing quest entry for rule ${id}`)
+  }
   for (const entry of entries) {
     const first = entry.quests[0]
     const chapter = entry.hangout ?? (first && main.get(first)?.chapterId)
@@ -178,25 +213,26 @@ async function addPrerequisites(g: Game, entries: QuestEntry[], main: Map<number
     // Use the entry points of an act, never a step gated by another step
     // in the same act. Such a step is not a condition for starting the act.
     for (const id of entry.quests) {
-      const needs = OVERRIDES.get(id) ?? byMain.get(id) ?? []
+      const needs = byMain.get(id) ?? []
       if (!needs.some(need => entry.quests.includes(need))) for (const need of needs) ids.add(need)
     }
-    const needs: NonNullable<QuestEntry["prerequisites"]> = []
-    for (const id of ids) {
-      const step = main.get(id)
-      if (!step || entry.quests.includes(id)) continue
-      // 311 is the hidden marker for finishing the three temples in Act I.
-      const owner = byId.get(id === 311 ? 352 : id)
-      const title = id === 311 ? owner?.title : tidy(plain(g.text(step.titleTextMapHash)))
-      if (
-        !title ||
-        (id !== 311 && (UNUSED.test(g.chs(step.titleTextMapHash)) || title.includes("$HIDDEN")))
+    const needs: Requirement[][] = []
+    const override = first === undefined ? undefined : overrides.get(first)
+    for (const group of override ?? ids) {
+      const alternatives = Array.isArray(group) ? group : [group]
+      const found = alternatives.flatMap(id =>
+        entry.quests.includes(id) ? [] : (requirement(id) ?? []),
       )
-        continue
-      const label = owner && owner.title !== title ? [owner.title, title].join(" · ") : title
-      needs.push([{ id, title: label }])
+      if (override && found.length !== alternatives.length)
+        throw new Error(`missing prerequisite for ${first}: ${alternatives}`)
+      if (found.length) needs.push(found)
     }
-    if (first === 70813) needs.splice(0, needs.length, needs.flat())
+    const cutoff = first && CLOSED_BY.get(first)
+    if (cutoff) {
+      const blocker = requirement(cutoff)
+      if (!blocker) throw new Error(`unknown cutoff ${cutoff}`)
+      entry.closedBy = blocker
+    }
     if (entry.hangout) {
       const conditions = coop.get(entry.hangout)?.unlockCond ?? []
       for (const c of list(conditions, "hangout conditions")) {
@@ -380,6 +416,7 @@ export async function buildQuests(g: Game): Promise<Quests> {
   for (const row of mainQuests) {
     if (!world(row)) continue
     const id = num(row, "id")
+    if (id === 71049) continue // The alternate introduction to The Chasm.
     const chapter = row.chapterId === undefined ? undefined : chapterById.get(num(row, "chapterId"))
     if (chapter && chapter.activityId === undefined) {
       series.set(num(chapter, "id"), [...(series.get(num(chapter, "id")) ?? []), id])
@@ -400,12 +437,38 @@ export async function buildQuests(g: Game): Promise<Quests> {
     if (key) chinese.set(made, key)
     if (!DROPPED.has(id)) worldEntries.push({ first: id, entry: made })
   }
+  // Some single-quest chapters (e.g. Palace Maid's Discipline) repeat the
+  // series title. Their individual names are in the main quest table.
+  const sharedTitles = new Map<string, { item: QuestEntry; title: string }[]>()
   for (const [id, ids] of series) {
     const chapter = chapterById.get(id)
     if (!chapter || unused(chapter)) continue
     // A world quest in an Archon act's chapter, such as an interlude's epilogue, is the act's.
     if (STYLES[String(chapter[STYLE])]) continue
-    worldEntries.push({ first: Math.min(...ids), entry: entry("world", chapter, ids) })
+    const first = Math.min(...ids)
+    const item = entry("world", chapter, ids)
+    worldEntries.push({ first, entry: item })
+    const quest = mainById.get(first)
+    if (
+      ids.length === 1 &&
+      !item.act &&
+      !chinese.has(item) &&
+      typeof quest?.series === "number" &&
+      quest.series > 0
+    ) {
+      const key = `${quest.series}:${tidy(g.chs(chapter.chapterTitleTextMapHash))}`
+      const title = tidy(g.text(quest.titleTextMapHash))
+      sharedTitles.set(key, [...(sharedTitles.get(key) ?? []), { item, title }])
+    }
+  }
+  for (const group of sharedTitles.values()) {
+    if (group.length < 2) continue
+    const seriesTitle = group[0]?.item.title
+    for (const { item, title } of group) {
+      if (!title) throw new Error(`missing quest title in ${seriesTitle}`)
+      item.series = seriesTitle
+      item.title = title
+    }
   }
   worldEntries.sort((a, b) => a.first - b.first)
   entries.push(...worldEntries.map(({ entry }) => entry))
@@ -438,5 +501,5 @@ export async function buildQuests(g: Game): Promise<Quests> {
       throw new Error(`only ${found} ${kind} quests, expected ${MINIMUM[kind]}`)
   }
   await addPrerequisites(g, entries, mainById)
-  return { quests: entries }
+  return { quests: entries, questRulesVersion: 1 }
 }

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { ChevronRight, Split } from "lucide-react"
-import { useId, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import { Bar } from "@/components/Bar"
 import { ColumnHeader } from "@/components/ColumnHeader"
 import { ClearFilters, EmptyLine, EmptyState } from "@/components/EmptyState"
@@ -36,7 +36,7 @@ import { GuideSearchButton } from "./GuideSearchButton"
 import { AccountNotices, BackLink } from "./parts"
 
 const t = text.questPage
-const STATUSES: QuestStatus[] = ["todo", "progress", "done", "missed", "unavailable"]
+const STATUSES: QuestStatus[] = ["todo", "upcoming", "progress", "done", "missed", "unavailable"]
 const SORT_VALUES: SortValues<QuestItem, QuestSortKey> = {
   name: i => i.series ?? i.rows[0]?.info.title,
   city: i => i.city,
@@ -49,6 +49,7 @@ const STATUS_TONES: Record<QuestStatus, string> = {
   done: "text-(--ok)",
   progress: "text-(--warn)",
   todo: "text-muted",
+  upcoming: "text-(--accent-text)",
   missed: "text-(--warn)",
   unavailable: "text-muted",
 }
@@ -58,7 +59,25 @@ const cityName = (id: number | undefined) =>
 /** The Archon Quests, story quests, world quests and hangouts, and which the account has done. */
 export function QuestsPage() {
   const { snapshot, account } = useCurrentAccount()
-  const view = useMemo(() => (account ? questView(account) : undefined), [account])
+  const [now, setNow] = useState(Date.now)
+  const view = useMemo(() => (account ? questView(account, now) : undefined), [account, now])
+  const refreshAt = view?.refreshAt
+  useEffect(() => {
+    if (refreshAt === undefined) return
+    // A hidden page can resume after the deadline. Longer delays overflow
+    // the browser's signed 32-bit timer, so wake early for distant events.
+    const refresh = () => setNow(Date.now())
+    const resume = () => {
+      if (Date.now() >= refreshAt) refresh()
+    }
+    const wakeAt = Math.min(refreshAt, now + 2_147_483_647)
+    const timer = setTimeout(refresh, Math.max(0, wakeAt - Date.now()))
+    window.addEventListener("focus", resume)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener("focus", resume)
+    }
+  }, [refreshAt, now])
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4 p-6">
       <BackLink />
@@ -305,6 +324,13 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
   const id = useId()
   const needs = row.prerequisites
   const met = needs?.filter(group => group.some(q => q.status === "done")).length ?? 0
+  const hint = t.hints[info.quests[0] ?? 0]
+  const reason =
+    row.status === "upcoming" && row.opensAt
+      ? t.opensAt(formatDateTime(row.opensAt))
+      : info.expired || row.eventEnded
+        ? t.expired
+        : row.blockedBy && t.blockedBy(row.blockedBy)
   return (
     <div
       className={cn(
@@ -364,7 +390,7 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
           done: row.done,
           total: info.kind === "hangout" || row.total > 1 ? row.total : 0,
         }}
-        reason={info.expired ? t.expired : row.blockedBy && t.blockedBy(row.blockedBy)}
+        reason={reason}
       />
       {needs && needs.length > 0 && (
         <div className="col-start-2 col-end-[-1]">
@@ -375,17 +401,35 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
           >
             {needs.map(group => (
               <div key={group[0]?.id}>
-                {group.length > 1 && <span className="text-muted">{t.anyOf}</span>}
+                {group.length > 1 && (
+                  <span className="text-muted">
+                    {group[0]?.commissionCity ? t.commissionGroup : t.anyOf}
+                  </span>
+                )}
                 {group.map(q => (
                   <div key={q.id} className="flex items-center justify-between gap-3 py-0.5">
-                    <span className="text-foreground">{q.title}</span>
+                    <span className="text-foreground">
+                      {q.commissionCity && (
+                        <Tag className="mr-2">{t.commission(cityName(q.commissionCity))}</Tag>
+                      )}
+                      {q.title}
+                      {q.commissionCity && t.commissionVariants[q.id]}
+                    </span>
                     <span className={cn("flex-none", q.status && STATUS_TONES[q.status])}>
-                      {q.status ? t.status[q.status] : t.statusNotRead}
+                      {q.status
+                        ? t.status[q.status]
+                        : q.commissionCity
+                          ? t.commissionUnknown
+                          : t.statusNotRead}
                     </span>
                   </div>
                 ))}
               </div>
             ))}
+            {hint && <span>{hint}</span>}
+            {needs.some(group => group.some(q => q.commissionCity)) && (
+              <span className="text-muted">{t.commissionHistory}</span>
+            )}
             <span className="text-muted">{t.conditions}</span>
           </Fold>
         </div>
@@ -420,9 +464,14 @@ function Cells({ item, reason }: { item: QuestItem; reason?: string }) {
       <span
         className={cn("whitespace-nowrap text-right", status ? STATUS_TONES[status] : "text-muted")}
       >
-        {status === "unavailable" || status === "missed" ? (
+        {status === "unavailable" || status === "missed" || status === "upcoming" ? (
           <Tip content={reason}>
-            <Tag tone={status === "missed" ? "warn" : "default"}>{t.status[status]}</Tag>
+            <Tag
+              aria-description={reason}
+              tone={status === "missed" ? "warn" : status === "upcoming" ? "accent" : "default"}
+            >
+              {t.status[status]}
+            </Tag>
           </Tip>
         ) : status ? (
           t.status[status]

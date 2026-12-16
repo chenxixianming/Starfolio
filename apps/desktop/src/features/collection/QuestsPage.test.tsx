@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import type { QuestRow } from "@/domain/quests"
 import { text } from "@/i18n"
+import { formatDateTime } from "@/lib/format"
 import { QuestLine } from "./QuestsPage"
 
 vi.mock("@/lib/route", () => ({ navigate: vi.fn() }))
@@ -17,6 +18,13 @@ const row: QuestRow = {
 }
 
 describe("quest actions", () => {
+  it("labels a future event and describes the local opening time", () => {
+    const opensAt = Date.parse("2026-12-31T10:00:00+08:00")
+    const html = renderToStaticMarkup(<QuestLine row={{ ...row, status: "upcoming", opensAt }} />)
+    expect(html).toContain(text.questPage.status.upcoming)
+    expect(html).toContain(formatDateTime(opensAt))
+  })
+
   it("offers a guide for a standalone quest with no prerequisites", () => {
     const html = renderToStaticMarkup(<QuestLine row={row} />)
     expect(html).toContain(text.collection.searchVideo(row.info.title))

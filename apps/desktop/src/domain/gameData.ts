@@ -76,14 +76,20 @@ export const planner = isRecord(receivedPlanner?.regions) ? receivedPlanner : bu
 const receivedNames = pick<typeof bundledNames>(local("names"), bundledNames)
 export const names = isRecord(receivedNames?.drops) ? receivedNames : bundledNames
 export const overview = pick<typeof bundledOverview>(local("overview"), bundledOverview)
-// Older schema 1 packs may lack quest prerequisites or Arcana.
+// A beta2/3 pack can have prerequisites but lack corrected routes and event dates.
+// Keep the receiver's newer quest rules without discarding the other collections.
 const receivedCollection = pick<typeof bundledCollection>(local("collection"), bundledCollection)
 export const collection =
-  Array.isArray(receivedCollection?.quests) &&
-  receivedCollection.quests.some(q => Array.isArray(q?.prerequisites)) &&
-  Array.isArray(receivedCollection.arcana) &&
-  receivedCollection.arcana.length > 0
-    ? receivedCollection
-    : bundledCollection
+  !Array.isArray(receivedCollection?.arcana) || !receivedCollection.arcana.length
+    ? bundledCollection
+    : receivedCollection.questRulesVersion === bundledCollection.questRulesVersion &&
+        Array.isArray(receivedCollection.quests) &&
+        receivedCollection.quests.some(q => Array.isArray(q?.prerequisites))
+      ? receivedCollection
+      : {
+          ...receivedCollection,
+          quests: bundledCollection.quests,
+          questRulesVersion: bundledCollection.questRulesVersion,
+        }
 export const activities = pick<typeof bundledActivities>(local("activities"), bundledActivities)
 export const wishes = pick<typeof bundledWishes>(local("wishes"), bundledWishes)

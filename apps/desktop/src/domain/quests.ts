@@ -8,9 +8,19 @@
 
 import { collection as data } from "@/domain/gameData"
 import type { Account } from "./account"
+import { uidRegion } from "./gameClient"
 
 export const QUEST_KINDS = ["archon", "story", "world", "hangout"] as const
 export type QuestKind = (typeof QUEST_KINDS)[number]
+
+type QuestEvent = { id: number; start?: number; end?: number }
+type RequirementInfo = {
+  id: number
+  title: string
+  hangout?: boolean
+  commissionCity?: number
+  event?: QuestEvent
+}
 
 export type QuestInfo = {
   kind: QuestKind
@@ -30,7 +40,9 @@ export type QuestInfo = {
   icon: string
   /** The first quest of the world quests it is a choice between, one of which an account can do. */
   choice?: number
-  prerequisites?: { id: number; title: string; hangout?: boolean }[][]
+  prerequisites?: RequirementInfo[][]
+  variants?: { id: number; alternatives: number[] }[]
+  closedBy?: { id: number; title: string }
   expired?: boolean
 }
 
@@ -40,9 +52,16 @@ export const QUESTS: QuestInfo[] = data.quests.flatMap(q =>
   isKind(q.kind) ? [{ ...q, kind: q.kind }] : [],
 )
 
-export type QuestStatus = "done" | "progress" | "todo" | "missed" | "unavailable"
+const variants = new Map(
+  QUESTS.flatMap(q => q.variants?.map(v => [v.id, v.alternatives] as const) ?? []),
+)
+function hasStep(ids: ReadonlySet<number> | undefined, id: number) {
+  return ids?.has(id) || variants.get(id)?.some(other => ids?.has(other))
+}
 
-export type QuestRequirement = { id: number; title: string; status?: QuestStatus }
+export type QuestStatus = "done" | "progress" | "todo" | "upcoming" | "missed" | "unavailable"
+
+export type QuestRequirement = RequirementInfo & { status?: QuestStatus }
 
 export type QuestRow = {
   info: QuestInfo
@@ -56,6 +75,8 @@ export type QuestRow = {
   /** One alternative in each group is enough. */
   prerequisites?: QuestRequirement[][]
   blockedBy?: string
+  opensAt?: number
+  eventEnded?: boolean
 }
 
 export type QuestView = {
@@ -64,7 +85,28 @@ export type QuestView = {
   kinds: Partial<Record<QuestKind, { done: number; total: number }>>
   /** All hangout endings claimed of all. */
   endings?: { claimed: number; total: number }
+  /** The next event boundary at which this account's view can change. */
+  refreshAt?: number
 }
+
+function eventPeriod(account: Account, event: QuestEvent) {
+  const live = account.events?.find(e => e.id === event.id && e.start > 0 && e.end > e.start)
+  if (live) return live
+  if (!event.start || !event.end || event.end <= event.start) return
+  // The same wall-clock schedule runs in UTC-5, UTC+1 or UTC+8.
+  const region = uidRegion(account.player?.uid ?? null)
+  const shift = (region === "os_usa" ? 13 : region === "os_euro" ? 7 : 0) * 3_600_000
+  return { start: event.start + shift, end: event.end + shift }
+}
+
+// Repeat counts and dialog choices aren't part of a parent quest snapshot.
+// Some achievements are positive evidence that the required route was taken.
+const COMMISSION_PROOF = new Map([
+  [22016, 84531],
+  [72812, 84538],
+  [73803, 84547],
+])
+const SPECIAL_COMMISSIONS = new Set([22016, 22050, 72803, 72804, 73104, 73800, 73803, 74118])
 
 /**
  * An act or world quest is done when all its main quests are, under way when one is done or
@@ -72,7 +114,7 @@ export type QuestView = {
  * A choice counts once, done when one of its quests is. Undefined when the snapshot has no quest
  * list.
  */
-export function questView(account: Account): QuestView | undefined {
+export function questView(account: Account, now = Date.now()): QuestView | undefined {
   const finished = account.collections?.quests
   if (!finished) return undefined
   const active = account.collections?.activeQuests
@@ -84,15 +126,17 @@ export function questView(account: Account): QuestView | undefined {
       const status = total > 0 && claimed === total ? "done" : claimed > 0 ? "progress" : "todo"
       return { info, status, done: claimed, total }
     }
-    const done = info.quests.filter(id => finished.has(id)).length
+    // Going straight to Muning can bypass both optional introductions.
+    const done = info.quests.filter(
+      id => hasStep(finished, id) || (id === 71048 && finished.has(71044)),
+    ).length
     const total = info.quests.length
-    const started = done > 0 || info.quests.some(id => active?.has(id))
+    const started = done > 0 || info.quests.some(id => hasStep(active, id))
     return { info, status: done === total ? "done" : started ? "progress" : "todo", done, total }
   })
   const byId = new Map(rows.flatMap(row => row.info.quests.map(id => [id, row] as const)))
   const hangouts = new Map(rows.filter(row => row.info.hangout).map(row => [row.info.hangout, row]))
-  // Prologue Acts I and III close Cyrus's early quests. A quest already
-  // accepted or completed takes precedence over a later storyline marker.
+  // A quest already accepted or completed takes precedence over a later cutoff.
   const firstAct = byId.get(352)
   const pastFirst =
     finished.has(311) ||
@@ -102,10 +146,11 @@ export function questView(account: Account): QuestView | undefined {
     finished.has(396)
   for (const row of rows) {
     if (row.status !== "todo") continue
-    const [id] = row.info.quests
-    if (row.info.expired || (id === 20601 && pastFirst) || (id === 20602 && finished.has(396))) {
+    const cutoff = row.info.closedBy
+    if (row.info.expired) row.status = "missed"
+    else if (cutoff && (cutoff.id === 311 ? pastFirst : finished.has(cutoff.id))) {
       row.status = "missed"
-      if (!row.info.expired) row.blockedBy = (id === 20601 ? firstAct : byId.get(396))?.info.title
+      row.blockedBy = cutoff.title
     }
   }
   const choices = new Map<number, QuestRow[]>()
@@ -130,23 +175,83 @@ export function questView(account: Account): QuestView | undefined {
   }
   // A prerequisite may be a single step of a larger act. Its completion
   // must come from that exact ID, even when the act itself is still in progress.
-  function requirementStatus(id: number, hangout?: boolean): QuestStatus | undefined {
+  let refreshAt: number | undefined
+  function requirementStatus(row: QuestRow, requirement: RequirementInfo): QuestStatus | undefined {
+    const { id, hangout, commissionCity, event } = requirement
     if (hangout) return hangouts.get(id)?.status
     if (id === 311) return pastFirst ? "done" : firstAct?.status
-    if (finished?.has(id)) return "done"
-    if (active?.has(id)) return "progress"
+    if (commissionCity) {
+      const parent = row.info.quests[0] ?? 0
+      const proof = COMMISSION_PROOF.get(parent)
+      if (proof && account.achievements?.done.has(proof)) return "done"
+      if (finished?.has(id)) return SPECIAL_COMMISSIONS.has(parent) ? "progress" : "done"
+      // A missing repeatable commission does not prove it was never done.
+      return active?.has(id) ? "progress" : undefined
+    }
+    if (hasStep(finished, id)) return "done"
+    if (hasStep(active, id)) return "progress"
+    const period = event && eventPeriod(account, event)
+    if (period) {
+      const { start, end } = period
+      if (now >= end) return "missed"
+      refreshAt = Math.min(refreshAt ?? Infinity, now < start ? start : end)
+      if (now < start) return "upcoming"
+    }
     const status = byId.get(id)?.status
-    return status === "missed" || status === "unavailable" ? status : "todo"
+    return status === "missed" || status === "unavailable" || status === "upcoming"
+      ? status
+      : "todo"
   }
-  for (const row of rows) {
+  // Resolve predecessors before their dependants, even when the table is
+  // ordered by region or a later quest has a lower ID.
+  const resolved = new Set<QuestRow>()
+  function resolve(row: QuestRow) {
+    if (resolved.has(row)) return
+    resolved.add(row)
     row.prerequisites = row.info.prerequisites?.map(group =>
-      group.map(({ id, title, hangout }) => ({
-        id,
-        title,
-        status: requirementStatus(id, hangout),
-      })),
+      group.map(q => {
+        // Starting the follow-up also proves a mandatory commission, even
+        // when the repeatable quest has already vanished from the snapshot.
+        if (
+          q.commissionCity &&
+          group.length === 1 &&
+          (row.status === "progress" || row.status === "done")
+        )
+          return { ...q, status: "done" as const }
+        const previous = byId.get(q.id)
+        if (previous) resolve(previous)
+        return { ...q, status: requirementStatus(row, q) }
+      }),
     )
+    if (row.status !== "todo") return
+    for (const group of row.prerequisites ?? []) {
+      if (
+        !group.every(
+          q => q.status === "missed" || q.status === "unavailable" || q.status === "upcoming",
+        )
+      )
+        continue
+      const openings = group.flatMap(q => {
+        if (q.status !== "upcoming") return []
+        const start = q.event ? eventPeriod(account, q.event)?.start : byId.get(q.id)?.opensAt
+        return start === undefined ? [] : [start]
+      })
+      if (openings.length) {
+        row.status = "upcoming"
+        row.opensAt = Math.max(row.opensAt ?? 0, Math.min(...openings))
+        continue
+      }
+      const blocker = group[0]
+      if (!blocker) continue
+      const previous = byId.get(blocker.id)
+      row.status = group.some(q => q.status === "missed") ? "missed" : "unavailable"
+      row.opensAt = undefined
+      row.eventEnded = !!blocker.event || previous?.eventEnded || previous?.info.expired
+      row.blockedBy = previous?.blockedBy
+      break
+    }
   }
+  for (const row of rows) resolve(row)
   const kinds: QuestView["kinds"] = {}
   for (const kind of QUEST_KINDS) {
     if (kind === "hangout" && !endings) continue
@@ -159,7 +264,7 @@ export function questView(account: Account): QuestView | undefined {
       total: of.length,
     }
   }
-  return { rows, kinds, endings: account.collections?.hangouts }
+  return { rows, kinds, endings: account.collections?.hangouts, refreshAt }
 }
 
 export type QuestFilters = {
@@ -256,15 +361,7 @@ export function questItems(view: QuestView, filters: QuestFilters): QuestItem[] 
     }
     const cities = new Set(all.map(m => m.info.city))
     const done = all.filter(m => m.status === "done").length
-    const status = all.some(m => !m.status)
-      ? undefined
-      : done === all.length
-        ? "done"
-        : all.every(m => m.status === "missed" || m.status === "done")
-          ? "missed"
-          : all.some(m => m.status === "done" || m.status === "progress")
-            ? "progress"
-            : "todo"
+    const status = seriesStatus(all)
     items.set(key, {
       key,
       kind: r.info.kind,
@@ -277,4 +374,16 @@ export function questItems(view: QuestView, filters: QuestFilters): QuestItem[] 
     })
   }
   return [...items.values()]
+}
+
+function seriesStatus(all: QuestRow[]): QuestStatus | undefined {
+  const pending = all.filter(row => row.status !== "done")
+  if (pending.some(row => !row.status)) return
+  if (!pending.length) return "done"
+  if (pending.every(row => row.status === "upcoming")) return "upcoming"
+  if (pending.every(row => row.status === "missed" || row.status === "unavailable"))
+    return pending.some(row => row.status === "missed") ? "missed" : "unavailable"
+  return pending.length < all.length || pending.some(row => row.status === "progress")
+    ? "progress"
+    : "todo"
 }

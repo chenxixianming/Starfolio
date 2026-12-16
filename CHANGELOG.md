@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+## [0.8.8-beta4] - 2026-12-16
+
+### 新增
+
+- 「收集 → 任务」新增「未开放」标签和筛选项。悬停可查看本地开放时间。「风之歌与花之名·回响」会在所在服务器的活动开启时自动转为「未完成」，仍可展开查看前置剧情。已接取或已完成的任务保留原进度。
+
+### 修复
+
+- 《召唤王·下集！是…》的前置改为须弥每日委托《召唤王》。补充「等量交换」「鸣神寻踪」等任务的委托名称、地区及次数或分支提示。历史委托记录不足时显示「待确认」。
+- 修正部分互斥任务、限时剧情后续、跨日任务和每周声望任务的前置关系与错过判定。修复部分纳塔任务互相依赖的问题。
+- 「层岩巨渊深游记」的两条引导路线合并计数，直接找沐宁推进也能完成。「重逢，蕈兽伙伴！」的活动版与常驻版共用进度。
+- 更新 7.3 任务数据，「宫廷女仆的自我修养」按六个章节显示名称和进度。
+
 ## [0.8.8-beta3] - 2026-12-16
 
 ### 新增
@@ -753,7 +766,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...HEAD
+[0.8.8-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...v0.8.8-beta4
 [0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3
 [0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2
 [0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1
