@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { ChevronRight, Split } from "lucide-react"
-import { useId, useMemo } from "react"
+import { useId, useMemo, useState } from "react"
 import { Bar } from "@/components/Bar"
 import { ColumnHeader } from "@/components/ColumnHeader"
 import { ClearFilters, EmptyLine, EmptyState } from "@/components/EmptyState"
@@ -32,10 +32,11 @@ import { formatDateTime, formatNumber } from "@/lib/format"
 import { type SortValues, sortRows } from "@/lib/sortRows"
 import { useCurrentAccount } from "@/stores/accountStore"
 import { type QuestSortKey, useQuestListStore } from "@/stores/questListStore"
+import { GuideSearchButton } from "./GuideSearchButton"
 import { AccountNotices, BackLink } from "./parts"
 
 const t = text.questPage
-const STATUSES: QuestStatus[] = ["todo", "progress", "done"]
+const STATUSES: QuestStatus[] = ["todo", "progress", "done", "missed", "unavailable"]
 const SORT_VALUES: SortValues<QuestItem, QuestSortKey> = {
   name: i => i.series ?? i.rows[0]?.info.title,
   city: i => i.city,
@@ -48,6 +49,8 @@ const STATUS_TONES: Record<QuestStatus, string> = {
   done: "text-(--ok)",
   progress: "text-(--warn)",
   todo: "text-muted",
+  missed: "text-(--warn)",
+  unavailable: "text-muted",
 }
 const cityName = (id: number | undefined) =>
   CITIES.find(city => city.id === id)?.name ?? text.number.missing
@@ -294,13 +297,14 @@ function ChoiceLines({ item, tagged }: { item: QuestItem; tagged: boolean }) {
 
 type LineProps = { row: QuestRow; tagged?: boolean; nested?: boolean; choice?: boolean }
 
-/**
- * An entry's line: its icon, act, title and the game's summary, cut to a line, whole in its tip;
- * in a choice, a quest not done once another is shows it was not chosen.
- */
-function QuestLine({ row, tagged = false, nested = false, choice = false }: LineProps) {
+/** The title, guide and known quest conditions for one entry. */
+export function QuestLine({ row, tagged = false, nested = false, choice = false }: LineProps) {
   const { info } = row
-  const passed = choice && row.chosen === "done" && row.status !== "done"
+  const passed = row.status === "missed" || row.status === "unavailable"
+  const [expanded, setExpanded] = useState(false)
+  const id = useId()
+  const needs = row.prerequisites
+  const met = needs?.filter(group => group.some(q => q.status === "done")).length ?? 0
   return (
     <div
       className={cn(
@@ -319,10 +323,29 @@ function QuestLine({ row, tagged = false, nested = false, choice = false }: Line
       >
         <ChapterIcon icon={info.icon} />
         <span className="flex min-w-0 flex-col">
-          <span className={cn(passed && "line-through")}>
-            {info.act && <span className="mr-2 text-muted">{info.act}</span>}
-            {info.title}
-            {tagged && <KindTag kind={info.kind} />}
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className={cn("min-w-0", passed && "line-through")}>
+              {info.act && <span className="mr-2 text-muted">{info.act}</span>}
+              {info.title}
+              {tagged && <KindTag kind={info.kind} />}
+            </span>
+            <GuideSearchButton title={info.title} />
+            {needs && needs.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={id}
+                aria-label={t.requirementLabel(info.title)}
+                onClick={() => setExpanded(open => !open)}
+                className="flex flex-none cursor-pointer items-center gap-1 whitespace-nowrap rounded-[5px] px-1 py-0.5 text-(--accent-text) text-[12px] tabular hover:bg-default/60"
+              >
+                <ChevronRight
+                  aria-hidden
+                  className={cn("mg-fold-arrow size-3", expanded && "rotate-90")}
+                />
+                {t.prerequisites} {t.progress(met, needs.length)}
+              </button>
+            )}
           </span>
           {info.desc && (
             <Tip content={info.desc} className="block truncate text-[12px] text-muted">
@@ -341,8 +364,32 @@ function QuestLine({ row, tagged = false, nested = false, choice = false }: Line
           done: row.done,
           total: info.kind === "hangout" || row.total > 1 ? row.total : 0,
         }}
-        passed={passed}
+        reason={info.expired ? t.expired : row.blockedBy && t.blockedBy(row.blockedBy)}
       />
+      {needs && needs.length > 0 && (
+        <div className="col-start-2 col-end-[-1]">
+          <Fold
+            id={id}
+            open={expanded}
+            className="flex flex-col gap-1.5 rounded-lg bg-surface-secondary px-3 py-2 text-[12px]"
+          >
+            {needs.map(group => (
+              <div key={group[0]?.id}>
+                {group.length > 1 && <span className="text-muted">{t.anyOf}</span>}
+                {group.map(q => (
+                  <div key={q.id} className="flex items-center justify-between gap-3 py-0.5">
+                    <span className="text-foreground">{q.title}</span>
+                    <span className={cn("flex-none", q.status && STATUS_TONES[q.status])}>
+                      {q.status ? t.status[q.status] : t.statusNotRead}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ))}
+            <span className="text-muted">{t.conditions}</span>
+          </Fold>
+        </div>
+      )}
     </div>
   )
 }
@@ -357,7 +404,7 @@ function KindTag({ kind }: { kind: QuestItem["kind"] }) {
 }
 
 /** City, progress and status; no progress for an entry of one quest or a choice. */
-function Cells({ item, passed = false }: { item: QuestItem; passed?: boolean }) {
+function Cells({ item, reason }: { item: QuestItem; reason?: string }) {
   const { city, status, done, total } = item
   const hangout = item.kind === "hangout" && !item.series
   return (
@@ -371,12 +418,17 @@ function Cells({ item, passed = false }: { item: QuestItem; passed?: boolean }) 
             : ""}
       </span>
       <span
-        className={cn(
-          "whitespace-nowrap text-right",
-          status && !passed ? STATUS_TONES[status] : "text-muted",
-        )}
+        className={cn("whitespace-nowrap text-right", status ? STATUS_TONES[status] : "text-muted")}
       >
-        {passed ? t.notChosen : status ? t.status[status] : t.statusNotRead}
+        {status === "unavailable" || status === "missed" ? (
+          <Tip content={reason}>
+            <Tag tone={status === "missed" ? "warn" : "default"}>{t.status[status]}</Tag>
+          </Tip>
+        ) : status ? (
+          t.status[status]
+        ) : (
+          t.statusNotRead
+        )}
       </span>
     </>
   )

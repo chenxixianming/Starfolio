@@ -76,11 +76,11 @@ export const planner = isRecord(receivedPlanner?.regions) ? receivedPlanner : bu
 const receivedNames = pick<typeof bundledNames>(local("names"), bundledNames)
 export const names = isRecord(receivedNames?.drops) ? receivedNames : bundledNames
 export const overview = pick<typeof bundledOverview>(local("overview"), bundledOverview)
-// Older schema 1 packs lack quests, Arcana and recipe availability data.
+// Older schema 1 packs may lack quest prerequisites or Arcana.
 const receivedCollection = pick<typeof bundledCollection>(local("collection"), bundledCollection)
 export const collection =
   Array.isArray(receivedCollection?.quests) &&
-  receivedCollection.quests.length > 0 &&
+  receivedCollection.quests.some(q => Array.isArray(q?.prerequisites)) &&
   Array.isArray(receivedCollection.arcana) &&
   receivedCollection.arcana.length > 0
     ? receivedCollection

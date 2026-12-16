@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-beta2] - 2026-12-16
+
+### Added
+
+- Each quest in Collection → Quests now has a search button. On Windows, it opens the built-in browser and searches for guides using the quest title.
+- Expand Prerequisites to check progress on known quest requirements. Filter by Missed or Unavailable and hover over a status to see why.
+
+### Changed
+
+- The home calendar now shows Expeditions next to Daily Commissions so you can see commission progress and expedition timers together.
+
+### Fixed
+
+- The planner groups Dream Solvent with the new weekly boss drops. Two 7.3 recipes now have source notes. The latte recipe's availability is still unconfirmed.
+
 ## [0.8.8-beta1] - 2026-12-16
 
 ### Added
@@ -858,7 +873,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...HEAD
+[0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2
 [0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1
 [0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2
 [0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1

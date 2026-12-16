@@ -18,6 +18,7 @@ import {
   weaponFamilyOptions,
 } from "@/domain/customWeapon"
 import type { WeaponType } from "@/domain/elements"
+import { planner } from "@/domain/gameData"
 import type { Weapon } from "@/domain/good"
 import { lookup, materialData, weaponData } from "@/domain/names"
 import { DEFAULTS, type Defaults } from "@/domain/planDefaults"
@@ -504,7 +505,11 @@ export const WEEKLY_BOSS_GROUP = "weeklyBoss"
 
 // World and weekly bosses' drops share one type in the game.
 const WORLD_BOSS = new Set(familyOptions("boss").flat())
-const WEEKLY_BOSS = new Set(familyOptions("weekly").flat())
+// A new weekly drop may be convertible before a released character needs it.
+const WEEKLY_BOSS = new Set([
+  ...familyOptions("weekly").flat(),
+  ...planner.convert.weekly.flatMap(group => group.members),
+])
 
 /**
  * A known material standing for one of a custom goal's that is not known

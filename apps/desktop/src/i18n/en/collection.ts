@@ -15,6 +15,8 @@ export const collection: Text["collection"] = {
   title: "Collection",
   back: "‹ Collection",
   hint: "Click a card to open it",
+  searchVideo: (title: string) => `Search for video guides on ${quoted(title)}`,
+  searchFailed: "Could not open the browser",
   percent: (done: number, total: number) => `${total > 0 ? Math.floor((done / total) * 100) : 0}%`,
   achievementsLeft: (primogems: number) => `${n(primogems)} Primogems left to earn`,
   anecdotesLine: (earned: string, total: number, days: string) =>
@@ -56,13 +58,22 @@ export const questPage: Text["questPage"] = {
     progress: "Progress",
     status: "Status",
   },
-  status: { done: "Completed", progress: "In progress", todo: "Not completed" } as Record<
-    string,
-    string
-  >,
+  status: {
+    done: "Completed",
+    progress: "In progress",
+    todo: "Not completed",
+    missed: "Missed",
+    unavailable: "Unavailable",
+  } as Record<string, string>,
+  prerequisites: "Prerequisites",
+  requirementLabel: (name: string) => `Prerequisites for ${quoted(name)}`,
+  anyOf: "Any one",
+  expired: "The limited-time event has ended",
+  blockedBy: (name: string) => `Completing ${quoted(name)} prevents you from accepting this quest.`,
+  conditions:
+    "Only known quest requirements are listed. Adventure Rank, time and other conditions may also apply.",
   statusNotRead: "Not read",
   choice: "Mutually exclusive: completing any one counts",
-  notChosen: "Not chosen",
   noMatch: "No matching quests",
   search: "Search quests",
 }
@@ -295,9 +306,7 @@ export const achievementPage: Text["achievementPage"] = {
     commission: "Commission",
   } as Record<string, string>,
   version: (version: string) => `Added in Version ${version}`,
-  searchVideo: (title: string) => `Search YouTube for ${quoted(title)}`,
   searchKeyword: (title: string) => `Genshin Impact ${title}`,
-  searchFailed: "Could not open the browser",
   none: "No matching achievements",
   notRead: "Achievements were not read in this snapshot.",
 }

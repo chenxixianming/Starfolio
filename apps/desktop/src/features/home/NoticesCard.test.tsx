@@ -24,7 +24,7 @@ const render = (tasks: Tasks, takenAt = now) =>
   )
 
 describe("daily rows in the event calendar", () => {
-  it("shows commissions once, above expeditions and outside the timeline", () => {
+  it("shows commissions once, before expeditions and outside the timeline", () => {
     const html = render({})
     const commissions = html.indexOf(text.daily.commissions)
     const expeditions = html.indexOf(text.daily.expeditions)

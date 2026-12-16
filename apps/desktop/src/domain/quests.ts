@@ -30,6 +30,8 @@ export type QuestInfo = {
   icon: string
   /** The first quest of the world quests it is a choice between, one of which an account can do. */
   choice?: number
+  prerequisites?: { id: number; title: string; hangout?: boolean }[][]
+  expired?: boolean
 }
 
 const isKind = (kind: string): kind is QuestKind => QUEST_KINDS.some(k => k === kind)
@@ -38,7 +40,9 @@ export const QUESTS: QuestInfo[] = data.quests.flatMap(q =>
   isKind(q.kind) ? [{ ...q, kind: q.kind }] : [],
 )
 
-export type QuestStatus = "done" | "progress" | "todo"
+export type QuestStatus = "done" | "progress" | "todo" | "missed" | "unavailable"
+
+export type QuestRequirement = { id: number; title: string; status?: QuestStatus }
 
 export type QuestRow = {
   info: QuestInfo
@@ -49,10 +53,10 @@ export type QuestRow = {
   total: number
   /** Its choice's status: done when one of the quests is, under way when one is. */
   chosen?: QuestStatus
+  /** One alternative in each group is enough. */
+  prerequisites?: QuestRequirement[][]
+  blockedBy?: string
 }
-
-/** The status the table filters and counts by: a choice's for its quests. */
-const statusOf = (r: QuestRow) => r.chosen ?? r.status
 
 export type QuestView = {
   rows: QuestRow[]
@@ -85,6 +89,25 @@ export function questView(account: Account): QuestView | undefined {
     const started = done > 0 || info.quests.some(id => active?.has(id))
     return { info, status: done === total ? "done" : started ? "progress" : "todo", done, total }
   })
+  const byId = new Map(rows.flatMap(row => row.info.quests.map(id => [id, row] as const)))
+  const hangouts = new Map(rows.filter(row => row.info.hangout).map(row => [row.info.hangout, row]))
+  // Prologue Acts I and III close Cyrus's early quests. A quest already
+  // accepted or completed takes precedence over a later storyline marker.
+  const firstAct = byId.get(352)
+  const pastFirst =
+    finished.has(311) ||
+    firstAct?.status === "done" ||
+    finished.has(370) ||
+    active?.has(370) ||
+    finished.has(396)
+  for (const row of rows) {
+    if (row.status !== "todo") continue
+    const [id] = row.info.quests
+    if (row.info.expired || (id === 20601 && pastFirst) || (id === 20602 && finished.has(396))) {
+      row.status = "missed"
+      if (!row.info.expired) row.blockedBy = (id === 20601 ? firstAct : byId.get(396))?.info.title
+    }
+  }
   const choices = new Map<number, QuestRow[]>()
   for (const r of rows)
     if (r.info.choice) choices.set(r.info.choice, [...(choices.get(r.info.choice) ?? []), r])
@@ -95,7 +118,34 @@ export function questView(account: Account): QuestView | undefined {
       : statuses.includes("progress")
         ? "progress"
         : "todo"
-    for (const r of members) r.chosen = chosen
+    const taken = members.find(r => r.status === "done")
+    for (const r of members) {
+      r.chosen = chosen
+      if (taken && r.status === "todo") {
+        r.status =
+          r.info.quests[0] === 20601 || r.info.quests[0] === 20602 ? "missed" : "unavailable"
+        r.blockedBy = taken.info.title
+      }
+    }
+  }
+  // A prerequisite may be a single step of a larger act. Its completion
+  // must come from that exact ID, even when the act itself is still in progress.
+  function requirementStatus(id: number, hangout?: boolean): QuestStatus | undefined {
+    if (hangout) return hangouts.get(id)?.status
+    if (id === 311) return pastFirst ? "done" : firstAct?.status
+    if (finished?.has(id)) return "done"
+    if (active?.has(id)) return "progress"
+    const status = byId.get(id)?.status
+    return status === "missed" || status === "unavailable" ? status : "todo"
+  }
+  for (const row of rows) {
+    row.prerequisites = row.info.prerequisites?.map(group =>
+      group.map(({ id, title, hangout }) => ({
+        id,
+        title,
+        status: requirementStatus(id, hangout),
+      })),
+    )
   }
   const kinds: QuestView["kinds"] = {}
   for (const kind of QUEST_KINDS) {
@@ -104,7 +154,10 @@ export function questView(account: Account): QuestView | undefined {
     const of = rows.filter(
       r => r.info.kind === kind && (!r.info.choice || r.info.choice === r.info.quests[0]),
     )
-    kinds[kind] = { done: of.filter(r => statusOf(r) === "done").length, total: of.length }
+    kinds[kind] = {
+      done: of.filter(r => (r.chosen ?? r.status) === "done").length,
+      total: of.length,
+    }
   }
   return { rows, kinds, endings: account.collections?.hangouts }
 }
@@ -124,7 +177,7 @@ export function listedQuests(view: QuestView, { kind, city, status, query }: Que
     r =>
       (kind === "all" || r.info.kind === kind) &&
       (city === "all" || String(r.info.city ?? "other") === city) &&
-      (status === "all" || statusOf(r) === status) &&
+      (status === "all" || r.status === status) &&
       (q === "" ||
         [r.info.series, r.info.act, r.info.title, r.info.desc].some(text =>
           text?.toLowerCase().includes(q),
@@ -207,9 +260,11 @@ export function questItems(view: QuestView, filters: QuestFilters): QuestItem[] 
       ? undefined
       : done === all.length
         ? "done"
-        : all.some(m => m.status !== "todo")
-          ? "progress"
-          : "todo"
+        : all.every(m => m.status === "missed" || m.status === "done")
+          ? "missed"
+          : all.some(m => m.status === "done" || m.status === "progress")
+            ? "progress"
+            : "todo"
     items.set(key, {
       key,
       kind: r.info.kind,

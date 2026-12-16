@@ -114,8 +114,54 @@ describe("questView", () => {
     expect(listedQuests(view, todo).some(r => r.info.choice === taken.choice)).toBe(false)
     const item = questItems(view, { ...todo, status: "done" }).find(i => i.choice)
     expect(item).toMatchObject({ status: "done", done: 0, total: 0 })
-    expect(item?.rows.map(r => [r.status, r.chosen])).toEqual(
-      choice.map(q => [q === taken ? "done" : "todo", "done"]),
-    )
+    expect(item?.rows.map(r => r.info)).toEqual([taken])
+    const unavailable = listedQuests(view, { ...todo, status: "unavailable" })
+    expect(unavailable.find(r => r.info === other)?.blockedBy).toBe(taken.title)
+  })
+})
+
+describe("quest requirements and closed routes", () => {
+  const snapshot = (finished: number[], active: number[] = []) => {
+    const view = questView(account({ quests: { finished, active } }))
+    if (!view) throw new Error("missing quest list")
+    return (id: number) => view.rows.find(r => r.info.quests.includes(id) || r.info.hangout === id)
+  }
+
+  it("uses individual steps, ignores internal steps and keeps alternative routes together", () => {
+    const row = snapshot([454, 20602], [466])
+    expect(
+      row(10200)
+        ?.prerequisites?.flat()
+        .map(q => [q.id, q.status]),
+    ).toEqual([
+      [454, "done"],
+      [466, "progress"],
+    ])
+    expect(row(70813)?.prerequisites?.map(group => group.map(q => q.status))).toEqual([
+      ["done", "unavailable"],
+    ])
+    for (const info of QUESTS) {
+      const ids = info.prerequisites?.flat().map(q => q.id) ?? []
+      expect(ids.some(id => info.quests.includes(id))).toBe(false)
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+  })
+
+  it("leaves unread hangout endings unknown", () => {
+    const needs = snapshot([1025])(103402)?.prerequisites?.flat()
+    expect(needs?.find(q => q.id === 1025)?.status).toBe("done")
+    expect(needs?.find(q => q.id === 103401)).toMatchObject({ status: undefined })
+  })
+
+  it("keeps accepted and completed quests ahead of cutoffs and expired events", () => {
+    expect(snapshot([357])(20601)?.status).toBe("todo")
+    expect(snapshot([311])(20601)?.status).toBe("missed")
+    expect(snapshot([311], [20601])(20601)?.status).toBe("progress")
+    expect(snapshot([396])(20602)?.status).toBe("missed")
+    expect(snapshot([396, 20602])(20602)?.status).toBe("done")
+    expect(snapshot([])(71033)?.status).toBe("missed")
+    expect(snapshot([71033])(71033)?.status).toBe("done")
+    expect(snapshot([76047])(76139)?.status).toBe("unavailable")
+    expect(snapshot([], [76047])(76139)?.status).toBe("todo")
   })
 })

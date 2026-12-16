@@ -9,6 +9,8 @@ export const collection = {
   title: "收集",
   back: "‹ 收集",
   hint: "点击卡片进入",
+  searchVideo: (title: string) => `在 B 站搜索「${title}」`,
+  searchFailed: "无法打开浏览器",
   percent: (done: number, total: number) => `${total > 0 ? Math.floor((done / total) * 100) : 0}%`,
   achievementsLeft: (primogems: number) => `尚可获得原石 ${n(primogems)}`,
   anecdotesLine: (earned: string, total: number, days: string) =>
@@ -44,10 +46,21 @@ export const questPage = {
   all: "全部",
   other: "其他",
   columns: { name: "名称", city: "地区", progress: "进度", status: "状态" },
-  status: { done: "已完成", progress: "进行中", todo: "未完成" } as Record<string, string>,
+  status: {
+    done: "已完成",
+    progress: "进行中",
+    todo: "未完成",
+    missed: "已错过",
+    unavailable: "不可完成",
+  } as Record<string, string>,
+  prerequisites: "前置任务",
+  requirementLabel: (name: string) => `「${name}」的前置任务`,
+  anyOf: "任选其一",
+  expired: "限时活动已结束",
+  blockedBy: (name: string) => `已完成「${name}」，无法再接取此任务`,
+  conditions: "仅列出已知的任务条件，可能还需满足冒险等阶、时间等要求。",
   statusNotRead: "未读取到",
   choice: "互斥任务，完成其中一个即可",
-  notChosen: "未选择",
   noMatch: "无符合条件的任务",
   search: "搜索任务",
 }
@@ -261,9 +274,7 @@ export const achievementPage = {
     string
   >,
   version: (version: string) => `${version} 版本加入`,
-  searchVideo: (title: string) => `在 B 站搜索「${title}」`,
   searchKeyword: (title: string) => `原神 ${title}`,
-  searchFailed: "无法打开浏览器",
   none: "无符合条件的成就",
   notRead: "此快照未读取到成就。",
 }

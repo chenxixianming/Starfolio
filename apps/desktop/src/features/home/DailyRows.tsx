@@ -11,7 +11,6 @@ import { nextDailyReset } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import { formatCountdown } from "@/features/tasks/taskText"
 import { text } from "@/i18n"
-import { cn } from "@/lib/cn"
 import { formatDateTime } from "@/lib/format"
 
 const t = text.daily
@@ -21,19 +20,15 @@ type RowProps = {
   done?: boolean
   /** Hover text for the whole row. */
   tip?: string
-  className?: string
   children: ReactNode
 }
 
-function Row({ label, done, tip, className, children }: RowProps) {
+function Row({ label, done, tip, children }: RowProps) {
   return (
     <Tip
       as="div"
       content={tip}
-      className={cn(
-        "col-span-full grid min-h-[46px] grid-cols-subgrid items-center border-(--separator) border-t py-1.5 text-[13px]",
-        className,
-      )}
+      className="flex min-h-[46px] items-center gap-3 @max-[680px]:gap-2 whitespace-nowrap py-2"
     >
       <span className="flex items-center gap-1.5 whitespace-nowrap text-muted">
         {done !== undefined &&
@@ -62,7 +57,7 @@ type DailyProps = { tasks: Tasks | undefined; takenAt: number; now: number }
 export function DailyRows({ tasks, takenAt, now }: DailyProps) {
   const commissions = tasks?.commissions
   return (
-    <div className="grid grid-cols-[minmax(76px,max-content)_minmax(0,1fr)] gap-x-3.5">
+    <div className="@container flex flex-wrap items-center gap-x-[2em] border-(--separator) border-t text-[13px]">
       {commissions ? (
         <CommissionRow {...currentCommissions(commissions, takenAt, now)} now={now} />
       ) : (
@@ -103,7 +98,7 @@ function ExpeditionRow({ expeditions, now }: { expeditions: Tasks["expeditions"]
   if (!expeditions) return <Missing label={t.expeditions} />
   if (expeditions.length === 0) {
     return (
-      <Row label={t.expeditions} className="py-2">
+      <Row label={t.expeditions}>
         <span className="text-muted">{t.noExpeditions}</span>
       </Row>
     )
@@ -111,9 +106,9 @@ function ExpeditionRow({ expeditions, now }: { expeditions: Tasks["expeditions"]
   const allDone = expeditions.every(expedition => expedition.doneAt <= now)
   const finishesAt = Math.max(...expeditions.map(expedition => expedition.doneAt))
   return (
-    <Row label={t.expeditions} done={!allDone} className="py-2">
+    <Row label={t.expeditions} done={!allDone}>
       <span className="flex min-w-0 items-center gap-2">
-        <span className="flex min-w-0 gap-2.5">
+        <span className="flex min-w-0 gap-2.5 @max-[680px]:gap-0.5">
           {expeditions.map(expedition => (
             <Expedition
               key={`${expedition.character}-${expedition.doneAt}`}
@@ -139,7 +134,7 @@ function Expedition({ character, doneAt }: ExpeditionProps) {
       <GameIcon
         icon={entry?.icon}
         label={entry?.name ?? ""}
-        className="size-[30px] rounded-full border-2 border-border bg-surface-secondary text-[12px]"
+        className="size-[30px] @max-[680px]:size-6 rounded-full border-2 border-border bg-surface-secondary text-[12px]"
       />
     </Tip>
   )

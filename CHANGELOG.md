@@ -6,6 +6,21 @@
 
 ## [Unreleased]
 
+## [0.8.8-beta2] - 2026-12-16
+
+### 新增
+
+- 「收集 → 任务」中的每条任务旁新增搜索按钮。点击后，Windows 版会在内置浏览器中按任务名搜索攻略。
+- 点击任务名旁的「前置任务」可查看已知前置任务及完成进度。新增「已错过」「不可完成」状态和筛选项，悬停可查看原因。
+
+### 变更
+
+- 首页日历中的「探索派遣」移到「每日委托」右侧，方便同时查看委托进度和派遣倒计时。
+
+### 修复
+
+- 养成规划将异梦溶媒和新周本材料归在同一组。补充两张 7.3 食谱的来源说明，幸运拿铁食谱的获取方式仍待确认。
+
 ## [0.8.8-beta1] - 2026-12-16
 
 ### 新增
@@ -728,7 +743,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...HEAD
+[0.8.8-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta1...v0.8.8-beta2
 [0.8.8-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha2...v0.8.8-beta1
 [0.8.8-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-alpha1...v0.8.8-alpha2
 [0.8.8-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8-alpha1

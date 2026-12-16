@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import type { Game } from "./agdItems.ts"
-import { num, plain, type Raw } from "./tables.ts"
+import { list, num, plain, type Raw } from "./tables.ts"
 
 export type QuestKind = "archon" | "story" | "world" | "hangout"
 /**
@@ -28,6 +28,10 @@ type QuestEntry = {
   icon: string
   /** The first main quest of the world quests it is a choice between, one of which an account can do. */
   choice?: number
+  /** Direct quest requirements. Each group needs one of its alternatives. */
+  prerequisites?: { id: number; title: string; hangout?: boolean }[][]
+  /** An old event quest still listed as a normal world quest. */
+  expired?: boolean
 }
 export type Quests = { quests: QuestEntry[] }
 
@@ -97,6 +101,7 @@ const DROPPED = new Set([310, 419, 420, 422, 423, 73044, 73046, 73248, 74260, 74
 /** World quests of which an account can only do one: a missable one and the one replacing it, branches and endings. */
 const CHOICES = [
   [20601, 70816],
+  [20602, 20603],
   [70102, 75197],
   [72184, 72185],
   [76047, 76139, 76153],
@@ -125,6 +130,86 @@ const QUEST_CITIES: Record<number, number> = {
   76182: 5,
   76210: 1,
   76225: 5,
+}
+
+// Lost Riches, Lantern Rite Tales and Moonlight Merriment. These old world
+// quests have no activityId, so the usual limited-event filter misses them.
+const EXPIRED = new Set([
+  70652, 71033, 71815, 71816, 71817, 71818, 71819, 71820, 71821, 71822, 71823, 71824, 71500, 70501,
+])
+
+// Both FmtQuestRelate tables use the same field in 7.3. The lists can also
+// include a cutoff or a mutually exclusive route. Keep only the positive
+// conditions for those cases. Thief-Catcher follows either of Cyrus's quests.
+const REQUIRED = "MBMBIAELMGP"
+const OVERRIDES = new Map<number, number[]>([
+  [20601, [357]],
+  [20602, [311]],
+  [70102, [309]],
+  [75197, [602]],
+  [70813, [20602, 20603]],
+])
+
+async function addPrerequisites(g: Game, entries: QuestEntry[], main: Map<number, Raw>) {
+  const [quests, chapters, hangouts] = await Promise.all([
+    g.table("MainQuestFmtQuestRelateExcelConfigData.json"),
+    g.table("ChapterFmtQuestRelateExcelConfigData.json"),
+    g.table("CoopChapterExcelConfigData.json"),
+  ])
+  const relations = (rows: Raw[], key: string) => {
+    if (!rows.some(r => Array.isArray(r[REQUIRED]))) throw new Error(`${key} quest relations moved`)
+    return new Map(
+      rows.map(r => {
+        const ids = r[REQUIRED] ?? []
+        if (!Array.isArray(ids) || !ids.every(Number.isInteger))
+          throw new Error("invalid quest IDs")
+        return [num(r, key), ids as number[]]
+      }),
+    )
+  }
+  const byMain = relations(quests, "mainQuestID")
+  const byChapter = relations(chapters, "chapterID")
+  const byId = new Map(entries.flatMap(e => e.quests.map(id => [id, e] as const)))
+  const coop = new Map(hangouts.map(r => [num(r, "id"), r]))
+  for (const entry of entries) {
+    const first = entry.quests[0]
+    const chapter = entry.hangout ?? (first && main.get(first)?.chapterId)
+    const ids = new Set(typeof chapter === "number" ? byChapter.get(chapter) : undefined)
+    // Use the entry points of an act, never a step gated by another step
+    // in the same act. Such a step is not a condition for starting the act.
+    for (const id of entry.quests) {
+      const needs = OVERRIDES.get(id) ?? byMain.get(id) ?? []
+      if (!needs.some(need => entry.quests.includes(need))) for (const need of needs) ids.add(need)
+    }
+    const needs: NonNullable<QuestEntry["prerequisites"]> = []
+    for (const id of ids) {
+      const step = main.get(id)
+      if (!step || entry.quests.includes(id)) continue
+      // 311 is the hidden marker for finishing the three temples in Act I.
+      const owner = byId.get(id === 311 ? 352 : id)
+      const title = id === 311 ? owner?.title : tidy(plain(g.text(step.titleTextMapHash)))
+      if (
+        !title ||
+        (id !== 311 && (UNUSED.test(g.chs(step.titleTextMapHash)) || title.includes("$HIDDEN")))
+      )
+        continue
+      const label = owner && owner.title !== title ? [owner.title, title].join(" · ") : title
+      needs.push([{ id, title: label }])
+    }
+    if (first === 70813) needs.splice(0, needs.length, needs.flat())
+    if (entry.hangout) {
+      const conditions = coop.get(entry.hangout)?.unlockCond ?? []
+      for (const c of list(conditions, "hangout conditions")) {
+        if (c.condType !== "COOP_COND_CHAPTER_END_ALL_FINISH" || !Array.isArray(c.args)) continue
+        const [id] = c.args
+        const previous = entries.find(e => e.hangout && e.hangout === id)
+        if (previous?.hangout)
+          needs.push([{ id: previous.hangout, title: previous.title, hangout: true }])
+      }
+    }
+    if (needs.length) entry.prerequisites = needs
+    if (first && EXPIRED.has(first)) entry.expired = true
+  }
 }
 
 /** Some names have two spaces before the act. */
@@ -352,5 +437,6 @@ export async function buildQuests(g: Game): Promise<Quests> {
     if (found < MINIMUM[kind])
       throw new Error(`only ${found} ${kind} quests, expected ${MINIMUM[kind]}`)
   }
+  await addPrerequisites(g, entries, mainById)
   return { quests: entries }
 }

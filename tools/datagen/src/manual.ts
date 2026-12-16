@@ -495,11 +495,13 @@ export const recipeSources: Record<number, string> = {
   3706: "至冬的精致的宝箱获得",
   3709: "新基捷城的精致的宝箱获得",
   3710: "新基捷城市区：完成弗拉斯特的挑战后的第二个奖励宝箱获得",
+  3712: "世界任务「宫廷女仆的自我修养」中获得",
   3901: "肯德基联动：游戏邮件全服发放（2024年8月28日截止）",
   3902: "网页活动「提瓦特心意速递」奖励（2024年10月7日截止，无其他途径）",
   3903: "脉动联动：游戏邮件全服发放（2026年1月14日截止）",
   3904: "肯德基联动：游戏邮件全服发放；或国服联动兑换码所得「乔装晚宴的邀请函」（均于2025年7月30日截止）",
   3905: "肯德基联动：游戏邮件全服发放；或国服联动兑换码所得「乔装晚宴的邀请函」（均于2025年7月30日截止）",
+  3906: "瑞幸咖啡联动，食谱获取方式待确认",
   4002: "活动「异乡食记」奖励（2021年4月1日截止）",
   4101: "传说任务「料理对决」中获得",
   4102: "传说任务「向蒙德进发」中获得",
@@ -804,6 +806,9 @@ export const translations: Record<string, string> = {
   白桦雪葬地入口处的精致的宝箱获得:
     "From an Exquisite Chest at the entrance of White Birch Snowgrave",
   至冬的精致的宝箱获得: "From an Exquisite Chest in Snezhnaya",
+  "世界任务「宫廷女仆的自我修养」中获得": "During the World Quest “Palace Maid's Discipline”",
+  "瑞幸咖啡联动，食谱获取方式待确认":
+    "Luckin Coffee collaboration, recipe availability unconfirmed",
   新基捷城的精致的宝箱获得: "From an Exquisite Chest in Novokitezhgrad",
   "新基捷城市区：完成弗拉斯特的挑战后的第二个奖励宝箱获得":
     "From the second reward chest of Vlast's challenge (Downtown Novokitezhgrad)",
