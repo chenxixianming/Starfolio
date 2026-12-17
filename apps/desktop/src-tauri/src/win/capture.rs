@@ -348,6 +348,18 @@ pub fn image_path(pid: u32) -> Option<PathBuf> {
     drive_path(&nt_image_path(pid)?)
 }
 
+/// Match the executable name without opening the process or resolving drive letters.
+pub fn process_named(pid: u32, names: &[&str]) -> bool {
+    let Some(path) = nt_image_path(pid) else {
+        return false;
+    };
+    let name = path
+        .rsplit(|&unit| unit == u16::from(b'\\'))
+        .next()
+        .unwrap_or_default();
+    names.iter().any(|wanted| same_name(name, wanted))
+}
+
 /// The same as a native path: `\Device\HarddiskVolume3\...`.
 fn nt_image_path(pid: u32) -> Option<Vec<u16>> {
     /// Neither the class nor its structure is in the SDK.
@@ -443,8 +455,11 @@ mod tests {
     fn finds_this_process_and_when_it_started() {
         let exe = std::env::current_exe().unwrap();
         let name = exe.file_name().unwrap().to_str().unwrap().to_uppercase();
-        let matches =
-            super::find_processes(&["no-such-process.exe", &name], &mut Vec::new()).unwrap();
+        let names = ["no-such-process.exe", &name];
+        assert!(super::process_named(std::process::id(), &names));
+        assert!(!super::process_named(std::process::id(), &names[..1]));
+        assert!(!super::process_named(u32::MAX, &names));
+        let matches = super::find_processes(&names, &mut Vec::new()).unwrap();
         let found = matches
             .iter()
             .find(|p| p.pid == std::process::id())

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8-beta6] - 2026-12-17
+
+### Fixed
+
+- Fixed stale Daily Commission counts and missing claim status after collecting Katheryne’s 20 Primogems in Genshin Impact 7.3. Starfolio checks the commission count and final reward separately and keeps the existing checks against false claims.
+- On Windows, guide video shortcuts now intercept keys only while Genshin Impact has focus. Arrow keys and custom bindings work normally in other windows and in the guide search box, even when you hold a key while switching windows.
+
 ## [0.8.8-beta5] - 2026-12-16
 
 ### Added
@@ -908,7 +915,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta6...HEAD
+[0.8.8-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...v0.8.8-beta6
 [0.8.8-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...v0.8.8-beta5
 [0.8.8-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...v0.8.8-beta4
 [0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3

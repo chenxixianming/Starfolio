@@ -3,7 +3,6 @@
 
 import { describe, expect, it } from "vitest"
 import {
-  actionForVk,
   DEFAULT_VIDEO_KEYS,
   isSupportedVk,
   keyLabel,
@@ -32,14 +31,6 @@ describe("videoKeys", () => {
     expect(vkFromEvent({ code: "Unidentified" })).toBeNull()
   })
 
-  it("finds the action a key is bound to", () => {
-    expect(actionForVk(DEFAULT_VIDEO_KEYS, 0x14)).toBe("toggle")
-    expect(actionForVk(DEFAULT_VIDEO_KEYS, 0x25)).toBe("backward")
-    expect(actionForVk(DEFAULT_VIDEO_KEYS, 0x27)).toBe("forward")
-    expect(actionForVk(DEFAULT_VIDEO_KEYS, 0x28)).toBe("next")
-    expect(actionForVk(DEFAULT_VIDEO_KEYS, 0x41)).toBeNull()
-  })
-
   it("moves a reused key's old action to the replaced key", () => {
     const keys = withKey(DEFAULT_VIDEO_KEYS, "next", 0x14)
     expect(keys.next).toBe(0x14)
@@ -54,7 +45,7 @@ describe("videoKeys", () => {
     expect(keyLabel(0x07)).toBe("?")
   })
 
-  it("acts only while the game is connected and the guide video is in front", () => {
+  it("arms the helper only while the game is connected and a guide video is visible", () => {
     const ready = {
       connected: true,
       guidePage: true,

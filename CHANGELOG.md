@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.8.8-beta6] - 2026-12-17
+
+### 修复
+
+- 修复原神 7.3 每日委托进度停留在旧数值、领取凯瑟琳的 20 原石后仍显示未领取或状态未知的问题。星笺会分别确认委托进度和最终领奖回执，保留原有的防误判校验。
+- Windows 版攻略视频快捷键仅在原神位于前台时拦截按键。切到其他窗口或攻略搜索框后，方向键和自定义按键可正常使用，按住方向键切窗时也会放行。
+
 ## [0.8.8-beta5] - 2026-12-16
 
 ### 新增
@@ -778,7 +785,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta6...HEAD
+[0.8.8-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...v0.8.8-beta6
 [0.8.8-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...v0.8.8-beta5
 [0.8.8-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...v0.8.8-beta4
 [0.8.8-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta2...v0.8.8-beta3

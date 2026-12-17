@@ -37,11 +37,11 @@ export type Request =
   | { op: "save"; entry: Entry; owner: string }
   | { op: "remove"; entry: Entry | null; owner: string }
 export const send = <T = void>(request: Request) => invoke<T>("guide", { request })
-/** The elevated helper's hook bindings; `enabled` only gates the hook, not the page's fallback. */
+/** The elevated helper's hook bindings and master switch. */
 export async function setVideoHotkeys(keys: VideoKeyBindings, enabled: boolean) {
   await invoke("set_video_hotkeys", { keys, enabled })
 }
-/** Whether a guide video is on screen, so the hook may swallow its keys. */
+/** The helper also checks game focus on each shortcut. */
 export async function setVideoHotkeysActive(active: boolean) {
   await invoke("set_video_hotkeys_active", { active })
 }

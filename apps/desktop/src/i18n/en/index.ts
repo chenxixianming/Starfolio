@@ -918,7 +918,7 @@ export const en: Text = {
     videoKeys: "Video shortcuts",
     videoKeysEnabled: "Enable video shortcuts",
     videoKeysHint:
-      "Active while the game connection is green and the guide page is in front; the keys control the video even when the game covers Starfolio and are not passed to the game.",
+      "When the game connection is green and a guide video is open, shortcuts control the video only while Genshin Impact has focus. Keys work normally in other windows.",
     videoKeyHint: "Click, then press a key. Single keys only; combinations are not supported.",
     videoKeyToggle: "Pause / resume",
     videoKeyBackward: "Rewind 5 seconds",

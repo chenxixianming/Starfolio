@@ -348,11 +348,11 @@ impl Decoder {
                     }
                 }
             }
-            if self.progress.claim(&commands, at_ms, || {
+            if let Some(id) = self.progress.claim(&commands, at_ms, || {
                 self.player_data.gi_player().and_then(|player| player.ar)
             }) {
                 fed.data = true;
-                applied.push((commissions::FINAL_REWARD, "commission reward"));
+                applied.push((id, "commission reward"));
             }
             self.causes.note(at_ms, &commands, &applied, &withheld);
         }

@@ -80,13 +80,6 @@ export function vkFromEvent(event: { code: string }) {
   return CODES.get(event.code) ?? null
 }
 
-export function actionForVk(keys: VideoKeyBindings, vk: number): VideoKeyAction | null {
-  for (const action of VIDEO_KEY_ACTIONS) {
-    if (keys[action] === vk) return action
-  }
-  return null
-}
-
 /** Binds `vk` to `action`, moving an earlier binding of that key to the old one. */
 export function withKey(
   keys: VideoKeyBindings,
@@ -106,7 +99,7 @@ export function isVideoKeyAction(value: unknown): value is VideoKeyAction {
   return typeof value === "string" && (VIDEO_KEY_ACTIONS as readonly string[]).includes(value)
 }
 
-/** The condition for swallowing keys: the game is connected and the guide video shows. */
+/** Page readiness only. The Windows helper checks game focus at keypress time. */
 export function videoKeysActive(state: {
   connected: boolean
   guidePage: boolean

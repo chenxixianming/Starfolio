@@ -3,11 +3,11 @@
 
 //! Global playback keys for the guide, captured with a low-level keyboard hook
 //! in the elevated sync helper so they keep working while the game is in front.
-//! Only the main page decides whether a video is on screen; until then every
-//! key passes through.
+//! The main page tells us when a guide video is visible. Only consume its
+//! shortcuts while a game client owns the foreground window.
 
 use std::cell::RefCell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{OnceLock, mpsc};
 use std::thread;
@@ -20,10 +20,13 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     VK_LSHIFT, VK_LWIN, VK_MENU, VK_RCONTROL, VK_RIGHT, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, DispatchMessageW, GetMessageW, KBDLLHOOKSTRUCT, MSG, SetWindowsHookExW,
-    TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN,
-    WM_SYSKEYUP,
+    CallNextHookEx, DispatchMessageW, GetForegroundWindow, GetMessageW, GetWindowThreadProcessId,
+    KBDLLHOOKSTRUCT, MSG, SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL,
+    WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
+
+use crate::capture::service::GAME_PROCESSES;
+use crate::win::capture::process_named;
 
 /// Windows virtual-key codes; the page stores the same numbers.
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -91,8 +94,9 @@ static ACTIVE: AtomicBool = AtomicBool::new(false);
 static QUEUE: OnceLock<mpsc::SyncSender<Action>> = OnceLock::new();
 
 thread_local! {
-    /// Keys whose down event was swallowed, so their repeats and key-up stay swallowed too.
-    static HELD: RefCell<HashSet<u32>> = RefCell::new(HashSet::new());
+    /// A bound key stays with its original game PID, or passes through until
+    /// release if pressed outside the game or with a modifier.
+    static HELD: RefCell<HashMap<u32, Option<u32>>> = RefCell::new(HashMap::new());
 }
 
 /// Starts the hook; matched actions go on `actions` for the helper to report.
@@ -146,7 +150,7 @@ unsafe extern "system" fn callback(code: i32, wparam: WPARAM, lparam: LPARAM) ->
         let message = wparam as u32;
         let down = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
         let up = message == WM_KEYUP || message == WM_SYSKEYUP;
-        if handle(key, down, up) {
+        if (down || up) && handle_key(key, up, foreground_pid, can_capture) {
             return 1;
         }
     }
@@ -154,29 +158,58 @@ unsafe extern "system" fn callback(code: i32, wparam: WPARAM, lparam: LPARAM) ->
     unsafe { CallNextHookEx(std::ptr::null_mut(), code, wparam, lparam) }
 }
 
-fn handle(key: u32, down: bool, up: bool) -> bool {
-    if up {
-        return HELD.with(|held| held.borrow_mut().remove(&key));
+fn can_capture(pid: u32) -> bool {
+    !modifiers_down() && process_named(pid, &GAME_PROCESSES)
+}
+
+fn handle_key(
+    key: u32,
+    up: bool,
+    foreground: impl FnOnce() -> Option<u32>,
+    allowed: impl FnOnce(u32) -> bool,
+) -> bool {
+    // Recheck focus for repeats and releases, including a key held across Alt+Tab.
+    let held = HELD.with(|held| {
+        let mut held = held.borrow_mut();
+        if up {
+            held.remove(&key)
+        } else {
+            held.get(&key).copied()
+        }
+    });
+    if let Some(owner) = held {
+        return owner.is_some_and(|pid| foreground() == Some(pid));
     }
-    if !down {
-        return false;
-    }
-    if HELD.with(|held| held.borrow().contains(&key)) {
-        return true;
-    }
-    if !ENABLED.load(Ordering::Relaxed) || !ACTIVE.load(Ordering::Relaxed) || modifiers_down() {
+    if up || !ENABLED.load(Ordering::Relaxed) || !ACTIVE.load(Ordering::Relaxed) {
         return false;
     }
     let Some(action) = action_for(key) else {
         return false;
     };
+    // Only look up the executable on the first down of a bound shortcut.
+    let owner = foreground().filter(|&pid| allowed(pid));
     HELD.with(|held| {
-        held.borrow_mut().insert(key);
+        held.borrow_mut().insert(key, owner);
     });
+    if owner.is_none() {
+        return false;
+    }
     if let Some(queue) = QUEUE.get() {
         let _ = queue.try_send(action);
     }
     true
+}
+
+fn foreground_pid() -> Option<u32> {
+    // SAFETY: GetForegroundWindow takes no arguments and returns a borrowed handle.
+    let window = unsafe { GetForegroundWindow() };
+    if window.is_null() {
+        return None;
+    }
+    let mut pid = 0;
+    // SAFETY: pid is writable for the call. A window lost during a switch returns zero.
+    let thread = unsafe { GetWindowThreadProcessId(window, &raw mut pid) };
+    (thread != 0 && pid != 0).then_some(pid)
 }
 
 fn modifiers_down() -> bool {
@@ -265,6 +298,36 @@ pub fn set_active(active: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shortcuts_follow_game_focus_even_across_a_held_key() {
+        let game = Some(100);
+        let editor = Some(200);
+        let allowed = |pid| Some(pid) == game;
+        let down = |focus| handle_key(VK_LEFT as u32, false, || focus, allowed);
+        let up = |focus| handle_key(VK_LEFT as u32, true, || focus, allowed);
+        set_active(true);
+
+        // No foreground window, or a press begun in another application.
+        assert!(!down(None));
+        assert!(!up(None));
+        assert!(!down(editor));
+        assert!(!down(game));
+        assert!(!up(game));
+
+        // Switching away must let repeats and releases reach the new window.
+        assert!(down(game));
+        assert!(down(game));
+        assert!(!down(editor));
+        assert!(!up(editor));
+        assert!(down(game));
+        assert!(!up(None));
+        assert!(down(game));
+        assert!(up(game));
+        set_active(false);
+        assert!(!down(game));
+        assert!(!up(game));
+    }
 
     #[test]
     fn default_keys_are_distinct_and_valid() {

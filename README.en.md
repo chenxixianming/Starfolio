@@ -44,7 +44,7 @@ Windows 10/11 (64-bit) · Debian (`.deb` LAN Receiver) · English / 简体中文
 
 - **Integrated Player**: Native Bilibili search cards and official QR/password sign-in inside the app, clean playback without danmaku input clutter, per-account per-BV part/timestamp resume, and automatic pause/resume when switching tabs.
 - **Always-on-Top Mini Window (`690×400`)**: Floats over a borderless game with a compact `50 px` icon rail and unified translucent drag & restore controls at the bottom right; automatically collapses the episode drawer when entering Mini Mode.
-- **In-Game Single-Key Controls**: Active only when the game connection dot is **green** and the **Guides** page is in front. Captured and consumed by the elevated sync helper (so shortcuts work even when Genshin runs as Administrator and never leak into the game), customizable under **Settings → Video shortcuts**:
+- **In-Game Single-Key Controls** work when the game connection dot is **green**, a guide video is open and **Genshin Impact has focus**. The elevated sync helper intercepts the keys even when the game runs as Administrator. Keys work normally in other windows. Customize or disable them under **Settings → Video shortcuts**.
 
 | Default Key | Action         | Notes                                         |
 | :---------- | :------------- | :-------------------------------------------- |

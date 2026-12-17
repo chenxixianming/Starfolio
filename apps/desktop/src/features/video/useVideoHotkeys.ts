@@ -6,13 +6,7 @@ import { useEffect } from "react"
 import { setVideoHotkeys, setVideoHotkeysActive } from "@/lib/backend/video"
 import { receiver } from "@/lib/platform"
 import type { PageKey } from "@/lib/route"
-import {
-  actionForVk,
-  isVideoKeyAction,
-  type VideoKeyAction,
-  videoKeysActive,
-  vkFromEvent,
-} from "@/lib/videoKeys"
+import { isVideoKeyAction, type VideoKeyAction, videoKeysActive } from "@/lib/videoKeys"
 import { useCaptureStore } from "@/stores/captureStore"
 import { useVideoKeysStore } from "@/stores/videoKeyStore"
 import { control, play, useVideoStore } from "@/stores/videoStore"
@@ -22,7 +16,7 @@ function gameConnected() {
   return useCaptureStore.getState().status?.phase === "connected"
 }
 
-/** The one place a keypress changes video state; false when it applies to no video. */
+/** Recheck the video state when the helper's command arrives. */
 function act(action: VideoKeyAction) {
   const s = useVideoStore.getState()
   if (
@@ -32,30 +26,27 @@ function act(action: VideoKeyAction) {
     !s.media ||
     s.error
   )
-    return false
+    return
   if (action === "toggle") {
     control("play")
-    return true
+    return
   }
   if (action === "backward") {
     control("skip", -5)
-    return true
+    return
   }
   if (action === "forward") {
     control("skip", 15)
-    return true
+    return
   }
   const media = s.media
   const next = media.parts.find(part => part.page === media.page + 1)
-  if (!next) return false
-  play(media.bvid, next.page)
-  return true
+  if (next) play(media.bvid, next.page)
 }
 
 /**
- * Keeps the elevated sync helper's hook bindings and active flag in step with
- * the page, listens for its commands, and handles the same keys in the page as
- * a fallback when the hook cannot be installed.
+ * Only the sync helper can check that the game has focus. Leave key events
+ * delivered to Starfolio itself alone, including in the guide search field.
  */
 export function useVideoHotkeys(page: PageKey) {
   const connected = useCaptureStore(s => s.status?.phase === "connected")
@@ -105,22 +96,5 @@ export function useVideoHotkeys(page: PageKey) {
     return () => {
       void off.then(unlisten => unlisten())
     }
-  }, [connected, page])
-
-  useEffect(() => {
-    if (receiver || !connected || page !== "video") return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
-      const vk = vkFromEvent(event)
-      if (vk === null) return
-      const { keys, enabled } = useVideoKeysStore.getState()
-      if (!enabled) return
-      const action = actionForVk(keys, vk)
-      if (!action || !act(action)) return
-      event.preventDefault()
-      event.stopPropagation()
-    }
-    window.addEventListener("keydown", onKey, true)
-    return () => window.removeEventListener("keydown", onKey, true)
   }, [connected, page])
 }

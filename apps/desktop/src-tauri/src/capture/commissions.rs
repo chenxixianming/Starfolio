@@ -143,13 +143,38 @@ fn varint(value: Value<'_>) -> Option<u64> {
     }
 }
 
-// 7.2, verified with both a direct claim and a separate handbook claim.
-// Only the progress notify (reward in field 4) and Katheryne's final reply
-// carry these meanings. The shape matcher also accepts unrelated 25995
-// messages and the final reply itself as progress candidates.
-const PROGRESS: u16 = 26315;
-pub const FINAL_REWARD: u16 = 26619;
-const REWARD_FIELD: u64 = 12;
+/// Only accept the reply paired with the verified progress notify. The shape
+/// matcher also sees unrelated messages and the reply itself as progress.
+#[derive(Clone, Copy)]
+struct RewardReply {
+    command: u16,
+    field: u64,
+    reward_id: u32,
+}
+
+impl RewardReply {
+    fn for_progress(id: u16, reward_id: u32) -> Option<Self> {
+        let (command, field) = match id {
+            26315 => (26619, 12), // 7.2
+            26810 => (6993, 14),  // 7.3
+            _ => return None,
+        };
+        Some(Self {
+            command,
+            field,
+            reward_id,
+        })
+    }
+
+    fn matches(self, command: &GameCommand) -> bool {
+        !command.sent
+            && command.command_id == self.command
+            && command.proto_data.len() == 3
+            && matches!(parse(&command.proto_data).as_deref(),
+                Some([Field { number, value: Value::Varint(value) }])
+                if *number == self.field && *value == u64::from(self.reward_id))
+    }
+}
 
 /// China server reset at 04:00 UTC+8 (20:00 UTC on the previous date).
 fn game_day(ms: u64) -> u64 {
@@ -161,7 +186,7 @@ fn game_day(ms: u64) -> u64 {
 pub struct Progress {
     /// [lowest, highest, reward id] for each range of Adventure Ranks.
     rewards: Vec<[u32; 3]>,
-    reward: Option<u32>,
+    reply: Option<RewardReply>,
     total: u32,
     day: Option<u64>,
     current: Option<GiCommissions>,
@@ -171,7 +196,7 @@ impl Progress {
     pub fn new(rewards: Vec<[u32; 3]>) -> Self {
         Self {
             rewards,
-            reward: None,
+            reply: None,
             total: DAILY_COMMISSIONS as u32,
             day: None,
             current: None,
@@ -185,6 +210,7 @@ impl Progress {
     pub fn list(&mut self, list: &DailyCommissions, at_ms: u64) {
         if self.day != Some(game_day(at_ms)) {
             self.current = None;
+            self.reply = None;
             self.day = Some(game_day(at_ms));
         }
         self.total = list.total;
@@ -197,45 +223,44 @@ impl Progress {
         at_ms: u64,
         rank: impl FnOnce() -> Option<u32>,
     ) -> bool {
-        if id != PROGRESS
-            || rank().and_then(|rank| self.reward_for(rank)) != Some(progress.reward_id)
+        let Some(reply) = RewardReply::for_progress(id, progress.reward_id) else {
+            return false;
+        };
+        if self.day == Some(game_day(at_ms))
+            && self.reply.is_some_and(|old| old.command != reply.command)
         {
+            return false;
+        }
+        if rank().and_then(|rank| self.reward_for(rank)) != Some(progress.reward_id) {
             return false;
         }
         let Some(count) = finished(&progress.counts, self.total) else {
             return false;
         };
-        self.reward = Some(progress.reward_id);
+        self.reply = Some(reply);
         self.record(at_ms, count, progress.counts.len() == 2)
     }
 
     /// The standalone final reply may arrive long after the progress notify.
-    /// Require exactly one server varint matching both that notify and rank.
+    /// Return the command that changed the state for the saved batch's causes.
     pub fn claim(
         &mut self,
         commands: &[GameCommand],
         at_ms: u64,
         rank: impl FnOnce() -> Option<u32>,
-    ) -> bool {
+    ) -> Option<u16> {
         // A delayed duplicate from yesterday must not claim today's reward.
         if self.day != Some(game_day(at_ms)) || self.current.is_none() {
-            return false;
+            return None;
         }
-        let Some(reward) = self.reward else {
-            return false;
-        };
-        if !commands.iter().any(|c| {
-            !c.sent
-                && c.command_id == FINAL_REWARD
-                && c.proto_data.len() == 3
-                && matches!(parse(&c.proto_data).as_deref(),
-                    Some([Field { number: REWARD_FIELD, value: Value::Varint(value) }])
-                    if *value == u64::from(reward))
-        }) || rank().and_then(|rank| self.reward_for(rank)) != Some(reward)
+        let reply = self.reply?;
+        if !commands.iter().any(|c| reply.matches(c))
+            || self.reward_for(rank()?)? != reply.reward_id
         {
-            return false;
+            return None;
         }
         self.record(at_ms, self.total, true)
+            .then_some(reply.command)
     }
 
     fn record(&mut self, at_ms: u64, finished: u32, claimed: bool) -> bool {
@@ -289,7 +314,7 @@ fn finished(counts: &[u32], total: u32) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    use teyvatme_protocol::matches_daily_task_notify;
+    use teyvatme_protocol::{matches_daily_task_data_notify, matches_daily_task_notify};
 
     use super::*;
 
@@ -469,39 +494,113 @@ mod tests {
             assert!(p.notify(26315, &progress(2012, &[4]), 1000, rank));
             let at = 1000 + delay;
             assert_eq!(p.at(at), state(4, false));
-            assert!(p.claim(&[reply(26619, 12, 2012)], at, rank));
-            assert!(!p.claim(&[reply(26619, 12, 2012)], at + 1, rank));
+            assert_eq!(p.claim(&[reply(26619, 12, 2012)], at, rank), Some(26619));
+            assert_eq!(p.claim(&[reply(26619, 12, 2012)], at + 1, rank), None);
             assert_eq!(p.at(at + 1), state(4, true));
         }
     }
 
     #[test]
-    fn only_a_matching_server_reply_can_claim() {
+    fn handbook_then_katheryne_and_relogin_in_7_3() {
         let mut p = Progress::new(REWARDS.to_vec());
-        let rank = || Some(33);
-        assert!(!p.claim(&[reply(26619, 12, 2007)], 0, rank));
-        assert!(!p.notify(26315, &progress(2012, &[4, 1]), 0, rank));
-        assert!(!p.notify(26315, &progress(2007, &[4, 1]), 0, || None));
-        assert!(p.notify(26315, &progress(2007, &[4]), 0, rank));
-        for amount in [20, 40, 60] {
-            assert!(!p.claim(&[reply(22660, 12, amount)], 1, rank));
-        }
-        let mut sent = reply(26619, 12, 2007);
-        sent.sent = true;
-        let mut extra = reply(26619, 12, 2007);
-        extra.proto_data.extend([8, 1]);
-        let wrong = [
-            sent,
-            extra,
-            reply(26619, 4, 2007),
-            reply(26619, 12, 2012),
-            reply(25995, 12, 2007),
-        ];
-        assert!(!p.claim(&wrong, 2, rank));
-        assert!(!p.claim(&[reply(26619, 12, 2007)], 2, || Some(60)));
+        let rank = || Some(60);
+        // 7.3 sends the count in field 2, the claim flag in 3 and the reward in 8.
+        let notify = |count, claimed| {
+            let mut body = vec![2 << 3, count];
+            if claimed {
+                body.extend([3 << 3, 1]);
+            }
+            body.push(8 << 3);
+            varint(2012, &mut body);
+            matches_daily_task_data_notify(&body).expect("7.3 progress")
+        };
+        assert!(p.notify(26810, &notify(1, false), 0, rank));
+        assert_eq!(p.at(0), state(1, false));
+        assert!(p.notify(26810, &notify(4, false), 1000, rank));
+        assert_eq!(p.at(20119), state(4, false));
+
+        let claim = reply(6993, 14, 2012);
+        let candidate =
+            matches_daily_task_data_notify(&claim.proto_data).expect("also a candidate");
+        assert!(!p.notify(6993, &candidate, 20120, rank));
+        assert_eq!(
+            p.claim(std::slice::from_ref(&claim), 20120, rank),
+            Some(6993)
+        );
+        assert_eq!(p.claim(&[claim], 20121, rank), None);
+        assert!(!p.notify(26810, &notify(1, false), 20122, rank));
+        assert_eq!(p.at(20122), state(4, true));
+
+        p.new_login();
+        assert!(p.notify(26810, &notify(4, true), 40000, rank));
+        assert_eq!(p.at(40000), state(4, true));
+    }
+
+    #[test]
+    fn reply_must_belong_to_the_same_version_and_day() {
+        let mut p = Progress::new(REWARDS.to_vec());
+        let rank = || Some(60);
+        let full = progress(2012, &[4]);
+        assert!(p.notify(26810, &full, 0, rank));
+        assert!(!p.notify(26315, &progress(2012, &[4, 1]), 1, rank));
+        assert_eq!(
+            p.claim(&[reply(26619, 12, 2012), reply(6993, 12, 2012)], 2, rank),
+            None
+        );
         assert_eq!(p.at(2), state(4, false));
-        assert!(p.claim(&[reply(26619, 12, 2007)], 3, rank));
-        assert_eq!(p.at(3), state(4, true));
+
+        let reset = 20 * 3600 * 1000;
+        p.list(
+            &DailyCommissions {
+                total: 4,
+                finished: None,
+            },
+            reset,
+        );
+        assert_eq!(p.claim(&[reply(6993, 14, 2012)], reset, rank), None);
+        assert!(p.notify(26315, &full, reset + 1, rank));
+        assert_eq!(p.claim(&[reply(6993, 14, 2012)], reset + 2, rank), None);
+        assert_eq!(
+            p.claim(&[reply(26619, 12, 2012)], reset + 3, rank),
+            Some(26619)
+        );
+    }
+
+    #[test]
+    fn only_a_matching_server_reply_can_claim() {
+        for (notify, command, field) in [(26315, 26619, 12), (26810, 6993, 14)] {
+            let mut p = Progress::new(REWARDS.to_vec());
+            let rank = || Some(33);
+            assert_eq!(p.claim(&[reply(command, field, 2007)], 0, rank), None);
+            assert!(!p.notify(notify, &progress(2012, &[4, 1]), 0, rank));
+            assert!(!p.notify(notify, &progress(2007, &[4, 1]), 0, || None));
+            assert!(p.notify(notify, &progress(2007, &[4]), 0, rank));
+            for amount in [20, 40, 60] {
+                assert_eq!(p.claim(&[reply(22660, field, amount)], 1, rank), None);
+            }
+            let mut sent = reply(command, field, 2007);
+            sent.sent = true;
+            let mut extra = reply(command, field, 2007);
+            extra.proto_data.extend([8, 1]);
+            let wrong = [
+                sent,
+                extra,
+                reply(command, 4, 2007),
+                reply(command, field, 2012),
+                reply(25995, field, 2007),
+            ];
+            assert_eq!(p.claim(&wrong, 2, rank), None);
+            assert_eq!(
+                p.claim(&[reply(command, field, 2007)], 2, || Some(60)),
+                None
+            );
+            assert_eq!(p.at(2), state(4, false));
+            assert_eq!(
+                p.claim(&[reply(command, field, 2007)], 3, rank),
+                Some(command)
+            );
+            assert_eq!(p.at(3), state(4, true));
+        }
     }
 
     #[test]
@@ -528,13 +627,16 @@ mod tests {
         assert!(p.notify(26315, &progress(2012, &[4, 1]), reset - 1, rank));
         assert_eq!(p.at(reset - 1), state(4, true));
         assert_eq!(p.at(reset), state(0, false));
-        assert!(!p.claim(&[reply(26619, 12, 2012)], reset, rank));
+        assert_eq!(p.claim(&[reply(26619, 12, 2012)], reset, rank), None);
         assert!(p.notify(26315, &progress(2012, &[1]), reset + 1, rank));
         assert_eq!(p.at(reset + 1), state(1, false));
-        assert!(p.claim(&[reply(26619, 12, 2012)], reset + 2, rank));
+        assert_eq!(
+            p.claim(&[reply(26619, 12, 2012)], reset + 2, rank),
+            Some(26619)
+        );
         p.new_login();
         assert_eq!(p.at(reset + 3), None);
-        assert!(!p.claim(&[reply(26619, 12, 2012)], reset + 3, rank));
+        assert_eq!(p.claim(&[reply(26619, 12, 2012)], reset + 3, rank), None);
         assert!(p.notify(26315, &progress(2012, &[]), reset + 3, rank));
         assert_eq!(p.at(reset + 3), state(0, false));
     }
