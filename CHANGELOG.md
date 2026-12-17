@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.8.9-alpha3] - 2026-12-17
+
+### 修复
+
+- 修复退出游戏后再次登录时，首页「今日」和「累计」游戏时长可能计入离线时间的问题。自动同步停止或切换账号后，旧登录不再继续计时，重叠时段只计算一次。
+- 自动修正历史记录中可识别的跨日延迟保存。首页时长和最近登录的时间范围会一起更新，原始快照和变化记录保持不变。
+- 「游戏时长」提示补充了统计规则。每日从北京时间凌晨 4 点算起，在线挂机也计入时长。
+
 ## [0.8.9-alpha2] - 2026-12-17
 
 ### 新增
@@ -835,7 +843,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha3...HEAD
+[0.8.9-alpha3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...v0.8.9-alpha3
 [0.8.9-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...v0.8.9-alpha2
 [0.8.9-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9-alpha1
 [0.8.8]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8

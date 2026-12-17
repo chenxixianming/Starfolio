@@ -25,6 +25,9 @@ pub const THREAD_NAME: &str = "starfolio-decoder";
 /// How long the thread sleeps when nothing is due.
 const IDLE: Duration = Duration::from_secs(1);
 
+/// Session traffic this recent means the game is being read.
+pub(super) const READING_TTL: u64 = 10_000;
+
 /// Server frames are counted per window this long (ms): a login sends
 /// thousands within seconds, a game idling at its title screen a few, however
 /// long it idles.
@@ -78,6 +81,20 @@ pub struct Clocks {
     pub busiest_window: AtomicU64,
 }
 
+impl Clocks {
+    /// A disconnect may only be noticed at the next login, hours later.
+    /// Date the export itself at the last read in that case: exporting the
+    /// old account at the new time can manufacture a daily reset.
+    fn export_at(&self, now: u64) -> u64 {
+        let last = self.session_traffic.load(Ordering::Relaxed);
+        if last != 0 && now.saturating_sub(last) > READING_TTL {
+            last
+        } else {
+            now
+        }
+    }
+}
+
 /// The busiest burst window since the sniffer last started over. Not since
 /// the last `Output::Connection`: a handshake goes by every 11 s or so while
 /// playing, which would cut a login into pieces (seen in the recordings).
@@ -127,6 +144,9 @@ pub fn run(
     let mut key = decoder.key();
     // Whether this login has settled: batches come only after.
     let mut settled = false;
+    // A stop can request the final export before the supervisor handles
+    // Ended. Keep its time even if traffic for the next login has begun.
+    let mut ended_at = None;
     // The last export a save took. Settled and Ended do not count: the
     // supervisor drops them when a stop was queued before them.
     let mut handed_out: Option<Keyed> = None;
@@ -148,6 +168,7 @@ pub fn run(
                 if fed.new_login {
                     settle = Settle::default();
                     settled = false;
+                    ended_at = None;
                     handed_out = None;
                     cadence = Cadence::default();
                     out(Output::NewLogin);
@@ -155,12 +176,15 @@ pub fn run(
                 if fed.connection {
                     out(Output::Connection);
                 }
-                if fed.reset
-                    && settled
-                    && let Ok(Some(mut exported)) = decoder.export(now_ms())
-                {
-                    exported.causes = decoder.take_causes();
-                    out(Output::Ended(exported));
+                if fed.reset && settled {
+                    let at = clocks.export_at(now_ms());
+                    if let Ok(Some(mut exported)) = decoder.export(at) {
+                        ended_at = Some(at);
+                        settled = false;
+                        cadence = Cadence::default();
+                        exported.causes = decoder.take_causes();
+                        out(Output::Ended(exported));
+                    }
                 }
                 if let Some(chinese) = fed.chinese_client {
                     out(Output::ChineseClient(chinese));
@@ -193,7 +217,8 @@ pub fn run(
                 only_if_changed,
                 reply,
             }) => {
-                let mut exported = decoder.export_keyed(now_ms()).unwrap_or_else(|_| {
+                let at = ended_at.unwrap_or_else(|| clocks.export_at(now_ms()));
+                let mut exported = decoder.export_keyed(at).unwrap_or_else(|_| {
                     out(Output::ExportFailed);
                     None
                 });
@@ -227,7 +252,7 @@ pub fn run(
 
         let now = Instant::now();
         if settle.poll(now, decoder.login_parts()) {
-            match decoder.export(now_ms()) {
+            match decoder.export(clocks.export_at(now_ms())) {
                 Ok(Some(exported)) => {
                     settled = true;
                     decoder.keep_causes(true);
@@ -240,7 +265,7 @@ pub fn run(
         }
         if let Some(durable) = cadence.poll(now, refresh())
             && settled
-            && let Ok(Some(mut exported)) = decoder.export(now_ms())
+            && let Ok(Some(mut exported)) = decoder.export(clocks.export_at(now_ms()))
         {
             if durable {
                 exported.causes = decoder.take_causes();
@@ -255,6 +280,41 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reconnect_hours_later_cannot_reset_the_previous_logins_commissions() {
+        use crate::capture::commissions::Progress;
+        use teyvatme_protocol::CommissionProgress;
+
+        let reset = 20 * 3_600_000; // 04:00 UTC+8
+        let last = reset - 63 * 60_000;
+        let reconnect = reset + 690 * 60_000;
+        let clocks = Clocks::default();
+        clocks.session_traffic.store(last, Ordering::Relaxed);
+        let mut progress = Progress::new(vec![[56, 60, 2012]]);
+        let done = CommissionProgress {
+            reward_id: 2012,
+            counts: vec![4, 1],
+        };
+        assert!(progress.notify(26810, &done, last, || Some(60)));
+        assert_eq!(progress.at(reconnect).unwrap().finished, 0);
+        let at = clocks.export_at(reconnect);
+        assert_eq!(at, last);
+        assert_eq!(progress.at(at).unwrap().finished, 4);
+    }
+
+    #[test]
+    fn active_saves_use_the_current_time_and_stale_saves_stop_at_the_last_read() {
+        let clocks = Clocks::default();
+        let at = 1_000_000;
+        assert_eq!(clocks.export_at(at), at);
+        clocks.session_traffic.store(at, Ordering::Relaxed);
+        let limit = at + READING_TTL;
+        assert_eq!(clocks.export_at(limit), limit);
+        assert_eq!(clocks.export_at(limit + 1), at);
+        clocks.session_traffic.store(limit + 2, Ordering::Relaxed);
+        assert_eq!(clocks.export_at(limit + 3), limit + 3);
+    }
 
     #[test]
     fn a_long_idle_never_adds_up_to_a_burst() {

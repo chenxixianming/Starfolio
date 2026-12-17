@@ -3,13 +3,14 @@
 
 /**
  * Time played as auto sync saw it: each login from its first snapshot to its
- * last change, or to now while the game is read. Time with nothing changing
- * at the end of a login is not seen, nor are logins without auto sync, so
- * these are at least what was played.
+ * last recorded activity, or to now while the game is read. This includes
+ * time idling in game. A cached head alone does not mean the game is open.
  */
 
+import { liveUid } from "@/domain/accounts"
 import { lastDailyReset, lastMonthlyReset, lastWeeklyReset } from "@/domain/gameTime"
 import type { Snapshot } from "@/lib/backend"
+import type { CaptureStatus } from "@/lib/backend/sync"
 
 export type Usage = {
   today: number
@@ -22,11 +23,15 @@ export type Usage = {
 }
 
 /** Each login's span, from its snapshots and head rows. */
-function logins(snapshots: readonly Snapshot[], now: number) {
+function logins(snapshots: readonly Snapshot[], now: number, status: CaptureStatus | null) {
   const spans = new Map<number, { start: number; end: number }>()
-  for (const { session, takenAt, live } of snapshots) {
+  const activeUid = liveUid(status)
+  const loginAt = status?.loginAt
+  for (const { session, takenAt, playedUntil, live, uid } of snapshots) {
     if (session === null) continue
-    const end = live ? Math.max(now, takenAt) : takenAt
+    const reading =
+      live && activeUid !== null && uid === activeUid && loginAt != null && takenAt >= loginAt
+    const end = reading ? now : Math.min(now, takenAt, playedUntil ?? takenAt)
     const span = spans.get(session)
     if (!span) spans.set(session, { start: takenAt, end })
     else {
@@ -34,20 +39,32 @@ function logins(snapshots: readonly Snapshot[], now: number) {
       span.end = Math.max(span.end, end)
     }
   }
-  return [...spans.values()]
+  return [...spans.values()].filter(span => span.start <= now).sort((a, b) => a.start - b.start)
 }
 
 /** Time played since today's, this week's and this month's reset, and in all, of one account's snapshots. */
-export function usage(snapshots: readonly Snapshot[], now: number): Usage {
-  const spans = logins(snapshots, now)
-  const after = (from: number) =>
-    spans.reduce((sum, { start, end }) => sum + Math.max(0, end - Math.max(start, from)), 0)
+export function usage(
+  snapshots: readonly Snapshot[],
+  now: number,
+  status: CaptureStatus | null = null,
+): Usage {
+  const spans = logins(snapshots, now, status)
+  // Overlapping sessions still represent just one account's time.
+  const after = (from: number) => {
+    let until = from
+    let sum = 0
+    for (const { start, end } of spans) {
+      sum += Math.max(0, end - Math.max(start, until))
+      until = Math.max(until, end)
+    }
+    return sum
+  }
   return {
     today: after(lastDailyReset(now)),
     week: after(lastWeeklyReset(now)),
     month: after(lastMonthlyReset(now)),
     total: after(Number.NEGATIVE_INFINITY),
     logins: spans.length,
-    since: spans.length > 0 ? Math.min(...spans.map(span => span.start)) : undefined,
+    since: spans[0]?.start,
   }
 }

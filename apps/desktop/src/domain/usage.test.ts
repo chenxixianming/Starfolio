@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import type { Snapshot } from "@/lib/backend"
+import type { CaptureStatus } from "@/lib/backend/sync"
 import { usage } from "./usage"
 
 /** A moment given in China time (UTC+8). */
@@ -17,7 +18,7 @@ const row = (session: number | null, takenAt: number, live = false): Snapshot =>
   takenAt,
   importedAt: takenAt,
   source: "test",
-  uid: null,
+  uid: 42,
   summary: {} as Snapshot["summary"],
   hasRaw: false,
   review: false,
@@ -52,9 +53,56 @@ describe("time played", () => {
     })
   })
 
-  it("counts a login being read on to now", () => {
-    const played = usage([row(4, cst(11, 24, 11, 30), true), row(4, cst(11, 24, 11))], now)
-    expect(played.today).toBe(HOUR)
+  it("extends a live head only while reading that account and login", () => {
+    const rows = [row(4, cst(11, 24, 11, 30), true), row(4, cst(11, 24, 11))]
+    const connected: CaptureStatus = {
+      phase: "connected",
+      helper: "running",
+      entered: true,
+      settled: true,
+      server: "china",
+      account: { uid: 42, nickname: null, adventureRank: null },
+      loginAt: cst(11, 24, 11),
+      lostAt: null,
+      savedAt: null,
+      problem: null,
+      compatible: false,
+    }
+    expect(usage(rows, now, connected).today).toBe(HOUR)
+    expect(usage(rows, now).today).toBe(HOUR / 2)
+    expect(usage(rows, now, { ...connected, phase: "waitingGame" }).today).toBe(HOUR / 2)
+    expect(usage(rows, now, { ...connected, loginAt: now - 1000 }).today).toBe(HOUR / 2)
+    const other = { uid: 43, nickname: null, adventureRank: null }
+    expect(usage(rows, now, { ...connected, account: other }).today).toBe(HOUR / 2)
+  })
+
+  it("uses the last activity before a delayed save for every period", () => {
+    const closed = cst(11, 24, 2, 57)
+    const delayed = { ...row(1, cst(11, 24, 15, 30)), playedUntil: closed }
+    const rows = [
+      row(2, cst(11, 24, 16, 3)),
+      row(2, cst(11, 24, 15, 33)),
+      delayed,
+      row(1, closed),
+      row(1, cst(11, 24, 0, 27)),
+    ]
+    expect(usage(rows, cst(11, 24, 17))).toMatchObject({
+      today: HOUR / 2,
+      week: 3 * HOUR,
+      month: 3 * HOUR,
+      total: 3 * HOUR,
+      logins: 2,
+    })
+  })
+
+  it("counts overlapping spans once and never counts past now", () => {
+    const rows = [
+      row(1, now - 3 * HOUR),
+      row(2, now + HOUR),
+      row(1, now - HOUR),
+      row(2, now - 2 * HOUR),
+    ]
+    expect(usage(rows, now)).toMatchObject({ today: 3 * HOUR, total: 3 * HOUR, logins: 2 })
   })
 
   it("has nothing without a login", () => {

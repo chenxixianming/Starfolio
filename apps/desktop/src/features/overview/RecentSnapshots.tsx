@@ -127,7 +127,7 @@ function SessionRow({ item, now }: { item: SessionItem; now: number }) {
   const { newest, oldest } = item
   const change = newest === oldest ? null : describeChange(newest, [oldest])
   const from = formatTime(oldest.takenAt)
-  const to = formatTime(newest.takenAt)
+  const to = formatTime(newest.playedUntil ?? newest.takenAt)
   return (
     <div data-rise className="flex flex-col border-(--separator) border-t">
       <button

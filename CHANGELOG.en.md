@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.9-alpha3] - 2026-12-17
+
+### Fixed
+
+- Fixed offline time being added to Today and Total on the home page when reopening the game. Previous logins stop counting when auto sync stops or you switch accounts. Overlapping intervals count only once.
+- Starfolio now corrects identifiable cases where an old login was saved after the next daily reset. Play time and recent login ranges reflect the correction. Original snapshots and change records stay intact.
+- The Play time tooltip now explains that the day starts at 04:00 (UTC+8) and that time spent idle in the game counts.
+
 ## [0.8.9-alpha2] - 2026-12-17
 
 ### Added
@@ -965,7 +973,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha3...HEAD
+[0.8.9-alpha3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...v0.8.9-alpha3
 [0.8.9-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...v0.8.9-alpha2
 [0.8.9-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9-alpha1
 [0.8.8]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8

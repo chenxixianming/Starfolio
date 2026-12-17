@@ -62,8 +62,6 @@ const GAME_SCAN: Duration = Duration::from_secs(2);
 const RETRY_BASE: Duration = Duration::from_secs(3);
 const RETRY_MAX: Duration = Duration::from_secs(30);
 const SILENCE_LIMIT: Duration = Duration::from_secs(60);
-/// Session traffic this recent means the game is being read.
-const READING_TTL: u64 = 10_000;
 /// Game traffic for this long with no login seen: the player was in the
 /// game before sync started.
 const IN_WORLD_GRACE: Duration = Duration::from_secs(8);
@@ -957,7 +955,14 @@ impl Supervisor {
                 self.status.settled = true;
                 self.on_settled(exported);
             }
-            Output::Ended(exported) => self.store(exported, true),
+            Output::Ended(exported) => {
+                // A process scan can already have saved and closed this
+                // login. Never turn a late end into a sessionless snapshot.
+                if self.chain.is_some() {
+                    self.store(exported, true);
+                    self.end_chain();
+                }
+            }
             Output::Preview(exported) => {
                 if let Some(chain) = &self.chain
                     && let Some(session) = chain.session
@@ -1119,6 +1124,11 @@ impl Supervisor {
     /// Asks the decoding thread for an export and stores it; with
     /// `only_if_changed`, only when it differs from the last one stored.
     fn save(&mut self, only_if_changed: bool) {
+        // The panel and decoder keep the previous login until its
+        // replacement arrives. A later stop must not save it again.
+        if self.status.settled && self.chain.is_none() {
+            return;
+        }
         let Some(input) = self.run.as_ref().and_then(|run| run.decoder.as_ref()) else {
             return;
         };
@@ -1479,6 +1489,9 @@ impl Supervisor {
             }
             if found.is_some() {
                 self.clear_login();
+            } else {
+                // Keep the last account and changes in the panel only.
+                self.end_chain();
             }
         }
         self.game = found;
@@ -1572,7 +1585,7 @@ impl Supervisor {
             Capture::Failed { .. } => Helper::Retrying,
         };
         let session_traffic = run.clocks.session_traffic.load(Ordering::Relaxed);
-        let reading = now_ms().saturating_sub(session_traffic) <= READING_TTL;
+        let reading = now_ms().saturating_sub(session_traffic) <= worker::READING_TTL;
         // Back at the title screen the session key is still held, but nothing
         // comes under it: the player is not in Teyvat (seen in the real test).
         status.entered &= reading;

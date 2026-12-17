@@ -32,6 +32,7 @@ use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde::Serialize;
 
 mod imports;
+mod playtime;
 mod wishes;
 
 pub use imports::{ChallengeSeasons, Imported, PlannerGoals, planner_key};
@@ -299,6 +300,10 @@ pub struct Snapshot {
     pub review: bool,
     /// The auto sync session: its login snapshot's id. `None` for imports.
     pub session: Option<i64>,
+    /// Last evidence of play when an old client saved this row after logout.
+    /// Only for duration calculations. The export and its time stay intact.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub played_until: Option<i64>,
     /// The head row of the export auto sync holds right now. Never set
     /// here: only the app knows it.
     pub live: bool,
@@ -543,6 +548,7 @@ impl Db {
             list.push(head?);
         }
         list.sort_unstable_by_key(|row| std::cmp::Reverse((row.taken_at, row.id)));
+        self.adjust_playtime(&mut list)?;
         Ok(list)
     }
 
@@ -859,6 +865,7 @@ fn snapshot(row: &Row<'_>) -> rusqlite::Result<Snapshot> {
         has_raw: row.get(14)?,
         review: row.get(15)?,
         session: row.get(16)?,
+        played_until: None,
         live: false,
     })
 }

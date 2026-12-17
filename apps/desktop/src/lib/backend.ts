@@ -80,6 +80,8 @@ export type Snapshot = {
   review: boolean
   /** Auto sync's login it belongs to (that login's first snapshot's id); null for imports. */
   session: number | null
+  /** Earlier end for play time only, when a closed login was saved late. */
+  playedUntil?: number
   /** A head row standing for the export auto sync holds right now. */
   live: boolean
 }
@@ -198,6 +200,7 @@ export function parseSnapshot(value: unknown): Snapshot {
     typeof value.hasRaw === "boolean" &&
     typeof value.review === "boolean" &&
     isNullableNumber(value.session) &&
+    (value.playedUntil === undefined || isNumber(value.playedUntil)) &&
     typeof value.live === "boolean"
   ) {
     return {
@@ -210,6 +213,7 @@ export function parseSnapshot(value: unknown): Snapshot {
       hasRaw: value.hasRaw,
       review: value.review,
       session: value.session,
+      playedUntil: value.playedUntil,
       live: value.live,
     }
   }

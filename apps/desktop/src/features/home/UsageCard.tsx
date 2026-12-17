@@ -7,6 +7,7 @@ import { usage } from "@/domain/usage"
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
 import { formatDate, formatDuration } from "@/lib/format"
+import { useCaptureStore } from "@/stores/captureStore"
 
 const h = text.home.usage
 const SPANS = ["today", "total"] as const
@@ -15,7 +16,8 @@ type Props = { snapshots: readonly Snapshot[]; now: number }
 
 /** Time played today, this week, this month and in all, as auto sync saw the account's logins. */
 export function UsageStats({ snapshots, now }: Props) {
-  const played = usage(snapshots, now)
+  const status = useCaptureStore(s => s.status)
+  const played = usage(snapshots, now, status)
   return (
     <>
       <div className="flex items-center gap-1.5">

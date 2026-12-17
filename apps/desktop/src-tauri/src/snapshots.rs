@@ -441,6 +441,7 @@ impl Storage {
             has_raw: true,
             review: false,
             session: Some(session),
+            played_until: None,
             live: true,
         };
         *slot = Some((row.clone(), json, export.content_hash));

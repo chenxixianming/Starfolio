@@ -83,6 +83,9 @@ describe("backend responses", () => {
   it("reads a snapshot's session and a head row's live mark", () => {
     const head = { ...snapshot, id: -7, session: 3, live: true }
     expect(parseSnapshot(head)).toEqual(head)
+    const late = { ...snapshot, session: 3, playedUntil: snapshot.takenAt - 7_200_000 }
+    expect(parseSnapshot(late)).toEqual(late)
+    expect(() => parseSnapshot({ ...late, playedUntil: "yesterday" })).toThrow(BackendError)
     expect(() => parseSnapshot({ ...snapshot, session: undefined })).toThrow(BackendError)
     expect(() => parseSnapshot({ ...snapshot, session: "3" })).toThrow(BackendError)
     expect(() => parseSnapshot({ ...snapshot, live: null })).toThrow(BackendError)

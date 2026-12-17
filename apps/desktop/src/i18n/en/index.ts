@@ -149,7 +149,7 @@ export const en: Text = {
     },
     usage: {
       title: "Play time",
-      note: "Calculated from each login recorded by auto sync, from login to the last change read. Time without auto sync is not counted, so actual play time may be longer.",
+      note: "Today starts at 04:00 (UTC+8). Auto sync estimates time online from each login to the last recorded activity, including time spent idle. Time with auto sync off is excluded.",
       none: "With auto sync on, play time is recorded for each login.",
       spans: { today: "Today", week: "This week", month: "This month", total: "Total" },
       logins: (n: number, since: string) => `${n} ${plural(n, "login", "logins")} since ${since}`,

@@ -561,6 +561,115 @@ fn heads(db: &Db) -> Vec<Snapshot> {
 }
 
 #[test]
+fn a_late_commission_reset_ends_play_at_the_last_read_without_rewriting_history() {
+    const HOUR: i64 = 3_600_000;
+    // 20:00 UTC is 04:00 on the China server. The next connection is at 15:00.
+    let mut db = Db::open_in_memory().unwrap();
+    let login = saved(import_into(
+        &mut db,
+        &export_text(16 * HOUR, 1, 7),
+        Check::Mark,
+        Some(Session::New),
+    ));
+    let closed = export_text(19 * HOUR, 1, 7);
+    saved(import_into(
+        &mut db,
+        &closed,
+        Check::Mark,
+        Some(Session::Of(login.id)),
+    ));
+    let later = export_text(31 * HOUR, 1, 7);
+    let reset = account::parse(later.as_bytes()).unwrap();
+    db.append_batch(
+        login.id,
+        31 * HOUR,
+        &reset.summary(),
+        &reset.content_hash,
+        br#"[{"p":["gi_tasks","commissions","finished"],"b":3,"a":0}]"#,
+        None,
+    )
+    .unwrap();
+    // With or without the final full snapshot, the delayed save is not play.
+    assert_eq!(heads(&db)[0].played_until, Some(19 * HOUR));
+    saved(import_into(
+        &mut db,
+        &later,
+        Check::Mark,
+        Some(Session::Of(login.id)),
+    ));
+    let list = db.list().unwrap();
+    assert_eq!(list[0].taken_at, 31 * HOUR);
+    assert_eq!(list[0].played_until, Some(19 * HOUR));
+    assert_eq!(
+        serde_json::to_value(&list[0]).unwrap()["playedUntil"],
+        19 * HOUR
+    );
+    assert_eq!(db.timeline(login.id).unwrap()[0].at, 31 * HOUR);
+    assert_eq!(db.raw(list[0].id).unwrap().unwrap(), later.as_bytes());
+}
+
+#[test]
+fn only_an_isolated_reset_without_other_activity_is_discounted() {
+    const HOUR: i64 = 3_600_000;
+    let reset = br#"[{"p":["gi_tasks","commissions","claimed"],"b":true,"a":false}]"#;
+    let activity = br#"[{"p":["materials","Mora"],"b":1,"a":2}]"#;
+    for (last, changes, causes, expected) in [
+        (18 * HOUR, reset.as_slice(), None, Some(18 * HOUR)),
+        (18 * HOUR, activity.as_slice(), None, None),
+        (18 * HOUR, reset.as_slice(), Some(b"[]".as_slice()), None),
+        (21 * HOUR - 60_000, reset.as_slice(), None, None),
+    ] {
+        let mut db = Db::open_in_memory().unwrap();
+        let first = export_text(16 * HOUR, 1, 7);
+        let login = saved(import_into(
+            &mut db,
+            &first,
+            Check::Mark,
+            Some(Session::New),
+        ));
+        append(&db, login.id, &first, &export_text(last, 1, 7)).unwrap();
+        db.append_batch(
+            login.id,
+            21 * HOUR,
+            &login.summary,
+            &[0; 32],
+            changes,
+            causes,
+        )
+        .unwrap();
+        assert_eq!(heads(&db)[0].played_until, expected);
+    }
+}
+
+#[test]
+fn a_late_flush_counts_a_pending_batch_after_the_closing_snapshot() {
+    const HOUR: i64 = 3_600_000;
+    let mut db = Db::open_in_memory().unwrap();
+    let login = saved(import_into(
+        &mut db,
+        &export_text(16 * HOUR, 1, 7),
+        Check::Mark,
+        Some(Session::New),
+    ));
+    let closed = export_text(18 * HOUR, 1, 7);
+    saved(import_into(
+        &mut db,
+        &closed,
+        Check::Mark,
+        Some(Session::Of(login.id)),
+    ));
+    let last = 18 * HOUR + 3000;
+    append(&db, login.id, &closed, &export_text(last, 1, 7)).unwrap();
+    saved(import_into(
+        &mut db,
+        &export_text(30 * HOUR, 1, 7),
+        Check::Mark,
+        Some(Session::Of(login.id)),
+    ));
+    assert_eq!(db.list().unwrap()[0].played_until, Some(last));
+}
+
+#[test]
 fn a_session_lists_its_newest_batch_only_while_it_is_newer_than_its_snapshots() {
     let mut db = Db::open_in_memory().unwrap();
     let text = |n: i64| export_text(n, 1, 7);
