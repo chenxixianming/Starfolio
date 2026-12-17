@@ -44,15 +44,20 @@ export function parseChangelog(markdown: string): ChangelogVersion[] {
 /** The app's released versions, from the changelog in the UI's language. */
 export const APP_CHANGELOG = parseChangelog(lang === "en" ? changelogEn : changelogZh)
 
-/** Compares two x.y.z versions: negative when a is older. */
+/** A saved version can be an alpha or beta even though the notes list stable releases only. */
 export function compareVersions(a: string, b: string) {
-  const x = a.split(".").map(Number)
-  const y = b.split(".").map(Number)
+  const [aCore = "", aPre] = a.split("-", 2)
+  const [bCore = "", bPre] = b.split("-", 2)
+  const x = aCore.split(".").map(Number)
+  const y = bCore.split(".").map(Number)
   for (let i = 0; i < 3; i++) {
     const diff = (x[i] ?? 0) - (y[i] ?? 0)
     if (diff !== 0) return diff
   }
-  return 0
+  if (aPre === bPre) return 0
+  if (!aPre) return 1
+  if (!bPre) return -1
+  return aPre.localeCompare(bPre, "en", { numeric: true })
 }
 
 /**

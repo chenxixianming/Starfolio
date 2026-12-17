@@ -91,6 +91,13 @@ describe("compareVersions", () => {
     expect(compareVersions("0.2.0", "0.2.0")).toBe(0)
     expect(compareVersions("0.1.1", "0.2.0")).toBeLessThan(0)
   })
+
+  it("orders test releases before the matching stable version", () => {
+    expect(compareVersions("0.8.8-alpha2", "0.8.8-beta1")).toBeLessThan(0)
+    expect(compareVersions("0.8.8-beta9", "0.8.8-beta10")).toBeLessThan(0)
+    expect(compareVersions("0.8.8-beta6", "0.8.8")).toBeLessThan(0)
+    expect(compareVersions("0.8.8-beta6", "0.8.7")).toBeGreaterThan(0)
+  })
 })
 
 describe("versionsSince", () => {
@@ -103,6 +110,12 @@ describe("versionsSince", () => {
   it("lists every version skipped since the one seen, newest first", () => {
     expect(shown("0.4.0", "0.2.0")).toEqual(["0.4.0", "0.3.0"])
     expect(shown("0.3.0", "0.2.0")).toEqual(["0.3.0"])
+  })
+
+  it("shows the consolidated notes when a test build upgrades to stable", () => {
+    expect(shown("0.4.0", "0.4.0-beta6")).toEqual(["0.4.0"])
+    expect(shown("0.4.0", "0.4.0-alpha1")).toEqual(["0.4.0"])
+    expect(shown("0.4.0-beta6", "0.3.0")).toEqual([])
   })
 
   it("lists nothing for the same version, a downgrade or a first run", () => {

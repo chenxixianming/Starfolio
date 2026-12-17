@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8] - 2026-12-17
+
+### Added
+
+- Track Archon, Story and World Quests and Hangout Events in Collection → Quests. Filter by type, region or progress, expand Prerequisites to check each requirement, or search for guides by quest title on Windows.
+- Filter quests by Not open yet, Missed or Unavailable. Hover for the reason or local opening time. “The Wind’s Refrain, the Flower’s Name: Echoes” updates when the event opens on your server, preserving progress on accepted and completed quests.
+- Write a multiline note for each quest, Hangout Event or achievement tier. Press Ctrl + Enter to save, preview notes in the list, search their text or select With notes. Notes stay on this device across snapshots of the same account. Deleting a snapshot keeps your notes. Deleting the account removes them.
+- View stats and upgrade materials for Anastasya, Danica, Silverdawn, Torrents of Spring and Blazing Lionfang in Genshin Impact 7.3. Wish history recognizes both character banners and the weapon banner from Phase 1. The Serenitea Pot collection adds nine Snezhnaya gift sets and their companion rewards.
+- The planner shows base talent levels for owned characters. It calculates how far your materials can take you through levels and ascensions, then shows which talents you can upgrade with the remaining materials. Hover over a material to see which enemies drop it and which goals need it.
+- Expand a character or weapon in the wish summary to see copies, pull times and pity. Past banners list four-star drops and whether they were featured. Multi-target forecasts support custom weapons and use a community estimate for Capturing Radiance.
+- Lunar Arcana lists held, missing and tradable cards. Copy an exchange code or open the BetterGI exchange site after checking whether the link includes your UID and card counts.
+- Furnishing sets show the Realm Currency needed for missing blueprints and furnishings, your balance and items to obtain elsewhere. Completed achievements show counts where the game provides them.
+- Launch the Chinese or global client from the Windows sidebar and see the current session time. Manage paths in Settings. Starward tracks games launched from Starfolio by default when detected, with an option to turn it off. Starting Starfolio at sign-in is off by default. Enable it during setup or in Settings and choose whether to start in the tray.
+- On Windows, enable Save full packet captures in Settings → Auto sync before login and open the capture folder from there. Recording is off by default and remembers your choice. It stops at 2 GiB without overwriting earlier files. Captures can contain account and network details. Keep them private.
+
+### Changed
+
+- Removed the To-do card from Home. The calendar keeps daily tasks, event progress and manual checks. Daily Commissions and Expeditions now sit side by side. Hover over events with announcements for dates, Adventure Rank requirements and a link to the notice.
+- Wish records stack by banner. Drag, use the arrow keys or select a banner to switch cards. Each card offers sequence, grid and bar views.
+- Cooking pairs special dishes with their base dishes, hides unlearned recipes exclusive to other servers by default and lets you hide expired recipes. Cooking, furnishing sets and Radiant Spincrystals share the same sorting and filtering controls.
+- Updated the capture component to 1.18.10. Learning recipes, gaining cooking proficiency and adding Radiant Spincrystals update the collection during play. Missing Stygian Onslaught records now prompt you to open Battle Records Review in the game.
+- The planner groups custom materials by region and Dream Solvent with the new weekly boss drops. Artifact slot and weapon filters use in-game icons. Two 7.3 recipes have updated source notes. The latte recipe’s availability remains unconfirmed.
+
+### Fixed
+
+- Fixed stale Daily Commission counts and missing credit for Katheryne’s 20 Primogems in 7.3. Starfolio verifies progress and the final claim separately. At 4/4 with no claim information, Home shows “Claim status unknown”.
+- On Windows, guide shortcuts intercept keys only while Genshin Impact has focus. Arrow keys and custom bindings work in other windows and the guide search field, even if you hold a key while switching windows.
+- Corrected mutually exclusive routes, event follow-ups, multi-day chains and reputation quests. Removed circular prerequisites in Natlan. “Next Time, On King of Invokations...” now requires the Sumeru daily commission “King of Invokations”. “Equivalent Exchange” and “The Narukami Trail” show commission requirements and mark incomplete history as Unconfirmed.
+- The Chasm Delvers counts either introduction once and recognizes going straight to Muning. The event and permanent versions of the Fungi reunion quest share progress. “Palace Maid’s Discipline” shows all six chapters separately.
+- Imported wishes now match game records one at a time by banner, item and time to reduce duplicates. Connected viewers receive corrected record IDs even when the count stays the same.
+- Starfolio retries other icon sources when one returns a web page. The Debian receiver uses bundled data when an older data pack lacks quest tables. Fixed a Debian build error in the wish import and export dialogs.
+- Fixed a missing What’s New dialog when upgrading from an alpha or beta to the corresponding stable release.
+
 ## [0.8.8-beta6] - 2026-12-17
 
 ### Fixed
@@ -915,7 +948,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta6...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...HEAD
+[0.8.8]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8
 [0.8.8-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...v0.8.8-beta6
 [0.8.8-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...v0.8.8-beta5
 [0.8.8-beta4]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta3...v0.8.8-beta4
