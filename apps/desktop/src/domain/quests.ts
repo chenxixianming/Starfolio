@@ -11,6 +11,7 @@ import { text } from "@/i18n"
 import type { Account } from "./account"
 import { type NoteFilters, questNoteKey } from "./collectionNotes"
 import { uidRegion } from "./gameClient"
+import { lookup } from "./names"
 
 export const QUEST_KINDS = ["archon", "story", "world", "hangout"] as const
 export type QuestKind = (typeof QUEST_KINDS)[number]
@@ -44,6 +45,8 @@ export type QuestInfo = {
   icon: string
   /** The first quest of the world quests it is a choice between, one of which an account can do. */
   choice?: number
+  /** One of the named characters suffices unless the quest needs all of them. */
+  character?: { keys: string[]; all?: boolean; level?: number; friendship?: number }
   prerequisites?: RequirementInfo[][]
   variants?: { id: number; alternatives: number[] }[]
   closedBy?: { id: number; title: string }
@@ -79,6 +82,15 @@ export type QuestStatus = "done" | "progress" | "todo" | "upcoming" | "missed" |
 
 export type QuestRequirement = RequirementInfo & { status?: QuestStatus }
 
+export type CharacterStatus = "eligible" | "missing" | "insufficient" | "unknown"
+type QuestCharacter = {
+  key: string
+  name: string
+  owned?: boolean
+  level?: number
+  friendship?: number
+}
+
 export type QuestRow = {
   info: QuestInfo
   /** Missing for a hangout when the snapshot has no hangouts. */
@@ -88,11 +100,46 @@ export type QuestRow = {
   total: number
   /** Its choice's status: done when one of the quests is, under way when one is. */
   chosen?: QuestStatus
+  /** Independent of the quest's status and of progress on its prerequisites. */
+  character?: { members: QuestCharacter[]; status: CharacterStatus }
   /** One alternative in each group is enough. */
   prerequisites?: QuestRequirement[][]
   blockedBy?: string
   opensAt?: number
   eventEnded?: boolean
+}
+
+function characterChecks(account: Account) {
+  const levels = new Map(account.characters.map(c => [c.key, c.level]))
+  const hasRoster = levels.size > 0 || account.characterInfo.size > 0
+  return (rule: NonNullable<QuestInfo["character"]>): NonNullable<QuestRow["character"]> => {
+    const members = rule.keys.map(
+      (key): QuestCharacter => ({
+        key,
+        name: lookup("characters", key).name,
+        owned: hasRoster ? levels.has(key) || account.characterInfo.has(key) : undefined,
+        level: levels.get(key) || undefined,
+        friendship: account.characterInfo.get(key)?.friendship || undefined,
+      }),
+    )
+    const states = members.map(({ owned, level, friendship }): CharacterStatus => {
+      if (owned === undefined) return "unknown"
+      if (!owned) return "missing"
+      if (
+        (rule.level && level && level < rule.level) ||
+        (rule.friendship && friendship && friendship < rule.friendship)
+      )
+        return "insufficient"
+      if ((rule.level && !level) || (rule.friendship && !friendship)) return "unknown"
+      return "eligible"
+    })
+    // For alternatives, report the closest usable character. For joint
+    // requirements, a missing member takes priority over training another.
+    const priority: CharacterStatus[] = rule.all
+      ? ["missing", "insufficient", "unknown", "eligible"]
+      : ["eligible", "unknown", "insufficient", "missing"]
+    return { members, status: priority.find(s => states.includes(s)) ?? "unknown" }
+  }
 }
 
 export type QuestView = {
@@ -151,6 +198,7 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
     const followUp = INTRO_FOLLOW_UP.get(id)
     return followUp !== undefined && !hasStep(active, id) && finished.has(followUp)
   }
+  const checkCharacter = characterChecks(account)
   const rows = QUESTS.map((info): QuestRow => {
     if (info.kind === "hangout") {
       if (!endings) return { info, done: 0, total: 0 }
@@ -164,7 +212,13 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
       done > 0 ||
       info.quests.some(id => hasStep(active, id)) ||
       info.progressOnly?.some(id => finished.has(id) || active?.has(id))
-    return { info, status: done === total ? "done" : started ? "progress" : "todo", done, total }
+    return {
+      info,
+      status: done === total ? "done" : started ? "progress" : "todo",
+      done,
+      total,
+      ...(info.character && { character: checkCharacter(info.character) }),
+    }
   })
   const byId = new Map(rows.flatMap(row => row.info.quests.map(id => [id, row] as const)))
   const hangouts = new Map(rows.filter(row => row.info.hangout).map(row => [row.info.hangout, row]))
@@ -314,7 +368,9 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
 }
 
 export type QuestFilters = NoteFilters & {
-  kind: "all" | QuestKind
+  kind: "all" | "character" | QuestKind
+  /** An optional shortcut to one group of pending character quests. */
+  pendingGroup?: CharacterStatus
   /** A city id, "other" for none, or "all". */
   city: string
   status: "all" | QuestStatus
@@ -324,17 +380,21 @@ export type QuestFilters = NoteFilters & {
 /** The rows the table shows for a kind, a city, a status and a search in the names and summary. */
 export function listedQuests(
   view: QuestView,
-  { kind, city, status, query, notes, onlyNoted }: QuestFilters,
+  { kind, pendingGroup, city, status, query, notes, onlyNoted }: QuestFilters,
 ) {
   const q = query.trim().toLowerCase()
   return view.rows.filter(
     r =>
-      (kind === "all" || r.info.kind === kind) &&
+      (kind === "all" || r.info.kind === kind || (kind === "character" && r.character)) &&
+      (!pendingGroup || (r.status === "todo" && r.character?.status === pendingGroup)) &&
       (city === "all" || String(r.info.city ?? "other") === city) &&
       (status === "all" || r.status === status) &&
       (!onlyNoted || notes?.has(questNoteKey(r.info))) &&
       (q === "" ||
         notes?.get(questNoteKey(r.info))?.toLowerCase().includes(q) ||
+        r.character?.members.some(
+          m => m.name.toLowerCase().includes(q) || m.key.toLowerCase().includes(q),
+        ) ||
         [r.info.series, r.info.act, r.info.title, r.info.desc].some(text =>
           text?.toLowerCase().includes(q),
         )),
@@ -362,15 +422,18 @@ export type QuestItem = {
 
 /** The listed rows, each series' and each choice's together where its first listed entry is. */
 export function questItems(view: QuestView, filters: QuestFilters): QuestItem[] {
+  // Members of one series or choice can need different characters or stats.
+  // Keep them separate when grouping by their character requirements.
+  const separate = filters.kind === "character"
   const members = new Map<string, QuestRow[]>()
-  for (const r of view.rows) {
+  for (const r of separate ? [] : view.rows) {
     if (!r.info.series) continue
     const key = `${r.info.kind}:${r.info.series}`
     members.set(key, [...(members.get(key) ?? []), r])
   }
   const items = new Map<string, QuestItem>()
   for (const r of listedQuests(view, filters)) {
-    if (r.info.choice) {
+    if (r.info.choice && !separate) {
       const key = `choice-${r.info.choice}`
       const item = items.get(key)
       if (item) item.rows.push(r)
@@ -425,6 +488,24 @@ export function questItems(view: QuestView, filters: QuestFilters): QuestItem[] 
     })
   }
   return [...items.values()]
+}
+
+export type CharacterGroup = CharacterStatus | Exclude<QuestStatus, "todo">
+
+/** Only pending quests are split by the roster. In particular a closed
+ * alternative stays unavailable even if its character is missing. */
+export function characterGroups(items: readonly QuestItem[]) {
+  const groups = new Map<CharacterGroup, QuestRow[]>()
+  for (const item of items) {
+    for (const row of item.rows) {
+      if (!row.character || !row.status) continue
+      const key = row.status === "todo" ? row.character.status : row.status
+      const group = groups.get(key)
+      if (group) group.push(row)
+      else groups.set(key, [row])
+    }
+  }
+  return groups
 }
 
 function seriesStatus(all: QuestRow[]): QuestStatus | undefined {

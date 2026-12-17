@@ -76,7 +76,7 @@ export const planner = isRecord(receivedPlanner?.regions) ? receivedPlanner : bu
 const receivedNames = pick<typeof bundledNames>(local("names"), bundledNames)
 export const names = isRecord(receivedNames?.drops) ? receivedNames : bundledNames
 export const overview = pick<typeof bundledOverview>(local("overview"), bundledOverview)
-// A beta2/3 pack can have prerequisites but lack corrected routes and event dates.
+// Older packs can have prerequisites but lack newer routes or character requirements.
 // Keep the receiver's newer quest rules without discarding the other collections.
 const receivedCollection = pick<typeof bundledCollection>(local("collection"), bundledCollection)
 export const collection =
@@ -84,7 +84,8 @@ export const collection =
     ? bundledCollection
     : receivedCollection.questRulesVersion === bundledCollection.questRulesVersion &&
         Array.isArray(receivedCollection.quests) &&
-        receivedCollection.quests.some(q => Array.isArray(q?.prerequisites))
+        receivedCollection.quests.some(q => Array.isArray(q?.prerequisites)) &&
+        receivedCollection.quests.some(q => Array.isArray(q?.character?.keys))
       ? receivedCollection
       : {
           ...receivedCollection,

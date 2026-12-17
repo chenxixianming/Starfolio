@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.9-alpha2] - 2026-12-17
+
+### Added
+
+- Collection → Quests now has a Character-specific filter. Search by character name across 82 quests, including the witches' quests, Linnea's field trips, Sandrone's tea parties and intelligence commissions.
+- Pending quests are grouped by whether the character requirements are met, a character is missing, or an owned character needs more levels or friendship. Each row shows the required characters and stat targets. Expand Prerequisites to check quest progress separately.
+- The filter distinguishes quests that accept either character from those that require both. Missing snapshot data is flagged separately. Completed, in-progress and unavailable branches keep their existing status.
+
 ## [0.8.9-alpha1] - 2026-12-17
 
 ### Fixed
@@ -957,7 +965,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...HEAD
+[0.8.9-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...v0.8.9-alpha2
 [0.8.9-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9-alpha1
 [0.8.8]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8
 [0.8.8-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...v0.8.8-beta6

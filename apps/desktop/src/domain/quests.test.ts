@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest"
 import { text } from "@/i18n"
 import { parseAccount } from "./account"
 import { achievementNoteKey, questNoteKey } from "./collectionNotes"
+import { unnamed } from "./names"
 import {
+  characterGroups,
   listedQuests,
   QUEST_KINDS,
   QUESTS,
@@ -167,6 +169,134 @@ describe("questView", () => {
     expect(item?.rows.map(r => r.info)).toEqual([taken])
     const unavailable = listedQuests(view, { ...todo, status: "unavailable" })
     expect(unavailable.find(r => r.info === other)?.blockedBy).toBe(taken.title)
+  })
+})
+
+describe("character-specific quests", () => {
+  const filters: QuestFilters = { kind: "character", city: "all", status: "todo", query: "" }
+  const snapshot = (
+    characters: { key: string; level?: number }[],
+    gi_characters: Record<string, { friendship: number }> = {},
+    finished: number[] = [],
+    active: number[] = [],
+  ) => {
+    const view = questView(
+      parseAccount({
+        format: "GOOD",
+        characters,
+        gi_characters,
+        gi_collections: { quests: { finished, active } },
+      }),
+    )
+    if (!view) throw new Error("missing quest list")
+    const row = (id: number) => view.rows.find(r => r.info.quests[0] === id)
+    const status = (id: number) => row(id)?.character?.status
+    return { view, row, status }
+  }
+
+  it("identifies playable characters, keeps ordinary story quests out and counts variants once", () => {
+    const { view, row } = snapshot([])
+    const all = listedQuests(view, { ...filters, status: "all" })
+    expect(all.length).toBeGreaterThanOrEqual(82)
+    expect(
+      unnamed(
+        "characters",
+        all.flatMap(r => r.info.character?.keys ?? []),
+      ),
+    ).toEqual([])
+    expect(all.every(r => r.info.kind === "world")).toBe(true)
+    expect(row(76047)?.character).toBeUndefined()
+    expect(row(76033)?.character).toBeUndefined()
+    expect(row(76218)?.info.character?.keys).toEqual(["Sandrone"])
+    expect(row(74259)?.info.variants).toEqual([{ id: 74259, alternatives: [74260, 74261] }])
+    expect(row(74260)).toBeUndefined()
+    expect(
+      row(76193)
+        ?.prerequisites?.flat()
+        .map(q => q.id),
+    ).toEqual([76192, 74078])
+    expect(
+      row(76159)
+        ?.prerequisites?.flat()
+        .map(q => q.id),
+    ).toEqual([602, 70690])
+  })
+
+  it("checks levels independently from unfinished guide and story quests", () => {
+    const { view, row, status } = snapshot([
+      { key: "Razor", level: 70 },
+      { key: "Beidou", level: 69 },
+    ])
+    expect(status(10008)).toBe("eligible")
+    expect(row(10008)?.prerequisites?.flat()).toMatchObject([{ id: 70690, status: "todo" }])
+    expect(status(74694)).toBe("insufficient")
+    expect(status(10005)).toBe("missing")
+    const groups = characterGroups(questItems(view, filters))
+    expect(groups.get("eligible")).toEqual([row(10008)])
+    expect(groups.get("insufficient")).toEqual([row(74694)])
+    expect(groups.get("missing")).toContain(row(10005))
+    expect(listedQuests(view, { ...filters, status: "all", pendingGroup: "insufficient" })).toEqual(
+      [row(74694)],
+    )
+    expect(listedQuests(view, { ...filters, pendingGroup: "eligible", query: "razor" })).toEqual([
+      row(10008),
+    ])
+    expect(listedQuests(view, { ...filters, pendingGroup: "missing", query: "razor" })).toEqual([])
+    expect([...groups.values()].flat()).toHaveLength(listedQuests(view, filters).length)
+    expect(new Set(groups.keys())).toEqual(new Set(["eligible", "missing", "insufficient"]))
+  })
+
+  it("uses friendship at each field-trip tier and for Zibai's gift", () => {
+    const { status, row } = snapshot([], { Linnea: { friendship: 3 }, Zibai: { friendship: 5 } })
+    expect([76198, 76170, 76194, 76171].map(status)).toEqual(Array(4).fill("eligible"))
+    expect([76189, 76172, 76193, 71163].map(status)).toEqual(Array(4).fill("insufficient"))
+    expect(row(76194)?.prerequisites?.flat()).toMatchObject([{ id: 76170, status: "todo" }])
+    expect(snapshot([], { Zibai: { friendship: 6 } }).status(71163)).toBe("eligible")
+  })
+
+  it("accepts either lamplighter, requires both specialists for their joint quest, and checks the tea host", () => {
+    const { row, status } = snapshot([{ key: "Illuga" }, { key: "Nefer" }, { key: "Sandrone" }])
+    expect(status(76076)).toBe("eligible")
+    expect(status(76087)).toBe("missing")
+    expect(status(76042)).toBe("eligible")
+    expect(status(76129)).toBe("missing")
+    expect(snapshot([{ key: "Jahoda" }, { key: "Nefer" }]).status(76129)).toBe("eligible")
+    expect(status(70090)).toBe("eligible")
+    expect(row(70090)?.prerequisites?.flat()).toMatchObject([{ id: 70114, status: "todo" }])
+    expect(row(70114)?.prerequisites?.flat()).toMatchObject([{ id: 76218, status: "todo" }])
+    expect(snapshot([{ key: "Albedo" }]).status(70090)).toBe("missing")
+  })
+
+  it("keeps unknown data distinct from a missing or underleveled character", () => {
+    expect(snapshot([]).status(76076)).toBe("unknown")
+    const { status } = snapshot([{ key: "Fischl" }, { key: "Linnea" }])
+    expect(status(10003)).toBe("unknown")
+    expect(status(76194)).toBe("unknown")
+  })
+
+  it("retains existing statuses and searches characters across series and choices", () => {
+    const { view, row } = snapshot([{ key: "Nefer" }], {}, [76138, 74261], [10008])
+    const all = questItems(view, { ...filters, status: "all" })
+    const groups = characterGroups(all)
+    expect(groups.get("done")).toEqual(expect.arrayContaining([row(76138), row(74259)]))
+    expect(groups.get("unavailable")).toContain(row(76126))
+    expect(
+      listedQuests(view, { ...filters, status: "all", pendingGroup: "missing" }),
+    ).not.toContain(row(76126))
+    expect(groups.get("progress")).toContain(row(10008))
+    expect(all.every(i => i.rows.length === 1 && !i.series && !i.choice)).toBe(true)
+    const pending = listedQuests(view, { ...filters, query: "sAndroNe" })
+    expect(pending).toContain(row(70090))
+    expect(pending).not.toContain(row(74259))
+    const name = row(10008)?.character?.members[0]?.name
+    expect(listedQuests(view, { ...filters, query: name ?? "", status: "progress" })).toEqual([
+      row(10008),
+    ])
+    expect(
+      questItems(view, { ...filters, kind: "world", status: "all" }).some(
+        i => i.choice && i.rows.length > 1,
+      ),
+    ).toBe(true)
   })
 })
 

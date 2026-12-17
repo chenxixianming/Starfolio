@@ -19,6 +19,8 @@ import { Tip } from "@/components/Tip"
 import { questNoteKey } from "@/domain/collectionNotes"
 import { CITIES } from "@/domain/overviewData"
 import {
+  type CharacterGroup,
+  characterGroups,
   listedQuests,
   QUEST_KINDS,
   type QuestItem,
@@ -39,6 +41,7 @@ import { GuideSearchButton } from "./GuideSearchButton"
 import { AccountNotices, BackLink } from "./parts"
 
 const t = text.questPage
+const PENDING = ["eligible", "missing", "insufficient", "unknown"] as const
 const STATUSES: QuestStatus[] = ["todo", "upcoming", "progress", "done", "missed", "unavailable"]
 const SORT_VALUES: SortValues<QuestItem, QuestSortKey> = {
   name: i => i.series ?? i.rows[0]?.info.title,
@@ -146,12 +149,19 @@ function Stats({ view }: { view: QuestView }) {
 
 function Toolbar({ view }: { view: QuestView }) {
   const kind = useQuestListStore(s => s.kind)
+  const pendingGroup = useQuestListStore(s => s.pendingGroup)
   const city = useQuestListStore(s => s.city)
   const status = useQuestListStore(s => s.status)
   const query = useQuestListStore(s => s.query)
   const onlyNoted = useQuestListStore(s => s.onlyNoted)
   const notes = useCollectionNotes()
-  const { setKind, setQuery, setOnlyNoted } = useQuestListStore.getState()
+  const { setKind, setPendingGroup, setQuery, setOnlyNoted } = useQuestListStore.getState()
+  const characterCount = view.rows.filter(r => r.character).length
+  const filters = { kind, city, status, query, notes, onlyNoted }
+  const pending =
+    kind === "character" && (status === "all" || status === "todo")
+      ? listedQuests(view, { ...filters, status: "todo" })
+      : undefined
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <fieldset aria-label={t.kindLabel} className="flex flex-wrap gap-1.5">
@@ -167,6 +177,10 @@ function Toolbar({ view }: { view: QuestView }) {
             </FilterChip>
           )
         })}
+        <FilterChip pressed={kind === "character"} onPress={() => setKind("character")}>
+          {t.character.label}
+          <span className="tabular opacity-70">{formatNumber(characterCount)}</span>
+        </FilterChip>
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
         <SearchBox value={query} label={t.search} onChange={setQuery} />
@@ -176,17 +190,40 @@ function Toolbar({ view }: { view: QuestView }) {
           onChange={setOnlyNoted}
         />
         <ShownCount
-          shown={listedQuests(view, { kind, city, status, query, notes, onlyNoted }).length}
-          total={view.rows.length}
+          shown={listedQuests(view, { ...filters, pendingGroup }).length}
+          total={kind === "character" ? characterCount : view.rows.length}
           format={t.shown}
         />
       </div>
+      {pending && (
+        <fieldset
+          aria-label={t.character.groupLabel}
+          className="flex w-full flex-wrap items-center gap-1.5"
+        >
+          <span className="mr-1.5 text-[12px] text-muted">{t.status.todo}</span>
+          {PENDING.map(group => {
+            const count = pending.filter(r => r.character?.status === group).length
+            if (group === "unknown" && !count && group !== pendingGroup) return null
+            return (
+              <FilterChip
+                key={group}
+                pressed={group === pendingGroup}
+                onPress={() => setPendingGroup(group === pendingGroup ? undefined : group)}
+              >
+                {t.character[group]}
+                <span className="tabular opacity-70">{formatNumber(count)}</span>
+              </FilterChip>
+            )
+          })}
+        </fieldset>
+      )}
     </div>
   )
 }
 
 function Table({ view }: { view: QuestView }) {
   const kind = useQuestListStore(s => s.kind)
+  const pendingGroup = useQuestListStore(s => s.pendingGroup)
   const city = useQuestListStore(s => s.city)
   const status = useQuestListStore(s => s.status)
   const query = useQuestListStore(s => s.query)
@@ -197,11 +234,11 @@ function Table({ view }: { view: QuestView }) {
   const items = useMemo(
     () =>
       sortRows(
-        questItems(view, { kind, city, status, query, notes, onlyNoted }),
+        questItems(view, { kind, pendingGroup, city, status, query, notes, onlyNoted }),
         sort,
         SORT_VALUES,
       ),
-    [view, kind, city, status, query, sort, notes, onlyNoted],
+    [view, kind, pendingGroup, city, status, query, sort, notes, onlyNoted],
   )
   const store = useQuestListStore.getState()
   const sortBy = (key: QuestSortKey) => ({ key, sort, onSort: store.setSort })
@@ -251,20 +288,28 @@ function Table({ view }: { view: QuestView }) {
           }}
         />
       </div>
-      {items.map(item =>
-        item.series ? (
-          <SeriesLines
-            key={item.key}
-            item={item}
-            tagged={kind === "all"}
-            opened={searching || onlyNoted || open.has(item.key)}
-            onToggle={() => store.toggle(item.key)}
-          />
-        ) : item.choice ? (
-          <ChoiceLines key={item.key} item={item} tagged={kind === "all"} />
-        ) : (
-          item.rows[0] && <QuestLine key={item.key} row={item.rows[0]} tagged={kind === "all"} />
-        ),
+      {kind === "character" ? (
+        <CharacterSections
+          items={items}
+          expand={searching || onlyNoted || status !== "all" || city !== "all"}
+          statusSort={sort?.key === "status"}
+        />
+      ) : (
+        items.map(item =>
+          item.series ? (
+            <SeriesLines
+              key={item.key}
+              item={item}
+              tagged={kind === "all"}
+              opened={searching || onlyNoted || open.has(item.key)}
+              onToggle={() => store.toggle(item.key)}
+            />
+          ) : item.choice ? (
+            <ChoiceLines key={item.key} item={item} tagged={kind === "all"} />
+          ) : (
+            item.rows[0] && <QuestLine key={item.key} row={item.rows[0]} tagged={kind === "all"} />
+          ),
+        )
       )}
       {items.length === 0 && (
         <EmptyLine
@@ -275,6 +320,93 @@ function Table({ view }: { view: QuestView }) {
         </EmptyLine>
       )}
     </Panel>
+  )
+}
+
+const GROUP_ORDER: CharacterGroup[] = [
+  ...PENDING,
+  "progress",
+  "upcoming",
+  "done",
+  "missed",
+  "unavailable",
+]
+
+export function CharacterSections({
+  items,
+  expand,
+  statusSort,
+}: {
+  items: readonly QuestItem[]
+  expand: boolean
+  statusSort?: boolean
+}) {
+  const groups = characterGroups(items)
+  const order = statusSort ? [...groups.keys()] : GROUP_ORDER
+  return (
+    <>
+      {groups.has("eligible") && (
+        <p className="border-border border-t px-2.5 py-2 text-[12px] text-muted">
+          {t.character.hint}
+        </p>
+      )}
+      {order.map(group => {
+        const rows = groups.get(group)
+        if (!rows) return null
+        const folded =
+          !expand && (group === "done" || group === "missed" || group === "unavailable")
+        return (
+          <CharacterSection
+            key={group + String(folded)}
+            group={group}
+            rows={rows}
+            folded={folded}
+          />
+        )
+      })}
+    </>
+  )
+}
+
+function CharacterSection({
+  group,
+  rows,
+  folded,
+}: {
+  group: CharacterGroup
+  rows: QuestRow[]
+  folded: boolean
+}) {
+  const id = useId()
+  const [open, setOpen] = useState(!folded)
+  const label =
+    group === "eligible" || group === "missing" || group === "insufficient" || group === "unknown"
+      ? t.character[group]
+      : t.status[group]
+  return (
+    <section className="border-border border-t">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(value => !value)}
+        className="flex w-full cursor-pointer items-center gap-2 rounded-[8px] bg-surface-secondary px-2.5 py-2 text-left font-medium hover:bg-default/60"
+      >
+        <ChevronRight
+          aria-hidden
+          className={cn("mg-fold-arrow size-3.5 text-muted", open && "rotate-90")}
+        />
+        {label}
+        <Tag tone={group === "eligible" ? "ok" : "default"} className="tabular">
+          {formatNumber(rows.length)}
+        </Tag>
+      </button>
+      <Fold id={id} open={open}>
+        {rows.map(row => (
+          <QuestLine key={questNoteKey(row.info)} row={row} />
+        ))}
+      </Fold>
+    </section>
   )
 }
 
@@ -399,6 +531,7 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
               </button>
             )}
           </span>
+          {row.character && <CharacterConditions row={row} />}
           {info.desc && (
             <Tip content={info.desc} className="block truncate text-[12px] text-muted">
               {info.desc}
@@ -462,6 +595,34 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
         </div>
       )}
     </div>
+  )
+}
+
+function CharacterConditions({ row }: { row: QuestRow }) {
+  const { character, info, status } = row
+  const rule = info.character
+  if (!character || !rule) return null
+  const c = t.character
+  const pending = status === "todo"
+  const names = character.members.map(member => {
+    const details = [member.name]
+    if (pending && member.owned === false) details.push(c.notOwned)
+    if (pending && member.owned && character.members.length > 1) details.push(c.owned)
+    const metric = (value: number | undefined, required: number) =>
+      pending && member.owned ? `${value ?? "?"}/${required}` : `≥ ${required}`
+    if (rule.level) details.push(c.level(metric(member.level, rule.level)))
+    if (rule.friendship) details.push(c.friendship(metric(member.friendship, rule.friendship)))
+    return details.join(" · ")
+  })
+  const hint = pending && character.status === "eligible" && c.triggers[info.quests[0] ?? 0]
+  return (
+    <span className="flex flex-wrap items-center gap-1.5 py-0.5 text-[12px] text-muted tabular">
+      <Tag tone={pending && character.status === "insufficient" ? "warn" : "accent"}>{c.label}</Tag>
+      {names.join(rule.all ? c.and : c.or)}
+      {pending && character.status === "unknown" && <span>{c.unknown}</span>}
+      {info.choice && <Tag>{t.choice}</Tag>}
+      {hint && <span>{hint}</span>}
+    </span>
   )
 }
 

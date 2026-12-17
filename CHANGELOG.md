@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.8.9-alpha2] - 2026-12-17
+
+### 新增
+
+- 「收集 → 任务」新增「角色专属」筛选，可按角色名查找 82 项任务，包括魔女的课业与谕示、莉奈娅的博物图鉴、桑多涅的茶会和秘闻馆情报任务。
+- 未完成的任务分为「可接取或待完成前置任务」「未拥有角色」「已拥有角色，角色条件未满足」三组。任务行会显示所需角色、当前等级或好感度与目标值。前置任务进度可单独展开查看。
+- 支持多个角色任选其一和需要同时拥有多名角色的任务。快照资料不足时会单独提示，已完成、进行中和因互斥而不可完成的任务保留原状态。
+
 ## [0.8.9-alpha1] - 2026-12-17
 
 ### 修复
@@ -827,7 +835,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...HEAD
+[0.8.9-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...v0.8.9-alpha2
 [0.8.9-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9-alpha1
 [0.8.8]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8
 [0.8.8-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...v0.8.8-beta6

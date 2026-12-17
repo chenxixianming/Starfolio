@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import type { Game } from "./agdItems.ts"
+import { type CharacterRequirement, characterQuests, TEA_GUIDE } from "./questCharacters.ts"
 import { CLOSED_BY, EVENT_WINDOWS, questOverrides, VARIANTS } from "./questRules.ts"
 import { list, num, plain, type Raw } from "./tables.ts"
 
@@ -40,6 +41,7 @@ type QuestEntry = {
   choice?: number
   /** Direct quest requirements. Each group needs one of its alternatives. */
   prerequisites?: Requirement[][]
+  character?: CharacterRequirement
   variants?: { id: number; alternatives: number[] }[]
   closedBy?: { id: number; title: string }
   /** An old event quest still listed as a normal world quest. */
@@ -142,6 +144,7 @@ const QUEST_CITIES: Record<number, number> = {
   76148: 1,
   76182: 5,
   76210: 1,
+  [TEA_GUIDE]: 5,
   76225: 5,
 }
 
@@ -154,13 +157,19 @@ const EXPIRED = new Set([
 // Both FmtQuestRelate tables use the same field in 7.3.
 const REQUIRED = "MBMBIAELMGP"
 
-async function addPrerequisites(g: Game, entries: QuestEntry[], main: Map<number, Raw>) {
-  const [quests, chapters, hangouts, daily, overrides] = await Promise.all([
+async function addPrerequisites(
+  g: Game,
+  entries: QuestEntry[],
+  main: Map<number, Raw>,
+  characters: Map<string, number>,
+) {
+  const [quests, chapters, hangouts, daily, overrides, characterRules] = await Promise.all([
     g.table("MainQuestFmtQuestRelateExcelConfigData.json"),
     g.table("ChapterFmtQuestRelateExcelConfigData.json"),
     g.table("CoopChapterExcelConfigData.json"),
     g.table("DailyTaskExcelConfigData.json"),
     questOverrides(g),
+    characterQuests(g, characters),
   ])
   const relations = (rows: Raw[], key: string) => {
     if (!rows.some(r => Array.isArray(r[REQUIRED]))) throw new Error(`${key} quest relations moved`)
@@ -206,7 +215,7 @@ async function addPrerequisites(g: Game, entries: QuestEntry[], main: Map<number
       result.event = { id: step.activityId, ...EVENT_WINDOWS.get(step.activityId) }
     return result
   }
-  for (const id of [...overrides.keys(), ...CLOSED_BY.keys()]) {
+  for (const id of [...overrides.keys(), ...CLOSED_BY.keys(), ...characterRules.keys()]) {
     if (byId.get(id)?.quests[0] !== id) throw new Error(`missing quest entry for rule ${id}`)
   }
   for (const entry of entries) {
@@ -221,12 +230,19 @@ async function addPrerequisites(g: Game, entries: QuestEntry[], main: Map<number
     }
     const needs: Requirement[][] = []
     const override = first === undefined ? undefined : overrides.get(first)
-    for (const group of override ?? ids) {
+    const rule = first === undefined ? undefined : characterRules.get(first)
+    if (rule) entry.character = rule.character
+    const groups = new Set<number | number[]>(override ?? ids)
+    for (const id of rule?.after ?? []) groups.add(id)
+    for (const group of groups) {
       const alternatives = Array.isArray(group) ? group : [group]
       const found = alternatives.flatMap(id =>
         entry.quests.includes(id) ? [] : (requirement(id) ?? []),
       )
-      if (override && found.length !== alternatives.length)
+      if (
+        (override || (typeof group === "number" && rule?.after.includes(group))) &&
+        found.length !== alternatives.length
+      )
         throw new Error(`missing prerequisite for ${first}: ${alternatives}`)
       if (found.length) needs.push(found)
     }
@@ -335,7 +351,7 @@ function orderSeries(entries: QuestEntry[], acts: Map<QuestEntry, string>) {
  * order; then the world quests, in id order, one entry per chapter where they have one; then the
  * hangouts. Hidden, unplayed, repeatable and time-limited quests are left out.
  */
-export async function buildQuests(g: Game): Promise<Quests> {
+export async function buildQuests(g: Game, characters: Map<string, number>): Promise<Quests> {
   const [mainQuests, chapters] = await Promise.all([
     g.table("MainQuestExcelConfigData.json"),
     g.table("ChapterExcelConfigData.json"),
@@ -411,7 +427,8 @@ export async function buildQuests(g: Game): Promise<Quests> {
     row.type === "WQ" &&
     played(row) &&
     (row.activityId === undefined || row.mainQuestTag === "MAINQUEST_TAG_RESIDENT_ACTIVITY") &&
-    !LEFT_OUT_TAGS.has(String(row.mainQuestTag)) &&
+    // Sandrone's playable introduction grants the tea table required for every invitation.
+    (row.id === TEA_GUIDE || !LEFT_OUT_TAGS.has(String(row.mainQuestTag))) &&
     !LIMITED_BLOCKS.includes(Math.floor(num(row, "id") / 1000))
   const chapterById = new Map(chapters.map(row => [num(row, "id"), row]))
   const worldEntries: { first: number; entry: QuestEntry }[] = []
@@ -509,6 +526,6 @@ export async function buildQuests(g: Game): Promise<Quests> {
     if (found < MINIMUM[kind])
       throw new Error(`only ${found} ${kind} quests, expected ${MINIMUM[kind]}`)
   }
-  await addPrerequisites(g, entries, mainById)
-  return { quests: entries, questRulesVersion: 2 }
+  await addPrerequisites(g, entries, mainById, characters)
+  return { quests: entries, questRulesVersion: 3 }
 }

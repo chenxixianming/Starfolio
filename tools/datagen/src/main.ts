@@ -158,7 +158,7 @@ const localized = async (
     ...(await buildCollection(snap, g, keys)),
     ...(await buildFurnishings(pin, g, ids.characters, materialKeys)),
     ...(await buildCooking(g, ids.characters, materialKeys)),
-    ...(await buildQuests(g)),
+    ...(await buildQuests(g, ids.characters)),
     ...(await buildArcana(g)),
   }
   for (const [key, entry] of Object.entries(await manualCharacters(g, profiles, travelerNames))) {

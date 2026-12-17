@@ -13,6 +13,7 @@ type QuestListState = Omit<QuestFilters, "notes"> & {
   setOnlyNoted: (value: boolean) => void
   sort: Sort<QuestSortKey>
   setKind: (kind: QuestFilters["kind"]) => void
+  setPendingGroup: (group: QuestFilters["pendingGroup"]) => void
   setCity: (city: string) => void
   setStatus: (status: QuestFilters["status"]) => void
   setQuery: (query: string) => void
@@ -32,9 +33,10 @@ export const useQuestListStore = create<QuestListState>(set => ({
   onlyNoted: false,
   setOnlyNoted: onlyNoted => set({ onlyNoted }),
   sort: null,
-  setKind: kind => set({ kind }),
+  setKind: kind => set({ kind, pendingGroup: undefined }),
+  setPendingGroup: pendingGroup => set({ pendingGroup }),
   setCity: city => set({ city }),
-  setStatus: status => set({ status }),
+  setStatus: status => set({ status, pendingGroup: undefined }),
   setQuery: query => set({ query }),
   setSort: sort => set({ sort }),
   open: new Set(),
@@ -44,5 +46,13 @@ export const useQuestListStore = create<QuestListState>(set => ({
       if (!next.delete(key)) next.add(key)
       return { open: next }
     }),
-  reset: () => set({ kind: "all", city: "all", status: "all", query: "", onlyNoted: false }),
+  reset: () =>
+    set({
+      kind: "all",
+      pendingGroup: undefined,
+      city: "all",
+      status: "all",
+      query: "",
+      onlyNoted: false,
+    }),
 }))

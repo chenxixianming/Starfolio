@@ -68,6 +68,25 @@ export const questPage: Text["questPage"] = {
   notRead: "Quests were not read in this snapshot.",
   hangoutsNotRead: "Not read",
   kindLabel: "Quest type",
+  character: {
+    label: "Character-specific",
+    groupLabel: "Filter pending quests by character requirements",
+    eligible: "Ready or awaiting prerequisite quests",
+    missing: "Character not owned",
+    insufficient: "Character owned, requirements unmet",
+    unknown: "Insufficient character data",
+    hint: "Once character requirements are met, expand Prerequisites to check quest progress. Some quests also require a location or a reset.",
+    owned: "Owned",
+    notOwned: "Not owned",
+    level: value => `Level ${value}`,
+    friendship: value => `Friendship ${value}`,
+    or: " or ",
+    and: " and ",
+    triggers: {
+      76069: "Unlock The Lone Wolf's Memory achievement first.",
+      76076: "Inspect all four oath lamps with either character to start the quest.",
+    },
+  },
   all: "All",
   other: "Other",
   columns: {
@@ -122,7 +141,7 @@ export const questPage: Text["questPage"] = {
   statusNotRead: "Not read",
   choice: "Mutually exclusive: completing any one counts",
   noMatch: "No matching quests",
-  search: "Quests or notes",
+  search: "Quests, characters or notes",
 }
 
 export const furnishingPage: Text["furnishingPage"] = {

@@ -61,6 +61,25 @@ export const questPage = {
   notRead: "此快照未读取到任务。",
   hangoutsNotRead: "未读取到",
   kindLabel: "任务类型",
+  character: {
+    label: "角色专属",
+    groupLabel: "按未完成任务的角色条件筛选",
+    eligible: "可接取或待完成前置任务",
+    missing: "未拥有角色",
+    insufficient: "已拥有角色，角色条件未满足",
+    unknown: "角色资料不足",
+    hint: "满足角色要求后，展开「前置任务」可查看剧情进度。部分任务还需要到指定地点或等待刷新。",
+    owned: "已拥有",
+    notOwned: "未拥有",
+    level: (value: string) => `等级 ${value}`,
+    friendship: (value: string) => `好感度 ${value}`,
+    or: " 或 ",
+    and: " 和 ",
+    triggers: {
+      76069: "需先取得成就「离群野狼的回忆」。",
+      76076: "使用任一角色查看四盏誓言之灯后自动接取。",
+    } as Record<number, string>,
+  },
   all: "全部",
   other: "其他",
   columns: { name: "名称", city: "地区", progress: "进度", status: "状态" },
@@ -104,7 +123,7 @@ export const questPage = {
   statusNotRead: "未读取到",
   choice: "互斥任务，完成其中一个即可",
   noMatch: "无符合条件的任务",
-  search: "搜索任务或笔记",
+  search: "搜索任务、角色或笔记",
 }
 
 export const furnishingPage = {

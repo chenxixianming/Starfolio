@@ -119,11 +119,28 @@ describe("clearing a list's filters", () => {
   it("puts the quests' filters back and keeps the sort and the open series", () => {
     const quests = useQuestListStore
     const sort = { key: "status", desc: true } as const
-    quests.setState({ kind: "world", city: "3", status: "todo", query: "x", sort, onlyNoted: true })
+    quests.setState({
+      kind: "character",
+      city: "3",
+      status: "todo",
+      query: "x",
+      sort,
+      onlyNoted: true,
+    })
+    quests.getState().setPendingGroup("eligible")
+    quests.getState().setStatus("done")
+    expect(quests.getState().pendingGroup).toBeUndefined()
+    quests.getState().setStatus("all")
+    quests.getState().setPendingGroup("missing")
+    quests.getState().setKind("world")
+    expect(quests.getState().pendingGroup).toBeUndefined()
+    quests.getState().setKind("character")
+    quests.getState().setPendingGroup("insufficient")
     quests.getState().toggle("archon:x")
     quests.getState().reset()
     expect(quests.getState()).toMatchObject({
       kind: "all",
+      pendingGroup: undefined,
       city: "all",
       status: "all",
       onlyNoted: false,
