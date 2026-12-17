@@ -76,6 +76,7 @@ export const CLOSED_BY = new Map([
   [70102, 602],
   [70802, 40029],
   [75169, 75149],
+  [76125, 6016], // The Empty Courtyard closes after Descending Moon.
 ])
 
 // Both weekly reputation tracks have ordered stages separate from the

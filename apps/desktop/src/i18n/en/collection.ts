@@ -84,6 +84,10 @@ export const questPage: Text["questPage"] = {
     missed: "Missed",
     unavailable: "Unavailable",
   } as Record<string, string>,
+  introduction: "Introduction",
+  shroomEvent: "Sightseeing With Friends (Event)",
+  shroomEventEnded:
+    "The event has ended. This snapshot cannot confirm completion. Check with Haniyyah in Bayda Harbor for the separate encounter.",
   prerequisites: "Prerequisites",
   requirementLabel: (name: string) => `Prerequisites for ${quoted(name)}`,
   anyOf: "Any one",
@@ -103,6 +107,8 @@ export const questPage: Text["questPage"] = {
     72804: "Complete the commission four times.",
     72812: "Finish both branches and unlock the Editorial Opinion achievement.",
     73104: "Available the day after completing the commission three times.",
+    73355:
+      "Welkin Moon's Homecoming is required for the Bayda Harbor encounter. The Luna V event rewards are no longer available.",
     73800:
       "Earn Meal For Two, A Question of Diet, and Samurice. Complete the listed commission at least once after the Version 3.1 update.",
     73803: "Available the day after completing The Echo of Someone three times.",

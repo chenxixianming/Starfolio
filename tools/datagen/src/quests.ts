@@ -26,6 +26,8 @@ type QuestEntry = {
   city?: number
   /** Main quest ids; a hangout's are never marked finished, so it has none. */
   quests: number[]
+  /** Optional activities that can show progress but never gate completion. */
+  progressOnly?: number[]
   /** The hangout's chapter id, which the export's hangout endings are keyed by. */
   hangout?: number
   /** The series it belongs to with other entries of its kind, such as "Chapter I". */
@@ -115,6 +117,7 @@ const CHOICES = [
   [70102, 75197],
   [72184, 72185],
   [76047, 76139, 76153],
+  [76126, 76138], // Chance Commission or Research Spillover
 ]
 /**
  * Cities of world quest entries, by their lowest quest id, that the game's tables give wrong or
@@ -447,6 +450,12 @@ export async function buildQuests(g: Game): Promise<Quests> {
     if (STYLES[String(chapter[STYLE])]) continue
     const first = Math.min(...ids)
     const item = entry("world", chapter, ids)
+    // Theater schedules are replayable. The parent quest ends after one ending.
+    if (id === 10284) {
+      if (first !== 77000) throw new Error("missing theater quest")
+      item.progressOnly = ids.filter(step => step !== 77000)
+      item.quests = [77000]
+    }
     worldEntries.push({ first, entry: item })
     const quest = mainById.get(first)
     if (
@@ -501,5 +510,5 @@ export async function buildQuests(g: Game): Promise<Quests> {
       throw new Error(`only ${found} ${kind} quests, expected ${MINIMUM[kind]}`)
   }
   await addPrerequisites(g, entries, mainById)
-  return { quests: entries, questRulesVersion: 1 }
+  return { quests: entries, questRulesVersion: 2 }
 }

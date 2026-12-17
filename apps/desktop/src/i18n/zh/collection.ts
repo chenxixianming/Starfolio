@@ -72,6 +72,9 @@ export const questPage = {
     missed: "已错过",
     unavailable: "不可完成",
   } as Record<string, string>,
+  introduction: "引导",
+  shroomEvent: "灵蕈旅记·活动版",
+  shroomEventEnded: "活动已结束，快照无法确认当时是否完成。同名对话可到拜达港找海妮耶核实。",
   prerequisites: "前置任务",
   requirementLabel: (name: string) => `「${name}」的前置任务`,
   anyOf: "任选其一",
@@ -89,6 +92,7 @@ export const questPage = {
     72804: "需完成 4 次「必须精进的武艺」。",
     72812: "完成两条委托分支并取得成就「编辑部的一己之见」。",
     73104: "完成 3 次「鱼钩上的绝景？」后，次日接取。",
+    73355: "「空月归乡」是拜达港同名对话的前置。月之五「灵蕈旅记」的限时奖励已结束。",
     73800:
       "需取得「双人餐行」「饮食问题」「武士饭」成就，并在 3.1 版本更新后完成一次「全能美食队·食材在哪呀？」。",
     73803: "完成 3 次「某人的回响」后，次日接取。",

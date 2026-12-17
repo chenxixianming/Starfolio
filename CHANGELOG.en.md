@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.9-alpha1] - 2026-12-17
+
+### Fixed
+
+- Collection → Quests now labels the introductions to An Unwavering Culinary Dream and Woodland Encounter. Completing A Delicacy for Nara or The Children of Vimara Village also completes the corresponding introduction if its record is missing. Notes and active quest records are preserved.
+- Variations on Belyi and Chernyi now follows the theater quest's completion record. After reaching one ending and finishing the quest, you no longer need to complete all 16 schedule activities.
+- Chance Commission and Research Spillover now count as one choice. Finishing Descending Moon marks The Empty Courtyard as missed if you never accepted it.
+- Later Sightseeing With Friends quests now confirm completion of Reunite, My Shroom Buddies! After the event ends, snapshots with no related progress show the event route as Unavailable, with a hint about the separate encounter in Bayda Harbor.
+
 ## [0.8.8] - 2026-12-17
 
 ### Added
@@ -948,7 +957,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...HEAD
+[0.8.9-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9-alpha1
 [0.8.8]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8
 [0.8.8-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...v0.8.8-beta6
 [0.8.8-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...v0.8.8-beta5

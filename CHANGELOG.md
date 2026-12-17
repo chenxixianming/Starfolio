@@ -6,6 +6,15 @@
 
 ## [Unreleased]
 
+## [0.8.9-alpha1] - 2026-12-17
+
+### 修复
+
+- 「收集 → 任务」为《愿为一炊之梦》和《林中奇遇》的同名引导加上「引导」标记。完成《为那菈献上珍馐》或《维摩庄的孩子》后，即使快照缺少对应的引导记录，该引导也会显示为已完成。已有笔记和进行中的任务记录都会保留。
+- 《白与黑的变奏舞》按剧院主任务的完成记录结算进度。达成一个结局并交付任务后，无需完成全部 16 项日程。
+- 《偶现之委托》和《外溢之研究》按互斥路线合计一次。完成《月之将坠》后，尚未接取的《无人的庭园》会显示为「已错过」。
+- 《重逢，蕈兽伙伴！》可通过「灵蕈旅记」后续任务确认完成。活动结束后若快照没有相关进度，活动版归入「不可完成」，并提示如何核实拜达港的同名对话。
+
 ## [0.8.8] - 2026-12-17
 
 ### 新增
@@ -818,7 +827,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...HEAD
+[0.8.9-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9-alpha1
 [0.8.8]: https://github.com/chenxixianming/Starfolio/compare/v0.8.7...v0.8.8
 [0.8.8-beta6]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta5...v0.8.8-beta6
 [0.8.8-beta5]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8-beta4...v0.8.8-beta5

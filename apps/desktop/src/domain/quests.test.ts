@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { describe, expect, it } from "vitest"
+import { text } from "@/i18n"
 import { parseAccount } from "./account"
 import { achievementNoteKey, questNoteKey } from "./collectionNotes"
 import {
@@ -261,6 +262,65 @@ describe("quest requirements and closed routes", () => {
     expect(snapshot([40029, 70802])(70803)?.status).toBe("todo")
   })
 
+  it("recognizes the Culinary Dream finale without turning the introduction into a chapter", () => {
+    const chapter = [73013, 73019, 73020, 73021, 73022]
+    const view = questView(account({ quests: { finished: chapter } }))
+    const intro = view?.rows.find(r => r.info.quests.includes(73246))
+    if (!view || !intro) throw new Error("missing Culinary Dream introduction")
+    const filters = { kind: "world", city: "all", query: intro.info.title } as const
+    expect(listedQuests(view, { ...filters, status: "todo" })).toEqual([])
+    const matches = listedQuests(view, { ...filters, status: "done" })
+    expect(matches).toHaveLength(2)
+    expect(matches.find(r => r !== intro)).toMatchObject({ done: 5, total: 5 })
+    expect(intro).toMatchObject({ done: 1, total: 1, info: { act: text.questPage.introduction } })
+    expect(questNoteKey(intro.info)).toBe("quest:73246")
+    expect(snapshot([73246])(73013)?.status).toBe("todo")
+    expect(snapshot([73246])(73246)?.status).toBe("done")
+    expect(snapshot([73025])(73246)?.status).toBe("todo")
+    expect(snapshot([73020], [73013])(73246)?.status).toBe("todo")
+    expect(snapshot([73013], [73246])(73246)?.status).toBe("progress")
+  })
+
+  it("uses the same evidence for Woodland Encounter and its prerequisite, never titles", () => {
+    const row = snapshot([73001, 74141])
+    expect(row(73024)?.status).toBe("done")
+    expect(row(73001)).toMatchObject({
+      status: "progress",
+      done: 1,
+      prerequisites: [[{ id: 73024, status: "done" }]],
+    })
+    expect(row(74142)?.status).toBe("todo")
+    expect(snapshot([73024])(73001)?.status).toBe("todo")
+  })
+
+  it("counts the theater quest once and uses schedules only as evidence of progress", () => {
+    expect(snapshot([])(77000)).toMatchObject({ status: "todo", done: 0, total: 1 })
+    expect(snapshot([77001, 77002, 77003, 77004])(77000)?.status).toBe("progress")
+    expect(snapshot([], [77237])(77000)?.status).toBe("progress")
+    expect(snapshot([77000], [77005])(77000)).toMatchObject({ status: "done", done: 1, total: 1 })
+    expect(snapshot([77000, 77001, 77002, 77003, 77004])(77000)?.status).toBe("done")
+  })
+
+  it("counts Zupanko's routes once and respects the Empty Courtyard cutoff", () => {
+    for (const [taken, other] of [
+      [76126, 76138],
+      [76138, 76126],
+    ] as const) {
+      const row = snapshot([taken])
+      expect(row(other)).toMatchObject({
+        status: "unavailable",
+        chosen: "done",
+        blockedBy: row(taken)?.info.title,
+      })
+      expect(row(taken)?.info.choice).toBe(76126)
+      expect(snapshot([], [taken])(other)?.status).toBe("todo")
+    }
+    expect(snapshot([6028, 6015])(76125)?.status).toBe("todo")
+    expect(snapshot([6016])(76125)?.status).toBe("missed")
+    expect(snapshot([6016], [76125])(76125)?.status).toBe("progress")
+    expect(snapshot([6016, 76125])(76125)?.status).toBe("done")
+  })
+
   it("counts alternate IDs once, including optional introductions and event variants", () => {
     const chasm = [71037, 71040, 71041, 71042, 71043, 71044, 71045]
     for (const intro of [[], [71048], [71049], [71048, 71049]]) {
@@ -271,6 +331,7 @@ describe("quest requirements and closed routes", () => {
       })
     }
     expect(snapshot([], [71049])(71037)?.status).toBe("progress")
+    expect(snapshot(chasm, [71049])(71037)).toMatchObject({ status: "progress", done: 7 })
     expect(snapshot([73708])(73355)?.status).toBe("done")
     expect(snapshot([6017])(73355)?.prerequisites?.flat()).toMatchObject([
       { id: 6017, status: "done" },
@@ -293,6 +354,36 @@ describe("quest requirements and closed routes", () => {
 })
 
 describe("scheduled quests", () => {
+  it("closes only the event route for the shroom reunion when no progress survives", () => {
+    const end = Date.parse("2026-03-26T04:00:00+08:00")
+    const at = (now: number, finished: number[] = [], active: number[] = []) => {
+      const view = questView(account({ quests: { finished, active } }), now)
+      const row = view?.rows.find(r => r.info.quests.includes(73355))
+      if (!view || !row) throw new Error("missing shroom reunion")
+      return { view, row }
+    }
+    const open = at(end - 1)
+    expect(open.row.status).toBe("todo")
+    expect(open.view.refreshAt).toBe(end)
+    const { view, row } = at(end, [6017])
+    const filters = { kind: "world", city: "all", query: row.info.title } as const
+    expect(listedQuests(view, { ...filters, status: "todo" })).toEqual([])
+    expect(listedQuests(view, { ...filters, status: "unavailable" })).toEqual([row])
+    expect(row.info.act).toBe(text.questPage.shroomEvent)
+    expect(row.info.desc).toBe(text.questPage.shroomEventEnded)
+    expect(row.done).toBe(0)
+    expect(questNoteKey(row.info)).toBe("quest:73355")
+    for (const id of [73355, 73708]) {
+      expect(at(end, [id]).row.status).toBe("done")
+      expect(at(end, [], [id]).row.status).toBe("progress")
+    }
+    for (const id of [73709, 73710, 73711, 73712, 73713, 73714]) {
+      expect(at(end, [id]).row.status).toBe("done")
+      expect(at(end, [], [id]).row.status).toBe("done")
+    }
+    expect(at(end - 1).row.info.act).toBeUndefined()
+  })
+
   const start = Date.parse("2026-12-31T10:00:00+08:00")
   const end = Date.parse("2027-01-18T04:00:00+08:00")
   const echo = (now: number, finished: number[] = [], active: number[] = [], extra = {}) => {

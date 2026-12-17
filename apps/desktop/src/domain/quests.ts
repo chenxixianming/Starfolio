@@ -7,6 +7,7 @@
  */
 
 import { collection as data } from "@/domain/gameData"
+import { text } from "@/i18n"
 import type { Account } from "./account"
 import { type NoteFilters, questNoteKey } from "./collectionNotes"
 import { uidRegion } from "./gameClient"
@@ -31,6 +32,8 @@ export type QuestInfo = {
   city?: number
   /** Main quest ids that finish it; none for a hangout. */
   quests: number[]
+  /** Optional activities that can show progress but never gate completion. */
+  progressOnly?: number[]
   /** A hangout's chapter id. */
   hangout?: number
   /** The series it belongs to with other entries of its kind, such as "Chapter I". */
@@ -49,9 +52,21 @@ export type QuestInfo = {
 
 const isKind = (kind: string): kind is QuestKind => QUEST_KINDS.some(k => k === kind)
 
-export const QUESTS: QuestInfo[] = data.quests.flatMap(q =>
-  isKind(q.kind) ? [{ ...q, kind: q.kind }] : [],
-)
+// A missing introduction can be inferred from a specific completed quest.
+// Identical titles alone say nothing about progress (e.g. the two Pursuits).
+const INTRO_FOLLOW_UP = new Map([
+  [71048, 71044], // Going straight to Muning bypasses both Chasm introductions.
+  [73024, 73001], // Woodland Encounter precedes The Children of Vimara Village.
+  [73246, 73013], // A Delicacy for Nara closes An Unwavering Culinary Dream.
+])
+
+export const QUESTS: QuestInfo[] = data.quests.flatMap(q => {
+  if (!isKind(q.kind)) return []
+  const info: QuestInfo = { ...q, kind: q.kind }
+  if (q.quests.length === 1 && INTRO_FOLLOW_UP.has(q.quests[0] ?? 0))
+    info.act = text.questPage.introduction
+  return [info]
+})
 
 const variants = new Map(
   QUESTS.flatMap(q => q.variants?.map(v => [v.id, v.alternatives] as const) ?? []),
@@ -109,6 +124,15 @@ const COMMISSION_PROOF = new Map([
 ])
 const SPECIAL_COMMISSIONS = new Set([22016, 22050, 72803, 72804, 73104, 73800, 73803, 74118])
 
+// Sightseeing With Friends shares its introduction with a separate encounter
+// in Bayda Harbor. Every later event quest requires the introduction (73708).
+const SHROOM_EVENT = {
+  id: 5312,
+  start: Date.parse("2026-03-16T10:00:00+08:00"),
+  end: Date.parse("2026-03-26T04:00:00+08:00"),
+  followUps: [73709, 73711, 73713, 73712, 73714, 73710],
+}
+
 /**
  * An act or world quest is done when all its main quests are, under way when one is done or
  * accepted; a hangout act is done when all its endings are claimed, under way when one is.
@@ -120,6 +144,13 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
   if (!finished) return undefined
   const active = account.collections?.activeQuests
   const endings = account.collections?.hangoutEndings
+  const completed = (id: number) => {
+    if (hasStep(finished, id)) return true
+    if (id === 73355 && !hasStep(active, id))
+      return SHROOM_EVENT.followUps.some(step => finished.has(step) || active?.has(step))
+    const followUp = INTRO_FOLLOW_UP.get(id)
+    return followUp !== undefined && !hasStep(active, id) && finished.has(followUp)
+  }
   const rows = QUESTS.map((info): QuestRow => {
     if (info.kind === "hangout") {
       if (!endings) return { info, done: 0, total: 0 }
@@ -127,16 +158,31 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
       const status = total > 0 && claimed === total ? "done" : claimed > 0 ? "progress" : "todo"
       return { info, status, done: claimed, total }
     }
-    // Going straight to Muning can bypass both optional introductions.
-    const done = info.quests.filter(
-      id => hasStep(finished, id) || (id === 71048 && finished.has(71044)),
-    ).length
+    const done = info.quests.filter(completed).length
     const total = info.quests.length
-    const started = done > 0 || info.quests.some(id => hasStep(active, id))
+    const started =
+      done > 0 ||
+      info.quests.some(id => hasStep(active, id)) ||
+      info.progressOnly?.some(id => finished.has(id) || active?.has(id))
     return { info, status: done === total ? "done" : started ? "progress" : "todo", done, total }
   })
   const byId = new Map(rows.flatMap(row => row.info.quests.map(id => [id, row] as const)))
   const hangouts = new Map(rows.filter(row => row.info.hangout).map(row => [row.info.hangout, row]))
+  let refreshAt: number | undefined
+  const reunion = byId.get(73355)
+  if (reunion?.status === "todo") {
+    const period = eventPeriod(account, SHROOM_EVENT)
+    if (period && now >= period.end) {
+      // Old event IDs can disappear. Only the event route is known to be closed.
+      reunion.status = "unavailable"
+      reunion.eventEnded = true
+      reunion.info = {
+        ...reunion.info,
+        act: text.questPage.shroomEvent,
+        desc: text.questPage.shroomEventEnded,
+      }
+    } else if (period) refreshAt = period.end
+  }
   // A quest already accepted or completed takes precedence over a later cutoff.
   const firstAct = byId.get(352)
   const pastFirst =
@@ -176,7 +222,6 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
   }
   // A prerequisite may be a single step of a larger act. Its completion
   // must come from that exact ID, even when the act itself is still in progress.
-  let refreshAt: number | undefined
   function requirementStatus(row: QuestRow, requirement: RequirementInfo): QuestStatus | undefined {
     const { id, hangout, commissionCity, event } = requirement
     if (hangout) return hangouts.get(id)?.status
@@ -189,7 +234,7 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
       // A missing repeatable commission does not prove it was never done.
       return active?.has(id) ? "progress" : undefined
     }
-    if (hasStep(finished, id)) return "done"
+    if (completed(id)) return "done"
     if (hasStep(active, id)) return "progress"
     const period = event && eventPeriod(account, event)
     if (period) {
