@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
+import { CardHeader } from "@/components/CardHeader"
 import { Panel } from "@/components/Panel"
 import { Switch } from "@/components/Switch"
 import { text } from "@/i18n"
@@ -41,7 +42,7 @@ export function EmptyWishes({ uid }: { uid: number }) {
           </Panel>
         )}
         <Panel>
-          <h2 className="font-semibold text-[15px]">{t.empty.importTitle}</h2>
+          <CardHeader title={t.empty.importTitle} />
           <p className="text-[13px] leading-[1.6]">{t.empty.importBody}</p>
           <span className="mt-auto self-start">
             <ImportButton uid={uid} primary />

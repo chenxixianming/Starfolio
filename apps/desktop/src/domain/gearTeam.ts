@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Capybara_sea
+
+/**
+ * What gearing every character of an account at once comes to, and what can be told before it is
+ * worked out: who takes part, in what order. gearTeamSearch.ts works it out, in the gear worker.
+ */
+
+import type { Account } from "./account"
+import { pieceScorer } from "./artifactMark"
+import type { Weights } from "./artifactMarkCharacters"
+import { expectedScore } from "./artifactValue"
+import { wielderKey } from "./builds"
+import { BY_WEIGHTS, type GearData, type Limits, weightsOf } from "./gear"
+import type { Reading } from "./gearJudge"
+import { pickOrder } from "./gearTiers"
+import { type Artifact, type Character, SLOTS, type SlotKey, type Weapon } from "./good"
+import type { Gains } from "./stats"
+
+export type TeamOptions = {
+  /** Whether a character may take pieces worn by those that pick after it. */
+  fromOthers: boolean
+  /** Whether a piece below its highest level counts by the average of what levelling gives. */
+  expected: boolean
+}
+
+/** A piece with its artifact score for the character. */
+export type GearPick = { artifact: Artifact; score: number }
+
+/** A character that is geared, before its pieces are picked. */
+export type Waiting = {
+  character: Character
+  /** Whether the character keeps its pieces: nothing is suggested, and no one takes them. */
+  kept: boolean
+  /** The pieces worn, in slot order, as the character scores them now. */
+  worn: GearPick[]
+}
+
+export type MemberGear = Waiting & {
+  /** What the pieces were picked by: a build's id, CURRENT or ANY. */
+  by: string
+  /**
+   * Whether the pieces cannot make up the build, so they were picked by ANY, or CURRENT kept.
+   */
+  short: boolean
+  /** The ranges the player set, and the least Energy Recharge by default. */
+  limits?: Limits
+  erFloor?: number
+  /**
+   * Whether the character would do worse with the pieces suggested for the sake of a default, not of
+   * anything the player chose or a range they set: they are shown, but not put on along with
+   * everyone's.
+   */
+  unadvised: boolean
+  /** How the character does with what it wears. */
+  now: Reading
+  /**
+   * The pieces suggested, in slot order, as the character would score them wearing these; those
+   * worn that are still there where none are inside the ranges the player set.
+   */
+  picks?: GearPick[]
+  /** How it would do with those. */
+  next?: Reading
+  /** How the pieces closest to the ranges the player set would do, where none are inside them. */
+  closest?: Reading
+}
+
+export type Team = {
+  /** The characters geared, from the first to pick. */
+  members: MemberGear[]
+  /** The characters with a score that wear nothing and are in no tier. */
+  bench: Character[]
+  /** The character each piece picked goes to. */
+  givenTo: Map<Artifact, string>
+}
+
+export type Source = Pick<Account, "characters" | "weapons" | "artifacts"> & {
+  /** What quests gave the Traveler. */
+  travelerGains?: Gains
+}
+
+/** The characters that can be geared, each with what it wears. */
+export function gearable(account: Source, gear: Pick<GearData, "weights">) {
+  const weaponOf = new Map<string, Weapon>()
+  for (const weapon of account.weapons) {
+    if (weapon.location && !weaponOf.has(weapon.location)) weaponOf.set(weapon.location, weapon)
+  }
+  const wornBy = new Map<string, Artifact[]>()
+  for (const artifact of account.artifacts) {
+    if (!artifact.location) continue
+    wornBy.set(artifact.location, [...(wornBy.get(artifact.location) ?? []), artifact])
+  }
+  const seen = new Set<string>()
+  return account.characters.flatMap(character => {
+    const wielder = wielderKey(character.key)
+    // Every Traveler wears the same pieces: the first one stands for them all.
+    if (seen.has(wielder)) return []
+    seen.add(wielder)
+    const weapon = weaponOf.get(wielder)
+    const worn = wornBy.get(wielder) ?? []
+    const weights = weightsOf(gear, character.key)
+    const scorer = pieceScorer(character, weapon, worn, weights)
+    return scorer ? [{ character, wielder, weapon, worn, weights, scorer }] : []
+  })
+}
+
+/** A character's pieces in slot order, each with its score as the character wears them. */
+export function scoredPieces(
+  character: Character,
+  weapon: Weapon | undefined,
+  pieces: readonly Artifact[],
+  weights: Weights | undefined,
+  expected: boolean,
+): GearPick[] {
+  const scorer = pieceScorer(character, weapon, pieces, weights)
+  if (!scorer) return []
+  return SLOTS.flatMap(slot => pieces.filter(artifact => artifact.slotKey === slot)).map(
+    artifact => ({
+      artifact,
+      score: expected ? expectedScore(scorer, artifact) : scorer.score(artifact),
+    }),
+  )
+}
+
+/**
+ * The characters that wear a piece, with those ranked in a tier, from the first to pick, and those
+ * left out. The ranked characters pick first; the rest follow by what their pieces score now, the
+ * highest first, as the characters a player has built the most.
+ */
+export function lineUp(
+  account: Source,
+  gear: GearData,
+  { expected }: Pick<TeamOptions, "expected">,
+) {
+  const order = pickOrder(gear.tiers)
+  const bench: Character[] = []
+  const members = gearable(account, gear).flatMap(each => {
+    const { character, weapon, weights } = each
+    const found = order.indexOf(character.key)
+    if (each.worn.length === 0 && found < 0) {
+      bench.push(character)
+      return []
+    }
+    const rank = found < 0 ? Number.POSITIVE_INFINITY : found
+    const kept = gear.kept.includes(character.key)
+    const scored = scoredPieces(character, weapon, each.worn, weights, expected)
+    return [{ ...each, rank, kept, scored, now: total(scored) }]
+  })
+  members.sort(
+    (a, b) =>
+      // Two unranked ones are infinitely far down alike.
+      (a.rank === b.rank ? 0 : a.rank - b.rank) ||
+      b.now - a.now ||
+      b.character.level - a.character.level,
+  )
+  return { members, bench }
+}
+
+/** How much more an entry's number has to be to count: less than a player would notice. */
+const SOME_MORE = 1.005
+/** A score gained that shows. */
+const SOME_SCORE = 0.05
+
+/**
+ * Whether the pieces suggested are worth changing to: they come inside the ranges the player set,
+ * or reach the default's least Energy Recharge, which the worn ones do not, or they do more.
+ */
+export function improves(
+  member: Pick<MemberGear, "worn" | "picks" | "now" | "next" | "closest" | "unadvised">,
+) {
+  const { now, next, closest, unadvised } = member
+  if (!next || closest || unadvised) return false
+  if (now.outside > 0) return true
+  if (next.short > now.short + 1e-6) return false
+  if (now.short > 1e-6 && next.short <= 1e-6) return true
+  if (next.kind === BY_WEIGHTS) return gain(member) >= SOME_SCORE
+  return next.value > 0 && next.value >= now.value * SOME_MORE
+}
+
+export const total = (picks: readonly GearPick[]) =>
+  picks.reduce((sum, pick) => sum + pick.score, 0)
+
+/** What the pieces suggested for a character add to the score of those it wears. */
+export function gain({ worn, picks }: Pick<MemberGear, "worn" | "picks">) {
+  return picks ? total(picks) - total(worn) : 0
+}
+
+/**
+ * The slots whose piece would change: another to put on, or one that goes to a character
+ * picking earlier with none to take its place.
+ */
+export function swaps({ worn, picks }: Pick<MemberGear, "worn" | "picks">) {
+  if (!picks) return []
+  const at = (list: readonly GearPick[], slot: SlotKey) =>
+    list.find(pick => pick.artifact.slotKey === slot)?.artifact
+  return SLOTS.filter(slot => at(worn, slot) !== at(picks, slot))
+}
+
+/** A team as the worker sends it: pieces by their place among the account's artifacts. */
+export type PackedTeam = {
+  members: (Omit<MemberGear, "worn" | "picks"> & { worn: PackedPick[]; picks?: PackedPick[] })[]
+  bench: Character[]
+  givenTo: [artifact: number, characterKey: string][]
+}
+type PackedPick = [artifact: number, score: number]
+
+/** Copies of the pieces would not be the account's own, which the page compares by identity. */
+export function packTeam(
+  { members, bench, givenTo }: Team,
+  artifacts: readonly Artifact[],
+): PackedTeam {
+  const places = new Map(artifacts.map((artifact, place) => [artifact, place]))
+  const place = (artifact: Artifact) => places.get(artifact) ?? -1
+  const pack = (picks: readonly GearPick[]) =>
+    picks.map(({ artifact, score }): PackedPick => [place(artifact), score])
+  return {
+    members: members.map(member => ({
+      ...member,
+      worn: pack(member.worn),
+      picks: member.picks && pack(member.picks),
+    })),
+    bench,
+    givenTo: [...givenTo].map(([artifact, key]) => [place(artifact), key]),
+  }
+}
+
+export function unpackTeam(packed: PackedTeam, artifacts: readonly Artifact[]): Team {
+  const unpack = (picks: readonly PackedPick[]) =>
+    picks.flatMap(([place, score]) => {
+      const artifact = artifacts[place]
+      return artifact ? [{ artifact, score }] : []
+    })
+  return {
+    members: packed.members.map(member => ({
+      ...member,
+      worn: unpack(member.worn),
+      picks: member.picks && unpack(member.picks),
+    })),
+    bench: packed.bench,
+    givenTo: new Map(
+      packed.givenTo.flatMap(([place, key]) => {
+        const artifact = artifacts[place]
+        return artifact ? [[artifact, key]] : []
+      }),
+    ),
+  }
+}

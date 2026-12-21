@@ -27,7 +27,7 @@ async function packedFiles(): Promise<Files | null> {
     const value = await call("game_data_pack")
     if (typeof value !== "string") return null
     const pack: unknown = JSON.parse(value)
-    if (!isRecord(pack) || pack.schema !== 1 || !isRecord(pack.files)) return null
+    if (!isRecord(pack) || pack.schema !== 2 || !isRecord(pack.files)) return null
     return pack.files as Files
   } catch {
     // No pack, an unreadable one, or a newer schema: use the bundled tables.

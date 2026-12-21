@@ -15,6 +15,7 @@ import { SearchBox } from "@/components/SearchBox"
 import { ShownCount } from "@/components/ShownCount"
 import {
   ACHIEVEMENT_GOALS,
+  ACHIEVEMENT_VERSIONS,
   type AchievementFilter,
   type AchievementSort,
   type AchievementView,
@@ -34,6 +35,10 @@ import { SeriesCard } from "./SeriesCard"
 const t = text.achievementPage
 const FILTERS: AchievementFilter[] = ["all", "done", "todo"]
 const SORTS: readonly AchievementSort[] = ["game", "recent"]
+const VERSIONS = [
+  { value: "", label: t.allVersions },
+  ...ACHIEVEMENT_VERSIONS.map(version => ({ value: version, label: version })),
+]
 const GOAL_NAMES = new Map(ACHIEVEMENT_GOALS.map(g => [g.id, g.name]))
 /** Cards already drawn are skipped when the filters change. */
 const Card = memo(SeriesCard)
@@ -102,29 +107,31 @@ function Stat({ label, value, gold }: { label: string; value: string; gold?: boo
   )
 }
 
-/** Done or not; the sort; the search; hidden ones; how many tiers the list shows. */
+/** Done or not; the version; the sort; the search; hidden ones; how many tiers the list shows. */
 function Toolbar({ view }: { view: AchievementView }) {
   const goal = useAchievementListStore(s => s.goal)
   const filter = useAchievementListStore(s => s.filter)
+  const version = useAchievementListStore(s => s.version)
   const query = useAchievementListStore(s => s.query)
   const hiddenShown = useAchievementListStore(s => s.hiddenShown)
   const sort = useAchievementListStore(s => s.sort)
   const notes = useCollectionNotes()
   const onlyNoted = useAchievementListStore(s => s.onlyNoted)
-  const { setFilter, setQuery, setHiddenShown, setSort, setOnlyNoted } =
+  const { setFilter, setVersion, setQuery, setHiddenShown, setSort, setOnlyNoted } =
     useAchievementListStore.getState()
   const shown = useMemo(
     () =>
       listedSeries(view, {
         goal,
         filter,
+        version,
         query,
         hiddenShown,
         sort: "game",
         notes,
         onlyNoted,
       }).series.reduce((n, s) => n + s.rows.length, 0),
-    [view, goal, filter, query, hiddenShown, notes, onlyNoted],
+    [view, goal, filter, version, query, hiddenShown, notes, onlyNoted],
   )
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -136,6 +143,12 @@ function Toolbar({ view }: { view: AchievementView }) {
         ))}
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
+        <LabeledSelect
+          label={t.byVersion}
+          value={version ?? ""}
+          options={VERSIONS}
+          onChange={value => setVersion(value || null)}
+        />
         <LabeledSelect
           label={t.sort}
           value={sort}
@@ -166,6 +179,7 @@ function Body({ view }: { view: AchievementView }) {
   const onlyNoted = useAchievementListStore(s => s.onlyNoted)
   const goal = useAchievementListStore(s => s.goal)
   const filter = useAchievementListStore(s => s.filter)
+  const version = useAchievementListStore(s => s.version)
   const query = useAchievementListStore(s => s.query)
   const hiddenShown = useAchievementListStore(s => s.hiddenShown)
   const sort = useAchievementListStore(s => s.sort)
@@ -174,14 +188,15 @@ function Body({ view }: { view: AchievementView }) {
     goal: shownGoal,
     hits,
   } = useMemo(
-    () => listedSeries(view, { goal, filter, query, hiddenShown, sort, notes, onlyNoted }),
-    [view, goal, filter, query, hiddenShown, sort, notes, onlyNoted],
+    () => listedSeries(view, { goal, filter, version, query, hiddenShown, sort, notes, onlyNoted }),
+    [view, goal, filter, version, query, hiddenShown, sort, notes, onlyNoted],
   )
   const { visible, more, sentinel } = useBatches(series, [
     token,
     chosen,
     shownGoal,
     filter,
+    version,
     query,
     hiddenShown,
     onlyNoted,

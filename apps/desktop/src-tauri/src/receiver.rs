@@ -2,7 +2,9 @@
 // Copyright (c) 2026 chenxixianming
 
 //! Linux uses native decorations. Never launch or expose Windows capture commands.
-use crate::{icons, logging, notices, planner, sharing, snapshots, tasks, text, wishes};
+use crate::{
+    friendship, gear, icons, logging, notices, planner, sharing, snapshots, tasks, text, wishes,
+};
 use serde_json::{Value, json};
 use snapshots::{SnapshotError, Storage};
 use tauri::{Manager, State};
@@ -86,6 +88,14 @@ pub fn run() {
             snapshots::save_collection_note,
             planner::planner_data,
             planner::save_planner_data,
+            planner::read_plan_file,
+            planner::export_plan_file,
+            gear::gear_data,
+            gear::save_gear_data,
+            friendship::friendship_history,
+            wishes::mark_radiance,
+            wishes::waiting_wishes,
+            wishes::save_share_image,
             tasks::tasks_data,
             tasks::save_tasks_data,
             wishes::wish_records,

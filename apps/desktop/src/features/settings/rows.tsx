@@ -5,7 +5,7 @@ import { useEffect } from "react"
 import { Switch } from "@/components/Switch"
 import type { WishRecord } from "@/domain/wishes"
 import { ExportMenu, ImportButton } from "@/features/wishes/ImportExport"
-import { NoticeBar } from "@/features/wishes/RecordsView"
+import { RecordsNotice } from "@/features/wishes/RecordsView"
 import { useWishAccount } from "@/features/wishes/wishAccount"
 import { LANG_NAMES, type Lang, lang, text } from "@/i18n"
 import { formatNumber } from "@/lib/format"
@@ -190,7 +190,7 @@ export function WishFilesRow() {
           </div>
         )}
       </Row>
-      {uid !== null && <NoticeBar uid={uid} />}
+      {uid !== null && <RecordsNotice uid={uid} />}
     </>
   )
 }

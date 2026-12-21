@@ -2,20 +2,22 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { create } from "zustand"
-import type { QuestFilters } from "@/domain/quests"
+import type { QuestFilters, QuestStatus } from "@/domain/quests"
 import type { Sort } from "@/lib/sortRows"
 
 export type QuestSortKey = "name" | "city" | "progress" | "status"
 
 /** How the quests page is filtered, kept while other pages show. */
-type QuestListState = Omit<QuestFilters, "notes"> & {
+type QuestListState = Omit<QuestFilters, "notes" | "city" | "status"> & {
+  city: readonly string[]
+  status: readonly QuestStatus[]
   onlyNoted: boolean
   setOnlyNoted: (value: boolean) => void
   sort: Sort<QuestSortKey>
   setKind: (kind: QuestFilters["kind"]) => void
   setPendingGroup: (group: QuestFilters["pendingGroup"]) => void
-  setCity: (city: string) => void
-  setStatus: (status: QuestFilters["status"]) => void
+  setCity: (city: string[]) => void
+  setStatus: (status: QuestStatus[]) => void
   setQuery: (query: string) => void
   setSort: (sort: Sort<QuestSortKey>) => void
   /** The series shown open, by their items' keys. */
@@ -27,8 +29,8 @@ type QuestListState = Omit<QuestFilters, "notes"> & {
 
 export const useQuestListStore = create<QuestListState>(set => ({
   kind: "all",
-  city: "all",
-  status: "all",
+  city: [],
+  status: [],
   query: "",
   onlyNoted: false,
   setOnlyNoted: onlyNoted => set({ onlyNoted }),
@@ -50,8 +52,8 @@ export const useQuestListStore = create<QuestListState>(set => ({
     set({
       kind: "all",
       pendingGroup: undefined,
-      city: "all",
-      status: "all",
+      city: [],
+      status: [],
       query: "",
       onlyNoted: false,
     }),

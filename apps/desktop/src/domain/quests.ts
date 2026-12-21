@@ -9,6 +9,7 @@
 import { collection as data } from "@/domain/gameData"
 import { text } from "@/i18n"
 import type { Account } from "./account"
+import { type AchievementInfo, achievementInfo, inSnapshot } from "./achievements"
 import { type NoteFilters, questNoteKey } from "./collectionNotes"
 import { uidRegion } from "./gameClient"
 import { lookup } from "./names"
@@ -35,6 +36,10 @@ export type QuestInfo = {
   quests: number[]
   /** Optional activities that can show progress but never gate completion. */
   progressOnly?: number[]
+  parts?: string[]
+  wait?: string
+  achievements?: number[]
+  archived?: boolean
   /** A hangout's chapter id. */
   hangout?: number
   /** The series it belongs to with other entries of its kind, such as "Chapter I". */
@@ -91,7 +96,11 @@ type QuestCharacter = {
   friendship?: number
 }
 
+export type QuestPart = { id: number; name: string; status: "done" | "progress" | "todo" }
+export type QuestAchievement = { info: AchievementInfo; done?: boolean }
 export type QuestRow = {
+  parts?: QuestPart[]
+  achievements?: QuestAchievement[]
   info: QuestInfo
   /** Missing for a hangout when the snapshot has no hangouts. */
   status?: QuestStatus
@@ -143,7 +152,10 @@ function characterChecks(account: Account) {
 }
 
 export type QuestView = {
+  /** Includes retired entries so existing notes and prerequisites still resolve. */
   rows: QuestRow[]
+  /** The unfiltered list, without retired entries. */
+  catalog: QuestRow[]
   /** Done of all, by kind; hangouts missing when the snapshot has none. */
   kinds: Partial<Record<QuestKind, { done: number; total: number }>>
   /** All hangout endings claimed of all. */
@@ -198,6 +210,15 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
     const followUp = INTRO_FOLLOW_UP.get(id)
     return followUp !== undefined && !hasStep(active, id) && finished.has(followUp)
   }
+  const given = (info: QuestInfo) => {
+    const state = account.achievements
+    const achievements = info.achievements?.flatMap((id): QuestAchievement[] => {
+      const known = achievementInfo(id)
+      if (!known || (state && !inSnapshot(state, id))) return []
+      return [{ info: known, ...(state ? { done: state.done.has(id) } : {}) }]
+    })
+    return achievements?.length ? { achievements } : {}
+  }
   const checkCharacter = characterChecks(account)
   const rows = QUESTS.map((info): QuestRow => {
     if (info.kind === "hangout") {
@@ -217,6 +238,17 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
       status: done === total ? "done" : started ? "progress" : "todo",
       done,
       total,
+      ...given(info),
+      ...(info.parts && {
+        parts: info.parts.map((name, i): QuestPart => {
+          const id = info.quests[i] ?? 0
+          return {
+            id,
+            name,
+            status: completed(id) ? "done" : hasStep(active, id) ? "progress" : "todo",
+          }
+        }),
+      }),
       ...(info.character && { character: checkCharacter(info.character) }),
     }
   })
@@ -237,7 +269,23 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
       }
     } else if (period) refreshAt = period.end
   }
-  // A quest already accepted or completed takes precedence over a later cutoff.
+  // This introduction closes even when it was accepted before the final act.
+  const intro = byId.get(76125)
+  if (intro && intro.status !== "done" && finished.has(6016)) {
+    intro.status = "missed"
+    intro.blockedBy = byId.get(6016)?.info.title
+  }
+  const ownsSpindle = account.weapons?.some(weapon => weapon.key === "CinnabarSpindle")
+  for (const id of [70802, 70803]) {
+    const row = byId.get(id)
+    if (row?.status === "todo" && ownsSpindle) row.status = "missed"
+  }
+  const late = byId.get(75169)
+  if (late?.status === "todo" && finished.has(75148)) {
+    late.status = "missed"
+    late.blockedBy = byId.get(75148)?.info.title
+  }
+  // Other accepted quests and completed quests take precedence over a later cutoff.
   const firstAct = byId.get(352)
   const pastFirst =
     finished.has(311) ||
@@ -352,11 +400,12 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
     }
   }
   for (const row of rows) resolve(row)
+  const catalog = rows.filter(row => !row.info.archived)
   const kinds: QuestView["kinds"] = {}
   for (const kind of QUEST_KINDS) {
     if (kind === "hangout" && !endings) continue
     // A choice by its first quest.
-    const of = rows.filter(
+    const of = catalog.filter(
       r => r.info.kind === kind && (!r.info.choice || r.info.choice === r.info.quests[0]),
     )
     kinds[kind] = {
@@ -364,7 +413,7 @@ export function questView(account: Account, now = Date.now()): QuestView | undef
       total: of.length,
     }
   }
-  return { rows, kinds, endings: account.collections?.hangouts, refreshAt }
+  return { rows, catalog, kinds, endings: account.collections?.hangouts, refreshAt }
 }
 
 export type QuestFilters = NoteFilters & {
@@ -372,9 +421,15 @@ export type QuestFilters = NoteFilters & {
   /** An optional shortcut to one group of pending character quests. */
   pendingGroup?: CharacterStatus
   /** A city id, "other" for none, or "all". */
-  city: string
-  status: "all" | QuestStatus
+  city: string | readonly string[]
+  status: "all" | QuestStatus | readonly QuestStatus[]
   query: string
+}
+
+/** The notes view also lets a player recover a note on a quest retired from progress. */
+export function questCatalog(view: QuestView, { onlyNoted, notes }: NoteFilters) {
+  if (!onlyNoted || !notes?.size) return view.catalog
+  return view.rows.filter(r => !r.info.archived || notes.has(questNoteKey(r.info)))
 }
 
 /** The rows the table shows for a kind, a city, a status and a search in the names and summary. */
@@ -383,19 +438,21 @@ export function listedQuests(
   { kind, pendingGroup, city, status, query, notes, onlyNoted }: QuestFilters,
 ) {
   const q = query.trim().toLowerCase()
-  return view.rows.filter(
+  const cities = typeof city === "string" ? (city === "all" ? [] : [city]) : city
+  const states = typeof status === "string" ? (status === "all" ? [] : [status]) : status
+  return questCatalog(view, { onlyNoted, notes }).filter(
     r =>
       (kind === "all" || r.info.kind === kind || (kind === "character" && r.character)) &&
       (!pendingGroup || (r.status === "todo" && r.character?.status === pendingGroup)) &&
-      (city === "all" || String(r.info.city ?? "other") === city) &&
-      (status === "all" || r.status === status) &&
+      (cities.length === 0 || cities.includes(String(r.info.city ?? "other"))) &&
+      (states.length === 0 || (r.status && states.includes(r.status))) &&
       (!onlyNoted || notes?.has(questNoteKey(r.info))) &&
       (q === "" ||
         notes?.get(questNoteKey(r.info))?.toLowerCase().includes(q) ||
         r.character?.members.some(
           m => m.name.toLowerCase().includes(q) || m.key.toLowerCase().includes(q),
         ) ||
-        [r.info.series, r.info.act, r.info.title, r.info.desc].some(text =>
+        [r.info.series, r.info.act, r.info.title, r.info.desc, ...(r.info.parts ?? [])].some(text =>
           text?.toLowerCase().includes(q),
         )),
   )
@@ -426,7 +483,7 @@ export function questItems(view: QuestView, filters: QuestFilters): QuestItem[] 
   // Keep them separate when grouping by their character requirements.
   const separate = filters.kind === "character"
   const members = new Map<string, QuestRow[]>()
-  for (const r of separate ? [] : view.rows) {
+  for (const r of separate ? [] : questCatalog(view, filters)) {
     if (!r.info.series) continue
     const key = `${r.info.kind}:${r.info.series}`
     members.set(key, [...(members.get(key) ?? []), r])

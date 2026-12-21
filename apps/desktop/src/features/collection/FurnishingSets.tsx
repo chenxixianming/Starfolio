@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { ChevronDown } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { ColumnHeader } from "@/components/ColumnHeader"
 import { DoneBadge } from "@/components/DoneBadge"
 import { ClearFilters, EmptyLine } from "@/components/EmptyState"
@@ -25,8 +25,12 @@ import { Coins, SetDetail } from "./FurnishingDetail"
 import { keptSets, listedCharacters, listedSets, nothingKept } from "./furnishingLists"
 
 const t = text.furnishingPage
-const GRID = "grid grid-cols-[44px_minmax(140px,1fr)_200px_300px_72px_16px] gap-3"
-const PLACES: SetPlace[] = ["all", "indoor", "outdoor"]
+// The primogems column is wider in English, where its text is longer.
+const GRID =
+  lang === "en"
+    ? "grid grid-cols-[44px_minmax(140px,1fr)_200px_300px_104px_16px] gap-3"
+    : "grid grid-cols-[44px_minmax(140px,1fr)_200px_300px_72px_16px] gap-3"
+const PLACES: SetPlace[] = ["indoor", "outdoor"]
 
 const craftable = (row: SetRow) => row.units.filter(u => u.getting === "craft").length
 
@@ -78,13 +82,13 @@ export function SetList({ view }: { view: FurnishingView }) {
               onClick={() => setOpen(opened ? null : row.info.id)}
               className={cn(
                 GRID,
-                "w-full cursor-pointer items-center rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-surface-secondary motion-reduce:transition-none",
+                "w-full cursor-pointer items-center rounded-[12px] px-3 py-2 text-left transition-colors hover:bg-surface-secondary motion-reduce:transition-none",
               )}
             >
               <GameIcon
                 icon={row.info.icon}
                 label={row.info.name}
-                className={cn("size-11 rounded-[10px]", iconTone(4))}
+                className={cn("size-11 rounded-[8px]", iconTone(4))}
               />
               <SetName row={row} />
               <SetState row={row} bag={view.bag} />
@@ -93,18 +97,13 @@ export function SetList({ view }: { view: FurnishingView }) {
                   <Companion key={c.event} character={c.character} status={c.status} />
                 ))}
               </span>
-              <span
-                className={cn(
-                  "whitespace-nowrap text-right font-semibold text-(--gold-fg) text-[13px] tabular",
-                  lang === "en" ? "w-[104px]" : "w-[72px]",
-                )}
-              >
+              <span className="whitespace-nowrap text-right font-semibold text-(--gold-fg) text-[13px] tabular">
                 {row.claimable > 0 && t.claimable(row.claimable * COMPANION_PRIMOGEMS)}
               </span>
-              <ChevronDown
+              <ChevronRight
                 size={16}
                 aria-hidden
-                className={cn("mg-fold-arrow text-muted", opened && "rotate-180")}
+                className={cn("mg-fold-arrow text-muted", opened && "rotate-90")}
               />
             </button>
             <Fold open={opened} id={`set-${row.info.id}`}>
@@ -128,19 +127,18 @@ function SetHeader({ bag }: { bag: boolean }) {
     onSort: setSetSort,
     firstDesc,
   })
-  const placeLabel = (of: SetPlace) =>
-    of === "all" ? t.setFilters.all : of === "indoor" ? t.indoor : t.outdoor
   return (
-    <div className={cn(GRID, "border-border border-b px-2.5")}>
+    <div className={cn(GRID, "border-border border-b px-3")}>
       <ColumnHeader
         asDiv
         label={t.setColumns.set}
         className="col-span-2 px-0"
         sortBy={sortBy("name")}
         filterBy={{
-          value: place,
-          options: PLACES.map(value => ({ value, label: placeLabel(value) })),
-          onPick: value => setPlace(PLACES.find(p => p === value) ?? "all"),
+          picks: place,
+          all: t.setFilters.all,
+          options: PLACES.map(value => ({ value, label: t[value] })),
+          onPick: setPlace,
         }}
       />
       <ColumnHeader
@@ -255,8 +253,8 @@ export function CharacterList({ view }: { view: FurnishingView }) {
       {people.map(p => {
         const { name, icon } = lookup("characters", p.character)
         return (
-          <Panel key={p.character} className="gap-2.5 px-4 py-3.5">
-            <div className="flex items-center gap-2.5">
+          <Panel key={p.character} className="gap-2 px-4 py-3">
+            <div className="flex items-center gap-2">
               <GameIcon
                 icon={icon}
                 label={name}

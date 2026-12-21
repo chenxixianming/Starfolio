@@ -59,6 +59,7 @@ const CJK_ALLOWLIST: &[&str] = &[
     "apps/desktop/src/i18n/",
     "apps/desktop/src-tauri/src/text.rs",
     "apps/desktop/src-tauri/installer-hooks.nsh",
+    "tools/datagen/src/damageEntries.ts",
     "tools/datagen/src/manual.ts",
     "xtask/release-download.md",
 ];
@@ -960,6 +961,7 @@ mod tests {
         assert!(!listed(CJK_ALLOWLIST, "CHANGELOG.en.md"));
         assert!(!listed(CJK_ALLOWLIST, "apps/desktop/src/app/App.tsx"));
         assert!(listed(CJK_ALLOWLIST, "tools/datagen/src/manual.ts"));
+        assert!(listed(CJK_ALLOWLIST, "tools/datagen/src/damageEntries.ts"));
         assert!(!listed(CJK_ALLOWLIST, "tools/datagen/src/main.ts"));
         let code = "// SPDX-License-Identifier: MIT\n// Copyright (c) 2026 X\n\"\u{4E2D}\"\n";
         let problems = problems_for("apps/desktop/src/app/App.tsx", code.as_bytes());

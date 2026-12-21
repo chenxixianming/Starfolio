@@ -21,8 +21,8 @@ use windows_sys::Win32::Security::{
     ACL, DACL_SECURITY_INFORMATION, GetSecurityDescriptorDacl, GetSecurityDescriptorOwner,
     GetSidIdentifierAuthority, GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation,
     OWNER_SECURITY_INFORMATION, PROTECTED_DACL_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID,
-    TOKEN_ELEVATION_TYPE, TOKEN_INFORMATION_CLASS, TOKEN_QUERY, TOKEN_USER, TokenElevationType,
-    TokenElevationTypeLimited, TokenSessionId, TokenUser,
+    TOKEN_ELEVATION, TOKEN_ELEVATION_TYPE, TOKEN_INFORMATION_CLASS, TOKEN_QUERY, TOKEN_USER,
+    TokenElevation, TokenElevationType, TokenElevationTypeLimited, TokenSessionId, TokenUser,
 };
 use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
 use windows_sys::Win32::System::Threading::{
@@ -69,6 +69,14 @@ fn token_value<T: Default>(class: TOKEN_INFORMATION_CLASS) -> io::Result<T> {
 pub fn limited_admin() -> bool {
     token_value::<TOKEN_ELEVATION_TYPE>(TokenElevationType)
         .is_ok_and(|kind| kind == TokenElevationTypeLimited)
+}
+
+/// Whether this process runs with an administrator's full token: after a
+/// yes to the elevation prompt, from a task with the highest privileges, or
+/// as an administrator Windows does not split the token of (UAC off).
+pub fn elevated() -> bool {
+    token_value::<TOKEN_ELEVATION>(TokenElevation)
+        .is_ok_and(|elevation| elevation.TokenIsElevated != 0)
 }
 
 /// The Windows session this process runs in.

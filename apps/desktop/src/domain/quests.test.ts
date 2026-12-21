@@ -12,6 +12,7 @@ import {
   QUEST_KINDS,
   QUESTS,
   type QuestFilters,
+  questCatalog,
   questItems,
   questView,
 } from "./quests"
@@ -100,11 +101,23 @@ describe("questView", () => {
     expect(unread?.kinds.hangout).toBeUndefined()
   })
 
+  it("excludes repeat quests from the header and list but keeps their old notes reachable", () => {
+    const view = questView(account({ quests: { finished: [] } }))
+    const retired = view?.rows.find(r => r.info.archived)
+    if (!view || !retired) throw new Error("no retired quest")
+    const filters = { kind: "all", city: "all", status: "all", query: "" } as const
+    const notes = new Map([[questNoteKey(retired.info), "old note"]])
+    expect(listedQuests(view, filters)).toEqual(view.catalog)
+    expect(questCatalog(view, { notes })).not.toContain(retired)
+    expect(questCatalog(view, { notes, onlyNoted: true })).toHaveLength(view.catalog.length + 1)
+    expect(listedQuests(view, { ...filters, notes, onlyNoted: true })).toEqual([retired])
+  })
+
   it("lists by kind, city, status and a search in the act and title", () => {
     const view = questView(account({ quests: { finished: act.quests } }))
     if (!view) throw new Error("no view")
     const all = { kind: "all", city: "all", status: "all", query: "" } as const
-    expect(listedQuests(view, all).length).toBe(QUESTS.length)
+    expect(listedQuests(view, all).length).toBe(QUESTS.filter(q => !q.archived).length)
     expect(listedQuests(view, { ...all, kind: "hangout" }).every(r => !r.info.city)).toBe(true)
     expect(listedQuests(view, { ...all, city: "other" }).every(r => !r.info.city)).toBe(true)
     expect(listedQuests(view, { ...all, status: "done" }).map(r => r.info.title)).toContain(
@@ -197,7 +210,9 @@ describe("character-specific quests", () => {
   it("identifies playable characters, keeps ordinary story quests out and counts variants once", () => {
     const { view, row } = snapshot([])
     const all = listedQuests(view, { ...filters, status: "all" })
-    expect(all.length).toBeGreaterThanOrEqual(82)
+    expect(view.rows.filter(r => r.character).length).toBeGreaterThanOrEqual(82)
+    expect(all.length).toBeGreaterThanOrEqual(69)
+    expect(all.every(row => !row.info.archived)).toBe(true)
     expect(
       unnamed(
         "characters",
@@ -278,7 +293,9 @@ describe("character-specific quests", () => {
     const { view, row } = snapshot([{ key: "Nefer" }], {}, [76138, 74261], [10008])
     const all = questItems(view, { ...filters, status: "all" })
     const groups = characterGroups(all)
-    expect(groups.get("done")).toEqual(expect.arrayContaining([row(76138), row(74259)]))
+    expect(groups.get("done")).toContain(row(76138))
+    expect(row(74259)).toMatchObject({ status: "done", info: { archived: true } })
+    expect(groups.get("done")).not.toContain(row(74259))
     expect(groups.get("unavailable")).toContain(row(76126))
     expect(
       listedQuests(view, { ...filters, status: "all", pendingGroup: "missing" }),
@@ -286,7 +303,8 @@ describe("character-specific quests", () => {
     expect(groups.get("progress")).toContain(row(10008))
     expect(all.every(i => i.rows.length === 1 && !i.series && !i.choice)).toBe(true)
     const pending = listedQuests(view, { ...filters, query: "sAndroNe" })
-    expect(pending).toContain(row(70090))
+    expect(pending).toContain(row(76218))
+    expect(pending).not.toContain(row(70090))
     expect(pending).not.toContain(row(74259))
     const name = row(10008)?.character?.members[0]?.name
     expect(listedQuests(view, { ...filters, query: name ?? "", status: "progress" })).toEqual([
@@ -400,7 +418,15 @@ describe("quest requirements and closed routes", () => {
     const filters = { kind: "world", city: "all", query: intro.info.title } as const
     expect(listedQuests(view, { ...filters, status: "todo" })).toEqual([])
     const matches = listedQuests(view, { ...filters, status: "done" })
-    expect(matches).toHaveLength(2)
+    expect(matches).toHaveLength(1)
+    expect(
+      listedQuests(view, {
+        ...filters,
+        status: "all",
+        onlyNoted: true,
+        notes: new Map([[questNoteKey(intro.info), "old"]]),
+      }),
+    ).toEqual([intro])
     expect(matches.find(r => r !== intro)).toMatchObject({ done: 5, total: 5 })
     expect(intro).toMatchObject({ done: 1, total: 1, info: { act: text.questPage.introduction } })
     expect(questNoteKey(intro.info)).toBe("quest:73246")
@@ -447,7 +473,7 @@ describe("quest requirements and closed routes", () => {
     }
     expect(snapshot([6028, 6015])(76125)?.status).toBe("todo")
     expect(snapshot([6016])(76125)?.status).toBe("missed")
-    expect(snapshot([6016], [76125])(76125)?.status).toBe("progress")
+    expect(snapshot([6016], [76125])(76125)?.status).toBe("missed")
     expect(snapshot([6016, 76125])(76125)?.status).toBe("done")
   })
 

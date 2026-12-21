@@ -125,6 +125,7 @@ pub fn run(root: &Path) -> Result<()> {
     for file in [
         "commission-cities.json",
         "commission-rewards.json",
+        "formula-items.json",
         "item-names.json",
     ] {
         fs::copy(tables.join(file), out.join(file))?;

@@ -8,7 +8,13 @@
  */
 
 import type { Tasks } from "@/domain/account"
-import { dailyResetsBetween, lastDailyReset, lastWeeklyReset } from "@/domain/gameTime"
+import {
+  CHINA,
+  dailyResetsBetween,
+  lastDailyReset,
+  lastWeeklyReset,
+  type Zone,
+} from "@/domain/gameTime"
 import { realmRate } from "@/domain/overviewData"
 import { text } from "@/i18n"
 
@@ -17,6 +23,8 @@ const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 const RESIN_EVERY = 8 * MINUTE
 export const RESIN_CAP = 200
+/** Weekly boss claims at half price, a week. */
+export const WEEKLY_DISCOUNTS = 3
 
 type Resin = NonNullable<Tasks["resin"]>
 type Realm = NonNullable<Tasks["realm"]>
@@ -104,8 +112,13 @@ export function currentCommissions(commissions: Commissions, takenAt: number, no
 }
 
 /** Weekly boss discounts now: a weekly reset after the snapshot gives them all back. */
-export function currentBosses({ left, limit }: Bosses, takenAt: number, now: number) {
-  const reset = lastWeeklyReset(now) > takenAt
+export function currentBosses(
+  { left, limit }: Bosses,
+  takenAt: number,
+  now: number,
+  zone: Zone = CHINA,
+) {
+  const reset = lastWeeklyReset(now, zone) > takenAt
   const remaining = reset ? limit : left
   return { left: remaining, limit, used: Math.max(0, limit - remaining), reset }
 }

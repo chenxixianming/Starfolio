@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Check, CircleHelp, LoaderCircle, X } from "lucide-react"
-import { useMemo, useState } from "react"
+import { Button } from "@heroui/react"
+import { LoaderCircle } from "lucide-react"
+import { useCallback, useMemo, useState } from "react"
+import { Notice } from "@/components/Notice"
 import { Tip } from "@/components/Tip"
 import {
+  POOLS,
   type PoolKey,
   type PoolSummary,
-  poolOf,
   pullsByPool,
   type WishRecord,
 } from "@/domain/wishes"
@@ -15,18 +17,23 @@ import { text } from "@/i18n"
 import { toBackendError } from "@/lib/backend"
 import { revealFile } from "@/lib/backend/wishes"
 import { cn } from "@/lib/cn"
-import { formatDateTime, maskUid } from "@/lib/format"
+import { formatDateTime, formatMonthDay, formatTime, shownUid } from "@/lib/format"
 import { receiver } from "@/lib/platform"
 import { navigate } from "@/lib/route"
+import { useAppearanceStore } from "@/stores/appearanceStore"
 import { useWishStore, type WishNotice } from "@/stores/wishStore"
 import { FullRecords } from "./FullRecords"
 import { poolHidden } from "./items"
 import { PoolDeck } from "./PoolDeck"
 import { PoolDisplay } from "./PoolDisplay"
-import { poolCard } from "./poolCards"
+import { type CardKey, poolCard } from "./poolCards"
+import { RadianceDialog } from "./RadianceDialog"
 import { ReadMenu } from "./ReadMenu"
+import { cancelRead, WaitText } from "./ReadProgress"
+import { ShareButton } from "./ShareDialog"
 
 const t = text.wishes
+
 type Props = {
   uid: number
   name: string
@@ -42,19 +49,25 @@ export function RecordsView({ uid, name, records, pools }: Props) {
   const shown = pools.filter(pool => !poolHidden(pool, hideEmpty, hideNovice))
   const cards = useMemo(() => {
     const pulls = pullsByPool(records)
-    return pools
+    const genshin = pools
       .filter(pool => !poolHidden(pool, hideEmpty, hideNovice))
       .map(pool => poolCard(pool, pulls[pool.key]))
+    return genshin
   }, [records, pools, hideEmpty, hideNovice])
+  const onFull = useCallback((key: CardKey) => {
+    const pool = POOLS.find(p => p === key)
+    if (pool) setFull(pool)
+  }, [])
   return (
     <>
-      <NoticeBar uid={uid} />
+      <RecordsNotice uid={uid} />
       <PoolDeck
         cards={cards}
-        onFull={setFull}
+        onFull={onFull}
         tools={
           <>
             <PoolDisplay pools={pools} uid={uid} name={name} records={records} />
+            <ShareButton uid={uid} records={records} />
             {!receiver && <ReadMenu uid={uid} />}
           </>
         }
@@ -67,109 +80,129 @@ export function RecordsView({ uid, name, records, pools }: Props) {
         onPool={setFull}
         onClose={() => setFull(null)}
       />
+      <RadianceDialog />
     </>
   )
 }
 
-/** Whether the game's history is read by itself, and when it last was; with a read under way, how it goes. */
-export function AutoReadLine({ uid }: { uid: number }) {
+export const DOT = (
+  <span aria-hidden className="flex-none whitespace-pre">
+    {" · "}
+  </span>
+)
+const LINK = "flex-none cursor-pointer text-(--accent-text) hover:underline"
+
+/**
+ * After the count under the title: the wishes the game's history lacks yet and when it was last
+ * read, or that reading is off; with a read under way, how it goes and Cancel. The rest is in tips.
+ */
+export function ReadStatus({ uid }: { uid: number }) {
   const autoRead = useWishStore(s => s.autoRead)
   const readAt = useWishStore(s => s.readAt)
   const progress = useWishStore(s => s.progress)
+  const live = useWishStore(s => s.records.filter(record => record.live).length)
   if (autoRead === null) return null
-  if (progress && progress.uid === uid) {
+  // A link's account is 0 until its first records come.
+  if (progress && (progress.uid === uid || progress.uid === 0)) {
+    const { banners, wait } = progress
+    const at = Math.min(banners.filter(banner => banner.done).length + 1, banners.length)
+    const held = wait !== null && wait.kind !== "start"
     return (
-      <div
-        role="status"
-        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-muted"
-      >
-        <span className="flex items-center gap-1.5 font-medium text-foreground">
-          <LoaderCircle aria-hidden size={14} className="animate-spin motion-reduce:animate-none" />
-          {t.autoRead.reading}
-        </span>
-        {progress.banners.map(({ banner, added, done }, index) => {
-          const pool = poolOf(banner)
-          const busy = !done && progress.banners.slice(0, index).every(b => b.done)
-          return (
-            <span key={banner} className={cn("flex items-center gap-1", done && "text-foreground")}>
-              {done && <Check aria-hidden size={13} className="text-(--ok)" />}
-              {pool ? t.pools[pool] : banner}
-              <span className="tabular">
-                {done || added > 0 ? t.autoRead.bannerAdded(added) : busy ? t.autoRead.pending : ""}
-              </span>
-            </span>
-          )
-        })}
-      </div>
+      <>
+        {DOT}
+        {/* Cancel and the spinner always fit; the text gives way. */}
+        <div role="status" className="flex min-w-3.5 items-center gap-1.5 text-foreground">
+          <LoaderCircle
+            aria-hidden
+            size={14}
+            className="flex-none animate-spin motion-reduce:animate-none"
+          />
+          <Tip
+            content={held && <WaitText wait={wait} />}
+            className={cn("truncate", held && "text-(--warn)")}
+            tabIndex={held ? 0 : undefined}
+          >
+            {wait ? <WaitText wait={wait} short /> : t.autoRead.short.reading(at, banners.length)}
+          </Tip>
+        </div>
+        {DOT}
+        <button
+          type="button"
+          aria-label={t.autoRead.cancelLabel}
+          onClick={cancelRead}
+          className={LINK}
+        >
+          {t.autoRead.cancel}
+        </button>
+      </>
     )
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-muted">
-      {autoRead ? (
+    <>
+      {live > 0 && (
         <>
-          <span className="flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--ok)_16%,transparent)] px-2 text-(--ok)">
-            <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {t.autoRead.on}
-          </span>
-          <Tip content={t.autoRead.hint} className="flex items-center" tabIndex={0}>
-            <CircleHelp aria-label={t.autoRead.hint} size={13} className="text-muted" />
+          {DOT}
+          <Tip content={t.autoRead.liveHint} className="flex-none" tabIndex={0}>
+            {t.autoRead.live(live)}
           </Tip>
-          {readAt !== null && <span>{t.autoRead.last(formatDateTime(readAt))}</span>}
         </>
-      ) : (
-        <span>{t.autoRead.off}</span>
       )}
-      <button
-        type="button"
-        onClick={() => navigate("settings")}
-        className="cursor-pointer text-(--accent-text) hover:underline"
-      >
-        {t.autoRead.settings}
-      </button>
-    </div>
-  )
-}
-
-export function NoticeBar({ uid }: { uid: number }) {
-  const notice = useWishStore(s => s.notice)
-  if (!notice) return null
-  const lines = noticeLines(notice, uid)
-  return (
-    <div
-      role="status"
-      className="glass flex items-center gap-2.5 rounded-[10px] border border-border bg-surface py-2 pr-2 pl-3.5 text-[13px]"
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {lines.map((line, index) => (
-          <span key={line} className={cn(index > 0 && "text-[12px] text-muted")}>
-            {line}
-          </span>
-        ))}
-      </span>
-      {notice.kind === "export" && (
-        <button
-          type="button"
-          onClick={() => void revealFile(notice.path).catch(() => {})}
-          className={NOTICE_BUTTON}
+      {DOT}
+      {autoRead ? (
+        <Tip
+          content={
+            readAt === null
+              ? t.autoRead.hint
+              : `${t.autoRead.last(formatDateTime(readAt))}\n${t.autoRead.hint}`
+          }
+          className="truncate"
+          tabIndex={0}
         >
-          {t.notice.reveal}
-        </button>
+          {readAt === null
+            ? t.autoRead.never
+            : t.autoRead.last(`${formatMonthDay(readAt)} ${formatTime(readAt)}`)}
+        </Tip>
+      ) : (
+        <>
+          <span className="truncate">{t.autoRead.off}</span>
+          {DOT}
+          <button type="button" onClick={() => navigate("settings", "wishes")} className={LINK}>
+            {t.autoRead.turnOn}
+          </button>
+        </>
       )}
-      {notice.kind === "import" && notice.misfiled > 0 && <FixButton />}
-      <button
-        type="button"
-        aria-label={t.notice.close}
-        onClick={() => useWishStore.getState().setNotice(null)}
-        className="flex size-7 flex-none cursor-pointer items-center justify-center rounded-[6px] text-muted hover:bg-default/60"
-      >
-        <X aria-hidden size={15} />
-      </button>
-    </div>
+    </>
   )
 }
 
-const NOTICE_BUTTON =
-  "h-8 flex-none cursor-pointer rounded-[8px] border border-border px-3 text-[12px] hover:bg-default/60 disabled:cursor-default disabled:opacity-60"
+/** What an import, export or refiling just did, till closed. */
+export function RecordsNotice({ uid }: { uid: number }) {
+  const notice = useWishStore(s => s.notice)
+  const masked = useAppearanceStore(s => s.maskUid)
+  if (!notice) return null
+  const [first, ...rest] = noticeLines(notice, uid, masked)
+  return (
+    <Notice
+      tone={notice.kind === "error" ? "err" : "ok"}
+      title={first}
+      detail={rest.length > 0 ? t.notice.rest(rest) : undefined}
+      actions={
+        notice.kind === "export" ? (
+          <Button
+            size="sm"
+            variant="tertiary"
+            onPress={() => void revealFile(notice.path).catch(() => {})}
+          >
+            {t.notice.reveal}
+          </Button>
+        ) : (
+          notice.kind === "import" && notice.misfiled > 0 && <FixButton />
+        )
+      }
+      onClose={() => useWishStore.getState().setNotice(null)}
+    />
+  )
+}
 
 /** Moves the records the import found on the wrong character banner to the right one. */
 function FixButton() {
@@ -189,19 +222,22 @@ function FixButton() {
     }
   }
   return (
-    <button type="button" disabled={busy} onClick={() => void fix()} className={NOTICE_BUTTON}>
+    <Button size="sm" variant="tertiary" isDisabled={busy} onPress={() => void fix()}>
       {t.notice.fix}
-    </button>
+    </Button>
   )
 }
 
-function noticeLines(notice: WishNotice, uid: number): string[] {
+function noticeLines(notice: WishNotice, uid: number, masked: boolean): string[] {
   switch (notice.kind) {
     case "import": {
       const lines: string[] = []
       for (const result of notice.results) {
-        if (result.uid === uid) lines.unshift(t.notice.imported(result.added, result.known))
-        else lines.push(t.notice.importedOther(maskUid(result.uid), result.added))
+        if (result.uid !== uid) {
+          lines.push(t.notice.importedOther(shownUid(result.uid, masked), result.added))
+        } else {
+          lines.unshift(t.notice.imported(result.added, result.known))
+        }
       }
       const unknown = notice.results.reduce((sum, r) => sum + r.unknownItems, 0)
       const otherBanners = notice.results.reduce((sum, r) => sum + r.otherBanners, 0)

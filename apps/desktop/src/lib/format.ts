@@ -227,3 +227,7 @@ export function maskUid(uid: number) {
   const digits = String(uid)
   return digits.charAt(0) + "•".repeat(digits.length - 1)
 }
+
+export function shownUid(uid: number, masked: boolean) {
+  return masked ? maskUid(uid) : String(uid)
+}

@@ -12,6 +12,7 @@ import {
   Library,
   PictureInPicture2,
   Settings,
+  SlidersHorizontal,
   Sparkles,
   Sword,
   Users,
@@ -21,6 +22,7 @@ import { RollReset } from "@/components/RollingNumber"
 import { GameLaunchButton } from "@/features/launcher/GameLaunchButton"
 import { DeviceBadge } from "@/features/settings/Devices"
 import { SyncShade } from "@/features/sync/SyncCard"
+import { StaleDot } from "@/features/wishes/StaleWishes"
 import { text } from "@/i18n"
 import { setWindowTitle } from "@/lib/backend"
 import { cn } from "@/lib/cn"
@@ -42,6 +44,7 @@ export const NAV_ICONS = {
   materials: Backpack,
   collection: Library,
   wishes: Sparkles,
+  gear: SlidersHorizontal,
   planner: ClipboardList,
   video: Clapperboard,
   settings: Settings,
@@ -204,6 +207,7 @@ function SideMenu({ page }: { page: PageKey }) {
             >
               <Icon size={17} aria-hidden />
               {p.label}
+              {!receiver && p.key === "wishes" && <StaleDot />}
             </button>
           </div>
         )

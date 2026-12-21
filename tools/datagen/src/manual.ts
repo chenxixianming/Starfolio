@@ -3,6 +3,17 @@
 
 type City = { name: string; offerings: number[] }
 
+// Kongying Tavern uses the same numbered item names as the Chinese game table.
+export const spincrystalText = {
+  name: "旋曜玉帛",
+  shop: "「周游壶灵」购买获取",
+  label: /【(旋曜玉帛·其[零一二三四五六七八九十百]+)】/g,
+  reference: /（ID：(\d+)）/g,
+}
+
+// What miao-plugin calls a twin.
+export const twinName = "空"
+
 // The game calls each twin just Traveler, whatever the element.
 export const travelerNames: Record<string, string> = {
   TravelerAnemo: "旅行者（风元素）",
@@ -173,8 +184,9 @@ export type AnecdoteGuide = {
  * Every anecdote's place, and for the hidden ones what brings them on, by the game's id. Drawn
  * from the Bilibili creator 栖霆杨's "原神游逸旅闻"
  * (https://www.bilibili.com/toy/genshin-travelers-tales), which the author let us use with credit
- * on 2026-11-21; written in our own words. New anecdotes are added here once that page has them.
- * Times of day and the chains the game's table has come from the table instead.
+ * on 2026-11-21; written in our own words, but every entry must keep the meaning of the author's
+ * text: check the original before rewording one, including in copy reviews. New anecdotes are
+ * added here once that page has them. Times of day and the chains the game's table has come from the table instead.
  */
 export const anecdoteGuide: Record<number, AnecdoteGuide> = {
   100001: { place: "蒙德城" },
@@ -253,17 +265,17 @@ export const anecdoteGuide: Record<number, AnecdoteGuide> = {
   103002: { place: "蒙德城 · 天使的馈赠" },
   103101: { place: "稻妻城 · 秋沙钱汤" },
   103102: { place: "稻妻城 · 秋沙钱汤" },
-  103201: { place: "纳塔的合成台", trigger: "用过合成台以后" },
-  103301: { place: "纳塔的合成台", trigger: "用过合成台以后" },
+  103201: { place: "纳塔的合成台", trigger: "使用合成台后" },
+  103301: { place: "纳塔的合成台", trigger: "使用合成台后" },
   103401: {
     place: "纳塔的冒险家协会",
-    trigger: "找凯瑟琳说过话以后",
-    unsure: "用桑多涅去找凯瑟琳，可能就碰不到这条",
+    trigger: "与凯瑟琳对话后",
+    unsure: "使用桑多涅与凯瑟琳对话时，可能不会出现",
   },
   103501: {
     place: "纳塔的冒险家协会",
-    trigger: "找凯瑟琳说过话以后",
-    unsure: "用桑多涅去找凯瑟琳，可能就碰不到这条",
+    trigger: "与凯瑟琳对话后",
+    unsure: "使用桑多涅与凯瑟琳对话时，可能不会出现",
   },
   103601: { place: "伦波岛 · 叮铃哐啷蛋卷工坊" },
   103602: { place: "伦波岛 · 叮铃哐啷蛋卷工坊" },
@@ -293,17 +305,17 @@ export const anecdoteGuide: Record<number, AnecdoteGuide> = {
   104801: { place: "伦波岛 · 那夏镇" },
   104901: {
     place: "伦波岛 · 那夏镇 · 冒险家协会",
-    trigger: "找凯瑟琳说过话以后",
-    unsure: "用桑多涅去找凯瑟琳，可能就碰不到这条",
+    trigger: "与凯瑟琳对话后",
+    unsure: "使用桑多涅与凯瑟琳对话时，可能不会出现",
   },
-  105001: { place: "伦波岛 · 那夏镇 · 合成台", trigger: "用过合成台以后" },
+  105001: { place: "伦波岛 · 那夏镇 · 合成台", trigger: "使用合成台后" },
   105101: {
     place: "伦波岛 · 那夏镇 · 伏尼契商会（地图上的钻石图标）",
-    trigger: "找商会员工说过话以后",
+    trigger: "与商会员工对话后",
   },
-  105201: { place: "伦波岛 · 那夏镇 · 秘谜书屋", trigger: "找书屋店主说过话以后" },
-  105301: { place: "帕哈岛 · 秘境「霜凝的机枢」", trigger: "进这个圣遗物秘境、消耗体力，出来以后" },
-  105401: { place: "帕哈岛 · 秘境「霜凝的机枢」", trigger: "进这个圣遗物秘境、消耗体力，出来以后" },
+  105201: { place: "伦波岛 · 那夏镇 · 秘谜书屋", trigger: "与书屋店主对话后" },
+  105301: { place: "帕哈岛 · 秘境「霜凝的机枢」", trigger: "在此圣遗物秘境消耗体力并离开后" },
+  105401: { place: "帕哈岛 · 秘境「霜凝的机枢」", trigger: "在此圣遗物秘境消耗体力并离开后" },
   105501: { place: "梅洛彼得堡" },
   105601: { place: "沉玉谷·上谷" },
   105701: { place: "伦波岛 · 叮铃哐啷蛋卷工坊" },
@@ -322,29 +334,29 @@ export const anecdoteGuide: Record<number, AnecdoteGuide> = {
     quest: { id: 16011, name: "法尔伽的传说任务「致予远征之人」（天狼之章第一幕）" },
   },
   106802: { place: "蒙德城", after: [106801] },
-  106901: { place: "伦波岛 · 那夏镇 · 合成台", trigger: "用过合成台以后" },
+  106901: { place: "伦波岛 · 那夏镇 · 合成台", trigger: "使用合成台后" },
   107001: {
     place: "伦波岛 · 那夏镇 · 冒险家协会",
-    trigger: "找凯瑟琳说过话以后",
-    unsure: "用桑多涅去找凯瑟琳，可能就碰不到这条",
+    trigger: "与凯瑟琳对话后",
+    unsure: "使用桑多涅与凯瑟琳对话时，可能不会出现",
   },
   107101: {
     place: "聚所共建·西风戍垒台阶下",
-    trigger: "跟聚所说过话以后",
-    unsure: "可能要先记录「诺艾尔·剑术」",
+    trigger: "与聚所对话后",
+    unsure: "可能需先记录「诺艾尔·剑术」",
   },
-  107201: { place: "伦波岛 · 那夏镇 · 秘谜书屋", trigger: "找书屋店主说过话以后" },
+  107201: { place: "伦波岛 · 那夏镇 · 秘谜书屋", trigger: "与书屋店主对话后" },
   107301: {
     place: "烟硌山峰 · 秘境「月童的库藏」",
-    trigger: "进这个圣遗物秘境、消耗体力，出来以后",
+    trigger: "在此圣遗物秘境消耗体力并离开后",
   },
-  107401: { place: "聚所共建·西风戍垒", trigger: "跟聚所说过话以后" },
+  107401: { place: "聚所共建·西风戍垒", trigger: "与聚所对话后" },
   107501: { place: "蒙德城", quest: { id: 6017, name: "魔神任务「真实之月」（空月之歌第八幕）" } },
   107601: {
     place: "蒙德城",
-    trigger: "找凯瑟琳说过话以后",
+    trigger: "与凯瑟琳对话后",
     after: [107501],
-    unsure: "用桑多涅去找凯瑟琳，可能就碰不到这条",
+    unsure: "使用桑多涅与凯瑟琳对话时，可能不会出现",
   },
   107701: { place: "至冬堡" },
   107801: {
@@ -352,26 +364,26 @@ export const anecdoteGuide: Record<number, AnecdoteGuide> = {
     quest: { id: 76117, name: "世界任务「曾抛弃过去的人」" },
     owns: "Jahoda",
   },
-  107901: { place: "老庭院餐厅里面" },
+  107901: { place: "老庭院餐厅内" },
   108001: { place: "至冬堡的商店（地图上的钻石图标）" },
   108101: { place: "科洛列夫茨基剧院" },
   108102: { place: "科洛列夫茨基剧院外", after: [108101] },
   108103: { place: "至冬堡", after: [108101] },
   108104: { place: "至冬堡", after: [108103] },
-  108201: { place: "老庭院餐厅里面" },
+  108201: { place: "老庭院餐厅内" },
   108301: {
     place: "至冬堡的冒险家协会",
-    trigger: "找凯瑟琳说过话以后",
-    tip: "别用桑多涅去找凯瑟琳，否则碰不到这条",
+    trigger: "与凯瑟琳对话后",
+    tip: "请使用桑多涅以外的角色与凯瑟琳对话",
   },
   108401: { place: "科洛列夫茨基剧院门口", trigger: "路过时" },
-  108501: { place: "科洛列夫茨基剧院里面", trigger: "在剧院里面走动时" },
+  108501: { place: "科洛列夫茨基剧院内", trigger: "在剧院内走动时" },
   108601: { place: "科洛列夫茨基剧院门口", trigger: "路过时", after: [108401] },
   108701: { place: "首领「游雪的护刃」附近", trigger: "路过首领附近时" },
   108801: { place: "首领「游雪的护刃」附近", trigger: "路过首领附近时" },
-  108901: { place: "秘境「逆悬的冰河」", trigger: "进这个圣遗物秘境、消耗体力，出来以后" },
-  109001: { place: "秘境「逆悬的冰河」", trigger: "进这个圣遗物秘境、消耗体力，出来以后" },
-  109101: { place: "秘境「荒坠的圣迹」", trigger: "进这个天赋书秘境、消耗体力，出来以后" },
+  108901: { place: "秘境「逆悬的冰河」", trigger: "在此圣遗物秘境消耗体力并离开后" },
+  109001: { place: "秘境「逆悬的冰河」", trigger: "在此圣遗物秘境消耗体力并离开后" },
+  109101: { place: "秘境「荒坠的圣迹」", trigger: "在此天赋书秘境消耗体力并离开后" },
   109201: { place: "列车总站", trigger: "在站台用「灰眸」召唤列车后" },
   109301: { place: "列车总站", trigger: "在站台用「灰眸」召唤列车后" },
   109401: { place: "凝露镇", trigger: "用「灰眸」召唤列车后" },
@@ -382,6 +394,122 @@ export const anecdoteGuide: Record<number, AnecdoteGuide> = {
     after: [109501],
   },
   109701: { place: "海屑镇", trigger: "到达达利亚家门口时", after: [109501] },
+}
+
+/** What an account needs before a quest can be taken. */
+export type QuestNeed = {
+  /** Characters the account has to have, by GOOD key. */
+  characters?: string[]
+  /** True when any one of them will do. */
+  any?: true
+  /** The level they have to be. */
+  level?: number
+  /** The friendship level they have to be at. */
+  friendship?: number
+  /** It waits after the quest before it: 7 days, for the weekly reset, or for the next day. */
+  wait?: "sevenDays" | "weekly" | "daily"
+}
+
+const atLevel70 = (character: string): QuestNeed => ({ characters: [character], level: 70 })
+const intelGatherer: QuestNeed = { characters: ["Nefer", "Jahoda"], any: true }
+const linnea = (friendship: number, quests: number[]) =>
+  Object.fromEntries(quests.map(id => [id, { characters: ["Linnea"], friendship }]))
+const waiting = (wait: QuestNeed["wait"], quests: number[]) =>
+  Object.fromEntries(quests.map(id => [id, { wait }]))
+
+/**
+ * What world quests need, by main quest id. The game's tables no longer say, so this is written by
+ * hand: only facts that two of the Genshin Impact Wiki (Fandom), the BWIKI (wiki.biligame.com/ys),
+ * the game's own text and tables, official posts and guides agree on.
+ */
+export const questNeeds: Record<number, QuestNeed> = {
+  // Witch's Homework and Witch's Revelation: the game's text says to have the character at Lv. 70;
+  // the wikis name whose each is.
+  10003: atLevel70("Fischl"),
+  10004: atLevel70("Mona"),
+  10005: atLevel70("Albedo"),
+  10006: atLevel70("Durin"),
+  10007: atLevel70("Venti"),
+  10008: atLevel70("Razor"),
+  10009: atLevel70("Sucrose"),
+  10010: atLevel70("Klee"),
+  70074: atLevel70("Varka"),
+  70092: atLevel70("Prune"),
+  70096: atLevel70("Lohen"),
+  76159: atLevel70("Nicole"),
+  74692: atLevel70("Diona"),
+  74693: atLevel70("Cyno"),
+  74694: atLevel70("Beidou"),
+  74695: atLevel70("Wriothesley"),
+  74696: atLevel70("Qiqi"),
+  74697: atLevel70("YumemizukiMizuki"),
+  74698: atLevel70("YaeMiko"),
+  // Started in the world with the character in the party (both wikis).
+  76069: { characters: ["Varka"] },
+  76076: { characters: ["Flins", "Illuga"], any: true },
+  76087: { characters: ["Flins"] },
+  // Started by reaching a friendship level with the character (both wikis).
+  71163: { characters: ["Zibai"], friendship: 6 },
+  // Linnea's Naturalist Archive: plant, mineral and animal research, each kind's special lecture
+  // after its four, open at her friendship levels 1, 3 and 5 (the game's text, Fandom). Special
+  // Research: Melusine? follows Animal Research: Frostfin Whales (both wikis).
+  ...linnea(1, [76198, 76199, 76200, 76201, 76170]),
+  ...linnea(3, [76194, 76195, 76196, 76197, 76171]),
+  ...linnea(5, [76189, 76190, 76191, 76192, 76172, 76193]),
+  // Intel quests: only members of the Curatorium of Secrets gather intel (the game's text, both
+  // wikis); the last three are each one's own, then both's.
+  76042: intelGatherer,
+  76043: intelGatherer,
+  76044: intelGatherer,
+  76114: intelGatherer,
+  76115: intelGatherer,
+  76077: { characters: ["Nefer"] },
+  76117: { characters: ["Jahoda"] },
+  76129: { characters: ["Nefer", "Jahoda"] },
+  // Started by one's intel gathering on a resident (both wikis).
+  76126: { characters: ["Jahoda"] },
+  76138: { characters: ["Nefer"] },
+  76139: { characters: ["Nefer"] },
+  76153: { characters: ["Jahoda"] },
+  // Silvermoon Hall: Selenic Chronicles (both wikis).
+  ...waiting(
+    "sevenDays",
+    [
+      76035, 76036, 76029, 76030, 76031, 76051, 76054, 76050, 76049, 76060, 76052, 76118, 76120,
+      76121, 76119, 76123,
+    ],
+  ),
+  // Secret Tsarist Assignment (the game's text, Fandom; which quests are its, by their tag
+  // MAINQUEST_TAG_SNEZ_QUEEN and their rewards).
+  ...waiting(
+    "weekly",
+    [
+      77665, 77666, 77667, 77668, 77669, 77681, 77682, 77683, 77684, 77685, 77686, 77689, 77690,
+      77691, 77692, 77693, 77694,
+    ],
+  ),
+  // Palace Maid's Discipline: six quests that take six calendar days (the official post, Fandom).
+  ...waiting("daily", [77260, 77261, 77262, 77263, 77264]),
+}
+
+/**
+ * What to call the world quests that the game ties together with a mainQuestTag: its text names the
+ * first two series, and the third after the system whose places its quests open and complete.
+ */
+export const questSeries: Record<string, string> = {
+  MAINQUEST_TAG_FLOWERLAND: "伴月纪闻",
+  MAINQUEST_TAG_SNEZ_QUEEN: "冰宫密令",
+  MAINQUEST_TAG_THESPIA: "聚所",
+}
+
+/**
+ * Sandrone's tea parties: the world quests whose quest menu shows the tea table item (`item`).
+ * Their text says to seat her at it, and their steps call it her tea party.
+ */
+export const teaParties: { item: number; series: string; needs: QuestNeed } = {
+  item: 220132,
+  series: "桑多涅的茶会",
+  needs: { characters: ["Sandrone"] },
 }
 
 /**
@@ -501,7 +629,7 @@ export const recipeSources: Record<number, string> = {
   3903: "脉动联动：游戏邮件全服发放（2026年1月14日截止）",
   3904: "肯德基联动：游戏邮件全服发放；或国服联动兑换码所得「乔装晚宴的邀请函」（均于2025年7月30日截止）",
   3905: "肯德基联动：游戏邮件全服发放；或国服联动兑换码所得「乔装晚宴的邀请函」（均于2025年7月30日截止）",
-  3906: "瑞幸咖啡联动，食谱获取方式待确认",
+  3906: "瑞幸咖啡联动：游戏邮件全服发放（预计2027年1月20日截止）；或瑞幸 App 抽奖获得",
   4002: "活动「异乡食记」奖励（2021年4月1日截止）",
   4101: "传说任务「料理对决」中获得",
   4102: "传说任务「向蒙德进发」中获得",
@@ -531,11 +659,45 @@ export const recipeSources: Record<number, string> = {
   5101: "庆云顶上空浮岛的华丽的宝箱获得",
   5502: "纳塔六个部族的部族声望均达到 4 级获得",
 }
+
+/**
+ * Where furnishings are obtained that the game data names no source for, by furnishing id: only
+ * those known to have been given out.
+ */
+export const furnishingSources: Record<number, string> = {
+  362220: "必胜客联动活动获取",
+  363105: "Google Play 礼品卡活动获取",
+  371129: "购买 3.3 版本纪行·珍珠之歌获取",
+  374203: "Google Play 礼品卡活动获取",
+  374311: "Google Play 礼品卡活动获取",
+}
+
+type WishBanner = {
+  Version: string
+  Order: number
+  From: string
+  To: string
+  Type: number
+  Name: string
+  UpOrangeList: string[]
+  UpPurpleList: string[]
+}
+
+/**
+ * Event wish banners Snap.Metadata does not have yet, in its GachaEvent's fields but with the
+ * featured items by Chinese name. From the game's wish notices. Generation fails once
+ * Snap.Metadata has the same half of the version: remove them then.
+ */
+export const wishBanners: WishBanner[] = []
+
 /**
  * The English of each Chinese text above that is written out, for generated/en/. The game's own
  * English where the game has the same text or its parts.
  */
 export const translations: Record<string, string> = {
+  "Google Play 礼品卡活动获取": "Obtained from the Google Play gift card promotion",
+  必胜客联动活动获取: "Obtained from the Pizza Hut collaboration",
+  "购买 3.3 版本纪行·珍珠之歌获取": "Obtained by purchasing the Gnostic Chorus in Version 3.3",
   "旅行者（风元素）": "Traveler (Anemo)",
   "旅行者（岩元素）": "Traveler (Geo)",
   "旅行者（雷元素）": "Traveler (Electro)",
@@ -551,6 +713,10 @@ export const translations: Record<string, string> = {
   纳塔: "Natlan",
   挪德卡莱: "Nod-Krai",
   至冬: "Snezhnaya",
+  伴月纪闻: "Selenic Chronicles",
+  冰宫密令: "Secret Tsarist Assignment",
+  桑多涅的茶会: "Sandrone's Tea Party",
+  聚所: "Meeting Point",
   忍冬之树: "Frostbearing Tree",
   神樱眷顾: "Sacred Sakura's Favor",
   流明石触媒: "Lumenstone Adjuvant",
@@ -609,10 +775,10 @@ export const translations: Record<string, string> = {
   "蒙德城 · 天使的馈赠": "Mondstadt · Angel's Share",
   "稻妻城 · 秋沙钱汤": "Inazuma City · Aisa Bathhouse",
   纳塔的合成台: "A Crafting Bench in Natlan",
-  用过合成台以后: "After using the Crafting Bench",
+  使用合成台后: "After using the Crafting Bench",
   纳塔的冒险家协会: "The Adventurers' Guild in Natlan",
-  找凯瑟琳说过话以后: "After talking to Katheryne",
-  "用桑多涅去找凯瑟琳，可能就碰不到这条":
+  与凯瑟琳对话后: "After talking to Katheryne",
+  "使用桑多涅与凯瑟琳对话时，可能不会出现":
     "If you talk to Katheryne as Sandrone, this one may not appear",
   "伦波岛 · 叮铃哐啷蛋卷工坊": "Lempo Isle · Clink-Clank Krumkake Craftshop",
   "伦波岛 · 那夏镇 · 旗舰酒馆": "Lempo Isle · Nasha Town · The Flagship",
@@ -627,11 +793,11 @@ export const translations: Record<string, string> = {
   "伦波岛 · 那夏镇 · 合成台": "Lempo Isle · Nasha Town · Crafting Bench",
   "伦波岛 · 那夏镇 · 伏尼契商会（地图上的钻石图标）":
     "Lempo Isle · Nasha Town · Voynich Guild (the diamond icon on the map)",
-  找商会员工说过话以后: "After talking to a Guild employee",
+  与商会员工对话后: "After talking to a Guild employee",
   "伦波岛 · 那夏镇 · 秘谜书屋": "Lempo Isle · Nasha Town · Mimisbrunnr Books",
-  找书屋店主说过话以后: "After talking to the bookstore owner",
+  与书屋店主对话后: "After talking to the bookstore owner",
   "帕哈岛 · 秘境「霜凝的机枢」": 'Paha Isle · Domain "Frostladen Machinery"',
-  "进这个圣遗物秘境、消耗体力，出来以后":
+  在此圣遗物秘境消耗体力并离开后:
     "After spending Original Resin in this Domain of Blessing and leaving",
   梅洛彼得堡: "Fortress of Meropide",
   沉玉谷·上谷: "Chenyu Vale: Upper Vale",
@@ -641,29 +807,29 @@ export const translations: Record<string, string> = {
   "法尔伽的传说任务「致予远征之人」（天狼之章第一幕）":
     'Varka\'s Story Quest "To Those Who Embark on the Expedition" (Lupus Majoris Chapter, Act I)',
   聚所共建·西风戍垒台阶下: "Joint Meeting Point Construction: Favonius Keep, below the steps",
-  跟聚所说过话以后: "After talking to someone at the Meeting Point",
-  "可能要先记录「诺艾尔·剑术」": '"Noelle: Bladework" may need to be recorded first',
+  与聚所对话后: "After talking to the Meeting Point",
+  "可能需先记录「诺艾尔·剑术」": '"Noelle: Bladework" may need to be recorded first',
   "烟硌山峰 · 秘境「月童的库藏」": 'Ashveil Peak · Domain "Moonchild\'s Treasures"',
   "魔神任务「真实之月」（空月之歌第八幕）":
     'Archon Quest "True Moon" (Song of the Welkin Moon, Act VIII)',
   至冬堡: "Snezhnograd",
   "世界任务「曾抛弃过去的人」": 'World Quest "They Who Abandoned the Past"',
-  老庭院餐厅里面: "Inside Podvorye Restaurant",
+  老庭院餐厅内: "Inside Podvorye Restaurant",
   "至冬堡的商店（地图上的钻石图标）": "A shop in Snezhnograd (the diamond icon on the map)",
   科洛列夫茨基剧院: "The Korolevskiy Theater",
   科洛列夫茨基剧院外: "Outside The Korolevskiy Theater",
   至冬堡的冒险家协会: "The Adventurers' Guild in Snezhnograd",
-  "别用桑多涅去找凯瑟琳，否则碰不到这条":
+  请使用桑多涅以外的角色与凯瑟琳对话:
     "Do not talk to Katheryne as Sandrone, or this one does not appear",
   科洛列夫茨基剧院门口: "At the door of The Korolevskiy Theater",
   路过时: "When passing by",
-  科洛列夫茨基剧院里面: "Inside The Korolevskiy Theater",
-  在剧院里面走动时: "When walking around inside the theater",
+  科洛列夫茨基剧院内: "Inside The Korolevskiy Theater",
+  在剧院内走动时: "When walking around inside the theater",
   "首领「游雪的护刃」附近": 'Near the boss "Guardian Blade of Drifting Snow"',
   路过首领附近时: "When passing near the boss",
   "秘境「逆悬的冰河」": 'Domain "Inverted Glacier"',
   "秘境「荒坠的圣迹」": 'Domain "Relics of the Fallen Grace"',
-  "进这个天赋书秘境、消耗体力，出来以后":
+  在此天赋书秘境消耗体力并离开后:
     "After spending Original Resin in this Domain of Mastery and leaving",
   列车总站: "Central Station",
   "在站台用「灰眸」召唤列车后": "After calling the train with the Eye of Graeae at the platform",
@@ -723,6 +889,8 @@ export const translations: Record<string, string> = {
   在望舒客栈的厨房调查获得: "Investigate a spot in the Wangshu Inn kitchen",
   "魔神任务「留云」中获得": 'Obtained during the Archon Quest "Custodian of Clouds"',
   "世界任务「秘谷侠隐」中获得": 'Obtained during the World Quest "Shrouded Vale, Hidden Hero"',
+  "世界任务「宫廷女仆的自我修养」中获得":
+    'Obtained during the World Quest "Palace Maid\'s Discipline"',
   "完成游逸旅闻「嘉明·好好味」获得": 'Reward from the Anecdote "Gaming: Yummy!"',
   "世界任务「将夜晚放还于夜晚」中，雷格巴旁的宝箱获得":
     'From the chest beside Legba during the World Quest "To the Night, What is the Night\'s"',
@@ -806,9 +974,6 @@ export const translations: Record<string, string> = {
   白桦雪葬地入口处的精致的宝箱获得:
     "From an Exquisite Chest at the entrance of White Birch Snowgrave",
   至冬的精致的宝箱获得: "From an Exquisite Chest in Snezhnaya",
-  "世界任务「宫廷女仆的自我修养」中获得": "During the World Quest “Palace Maid's Discipline”",
-  "瑞幸咖啡联动，食谱获取方式待确认":
-    "Luckin Coffee collaboration, recipe availability unconfirmed",
   新基捷城的精致的宝箱获得: "From an Exquisite Chest in Novokitezhgrad",
   "新基捷城市区：完成弗拉斯特的挑战后的第二个奖励宝箱获得":
     "From the second reward chest of Vlast's challenge (Downtown Novokitezhgrad)",
@@ -816,6 +981,8 @@ export const translations: Record<string, string> = {
     "KFC collab: in-game mail to all players (until Aug 28, 2024)",
   "网页活动「提瓦特心意速递」奖励（2024年10月7日截止，无其他途径）":
     'Reward from the web event "Teyvat\'s Special Delivery" (until Oct 7, 2024; no other source)',
+  "瑞幸咖啡联动：游戏邮件全服发放（预计2027年1月20日截止）；或瑞幸 App 抽奖获得":
+    "Luckin Coffee collab: in-game mail to all players (estimated until Jan 20, 2027), or the prize draw in the Luckin app",
   "脉动联动：游戏邮件全服发放（2026年1月14日截止）":
     "Mizone collab: in-game mail to all players (until Jan 14, 2026)",
   "肯德基联动：游戏邮件全服发放；或国服联动兑换码所得「乔装晚宴的邀请函」（均于2025年7月30日截止）":
@@ -1007,7 +1174,106 @@ export const standardFiveStars = [
   "阿莫斯之弓",
 ]
 
-// Snap.Metadata's pinned GachaEvent stops at 7.2. Match its first-phase convention
+/**
+ * What GGArtifact's builds pick pieces by where miao-plugin's default entry is not the build's way
+ * to play, by GGArtifact's build id: another entry of the character's, by its title, or "weights"
+ * for the build's own stat weights.
+ */
+export const gearEntries: Record<string, string> = {
+  // 茜特菈莉, 烬城勇者绘卷
+  EB7CPkm: "weights",
+  // 茜特菈莉, 千岩牢固
+  EB6ymmG: "weights",
+  // 茜特菈莉, 烬城勇者绘卷
+  EB7CPu8: "Q释放融化伤害",
+  // 恰斯卡, 翠绿之影
+  "DuU-PN8": "E追影弹伤害",
+  // 爱诺, 纺月的夜歌
+  Fwtnzqm: "满辉绽放伤害",
+  // 爱诺, 教官
+  FwtZU5m: "满辉绽放伤害",
+  // 闲云, 长夜之誓
+  B_QWXIm: "E三段跳冲击波伤害",
+  // 伊安珊, 烬城勇者绘卷
+  EvhRG0G: "动能标示攻击力最多提升",
+  // 莱欧斯利, 逐影猎人
+  B7YBeLO: "一轮普攻5A接重击",
+  // 绮良良, 深林的记忆
+  AOzwYGm: "护盾最大吸收量",
+  // 夜兰, 绝缘之旗印
+  "7UixGOu": "Q协同单段伤害",
+  // 纳西妲, 深林的记忆
+  "8xrSooG": "灭净三业·蔓激化",
+  // 迪希雅, 乐园遗落之花
+  "9z1oNNG": "weights",
+  // 迪希雅, 千岩牢固
+  "9z1cYXm": "weights",
+  // 卡维, 乐园遗落之花
+  A6LrIxO: "Q后绽放伤害",
+  // 伊法, 翠绿之影
+  FCJP9NW: "扩散反应伤害",
+  // 神里绫人, 来歆余响
+  "4R7vMUu": "E后瞬水剑三段伤害",
+  // 八重神子, 黄金剧团
+  "14w-xy8": "叄阶杀生樱伤害",
+  // 托马, 乐园遗落之花
+  "2OlNo7e": "weights",
+  // 珊瑚宫心海, 乐园遗落之花
+  "3ZFlYfu": "weights",
+  // 枫原万叶, 翠绿之影
+  "37JYT3m": "扩散反应伤害",
+  // 温迪, 翠绿之影
+  "3GdbRJm": "扩散反应伤害",
+  // 砂糖, 翠绿之影
+  "4HpwHW0": "扩散反应伤害",
+  // 安柏, 昔日宗室之仪
+  "2679SmG": "weights",
+  // 布伦妮, 翠绿之影
+  Jj0rLZm: "weights",
+  // 布伦妮, 天之美赐
+  Jj10PaG: "weights",
+}
+
+/** The Energy Recharge some of GGArtifact's builds want where the estimate is off, by build id. */
+export const gearErFloors: Record<string, number> = {
+  // 八重神子, 黄金剧团
+  "14w-xy8": 120,
+  // 八重神子, 影中沉凝的幻灭
+  "14x4IEO": 120,
+  // 八重神子, 炉火融炼之心
+  "14x533O": 120,
+  // 雷电将军, 绝缘之旗印
+  "72moNbu": 250,
+  // 香菱, 绝缘之旗印
+  "7C4rJPe": 180,
+  // 旅行者, 深林的记忆
+  "8MbGvoG": 180,
+  // 班尼特, 昔日宗室之仪
+  "3iZg9WG": 200,
+  // 莫娜, 昔日宗室之仪
+  "5J0AsGG": 180,
+  // 莫娜, 千岩牢固
+  "5J07QXm": 180,
+  // 行秋, 绝缘之旗印
+  "5beKcfe": 180,
+  // 诺艾尔, 华馆梦醒形骸记
+  "5kyGh0O": 120,
+  // 诺艾尔, 逐影猎人
+  "5kyTf5O": 120,
+  // 奥黛塔, 炉火融炼之心
+  J_f7VZO: 120,
+}
+
+/** What tells two of a character's builds with one set apart, by GGArtifact's build id. */
+export const gearRoles: Record<string, "damage" | "support" | "recharge"> = {
+  EB7CPkm: "support",
+  EB7CPu8: "damage",
+  FnZeWYG: "support",
+  FnZeWhe: "damage",
+  J_f7VZO: "damage",
+  J_f7Vfe: "recharge",
+}
+// Fallback for a metadata snapshot missing 7.3 banners. Match its first-phase convention
 // (the start of maintenance in UTC+8) and keep the two character events separate.
 // https://genshin.hoyoverse.com/en/news/detail/168308
 export function phaseOne73(language: string) {

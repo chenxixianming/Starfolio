@@ -30,6 +30,11 @@ Capture's crates:
 - [mhy-kcp](https://github.com/hashblen/mhy-kcp): Copyright (c) 2017 Zhang
   Cheng
 - [pktmon](https://github.com/emmachase/pktmon): Copyright (c) 2025 emmachase
+- [miao-plugin](https://github.com/yoimiya-kokomi/miao-plugin): Copyright (c) 2023
+  Yoimiya; the artifact score and the damage calculation are adapted from its
+  code, its stat weights and base stats are generated into the program's data, and
+  its rules for each character, weapon and artifact set (the `calc.js` files) are
+  built into the program
 
 ## Font
 
@@ -48,6 +53,8 @@ No licence here covers the following; none of it is in this repository:
   from the tables of
   [DimbreathBot/AnimeGameData](https://github.com/DimbreathBot/AnimeGameData),
   which has no licence and asks for credit;
+- the default artifact builds are generated from the build presets of
+  [GGArtifact](https://github.com/Anyrainel/GenshinTools), which has no licence;
 - every build ships the game client's keys (`gi.json`,
   and two RSA keys in `teyvatme-protocol`), which Teyvat.me Capture took from
   irminsul and auto-artifactarium and does not license.

@@ -2,6 +2,8 @@
 // Copyright (c) 2026 Capybara_sea
 
 import type { Game } from "./agdItems.ts"
+import { listedAchievement, triggerQuests } from "./collection.ts"
+import { type QuestNeed, questNeeds, questSeries, teaParties } from "./manual.ts"
 import { type CharacterRequirement, characterQuests, TEA_GUIDE } from "./questCharacters.ts"
 import { CLOSED_BY, EVENT_WINDOWS, questOverrides, VARIANTS } from "./questRules.ts"
 import { list, num, plain, type Raw } from "./tables.ts"
@@ -29,6 +31,10 @@ type QuestEntry = {
   quests: number[]
   /** Optional activities that can show progress but never gate completion. */
   progressOnly?: number[]
+  parts?: string[]
+  archived?: boolean
+  wait?: QuestNeed["wait"]
+  achievements?: number[]
   /** The hangout's chapter id, which the export's hangout endings are keyed by. */
   hangout?: number
   /** The series it belongs to with other entries of its kind, such as "Chapter I". */
@@ -50,6 +56,25 @@ type QuestEntry = {
 export type Quests = { quests: QuestEntry[]; questRulesVersion: number }
 
 /** ChapterExcelConfigData's style field, an obfuscated name that changes between versions. */
+const REPLAYED = "GHLBEJALIGG"
+const TAGGED_MINIMUM: Record<string, number> = {
+  MAINQUEST_TAG_FLOWERLAND: 17,
+  MAINQUEST_TAG_SNEZ_QUEEN: 19,
+  MAINQUEST_TAG_THESPIA: 26,
+}
+/** Sandrone's tea parties, as of 7.3. */
+const TEA_PARTY_MINIMUM = 16
+/** World quests that only MainQuestExcelConfigData's series field puts together, as of 7.3. */
+const LINKED_SERIES_MINIMUM = 9
+/** Entries with achievements; 239 as of 7.3. */
+const LINKED_MINIMUM = 230
+/** Titles of quests that are not played: tests, unreleased and unreferenced ones. */
+const MEETING_POINT_ORDER = [
+  76650, 76654, 76651, 76655, 76652, 76657, 76671, 76672, 76673, 76674, 76675, 76677, 76177, 76681,
+  77137, 77187, 77650, 77652, 77671, 77672, 77677, 77227, 77678, 77241, 77226, 77251,
+]
+
+/** Some names have two spaces before the act. */
 const STYLE = "HBFFDCCKNMK"
 const STYLES: Record<string, QuestKind> = {
   CHAPTER_STYLE_TYPE_AQ: "archon",
@@ -327,7 +352,25 @@ function nameSeries(entries: QuestEntry[], chinese: Map<QuestEntry, string>, inC
  * Puts each series' entries in their acts' order, in the places they take in the list, where all
  * the acts have a number: world quest chapters come in id order, which a finale can come early in.
  */
-function orderSeries(entries: QuestEntry[], acts: Map<QuestEntry, string>) {
+function nameLinked(entries: QuestEntry[], mainById: Map<number, Raw>) {
+  const groups = new Map<unknown, QuestEntry[]>()
+  for (const e of entries) {
+    const link = mainById.get(e.quests[0] ?? 0)?.series
+    if (e.kind !== "world" || e.series || !link) continue
+    groups.set(link, [...(groups.get(link) ?? []), e])
+  }
+  const linked = [...groups.values()].filter(members => members.length > 1)
+  for (const members of linked) for (const e of members) e.series = members[0]?.title
+  const found = linked.flat().length
+  if (found < LINKED_SERIES_MINIMUM)
+    throw new Error(`only ${found} linked world quests, expected ${LINKED_SERIES_MINIMUM}`)
+}
+
+/**
+ * Puts each series' entries in their ranks' order, in the places they take in the list, where all
+ * of them have one: world quest chapters come in id order, which a finale can come early in.
+ */
+function orderSeries(entries: QuestEntry[], rankOf: (e: QuestEntry) => number | undefined) {
   const places = new Map<string, number[]>()
   entries.forEach((e, i) => {
     if (e.series)
@@ -336,7 +379,7 @@ function orderSeries(entries: QuestEntry[], acts: Map<QuestEntry, string>) {
   for (const at of places.values()) {
     const ranked = at.map(i => ({
       e: entries[i] as QuestEntry,
-      rank: actRank(acts.get(entries[i] as QuestEntry) ?? ""),
+      rank: rankOf(entries[i] as QuestEntry),
     }))
     if (ranked.some(r => r.rank === undefined)) continue
     ranked.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
@@ -352,11 +395,15 @@ function orderSeries(entries: QuestEntry[], acts: Map<QuestEntry, string>) {
  * hangouts. Hidden, unplayed, repeatable and time-limited quests are left out.
  */
 export async function buildQuests(g: Game, characters: Map<string, number>): Promise<Quests> {
-  const [mainQuests, chapters] = await Promise.all([
+  const [mainQuests, chapters, achievements, moonTasks] = await Promise.all([
     g.table("MainQuestExcelConfigData.json"),
     g.table("ChapterExcelConfigData.json"),
+    g.table("AchievementExcelConfigData.json"),
+    g.table("FlowerLandReputationTaskExcelConfigData.json"),
   ])
   if (!chapters.some(row => STYLE in row)) throw new Error("ChapterExcelConfigData's style moved")
+  if (!mainQuests.some(row => row[REPLAYED] === true))
+    throw new Error("MainQuestExcelConfigData's mark of replayed quests moved")
   const played = (row: Raw) => {
     const title = g.chs(row.titleTextMapHash)
     return row.showType !== "QUEST_HIDDEN" && title !== "" && !UNUSED.test(title) && !row.repeatable
@@ -498,9 +545,43 @@ export async function buildQuests(g: Game, characters: Map<string, number>): Pro
   }
   worldEntries.sort((a, b) => a.first - b.first)
   entries.push(...worldEntries.map(({ entry }) => entry))
+  const orders: Record<string, number[]> = {
+    MAINQUEST_TAG_FLOWERLAND: moonTasks.map(row => Math.floor(num(row, "startQuestId") / 100)),
+    MAINQUEST_TAG_THESPIA: MEETING_POINT_ORDER,
+  }
+  const ranks = new Map<QuestEntry, number>()
+  for (const [tag, name] of Object.entries(questSeries)) {
+    const tagged = worldEntries.filter(({ first }) => mainById.get(first)?.mainQuestTag === tag)
+    if (tagged.length < (TAGGED_MINIMUM[tag] ?? 0))
+      throw new Error(`only ${tagged.length} quests of ${tag}, expected ${TAGGED_MINIMUM[tag]}`)
+    const order = orders[tag] ?? []
+    for (const { first, entry } of tagged) {
+      entry.series = g.manual(name)
+      // The tag wins over the title.
+      chinese.delete(entry)
+      // Those the order does not know, or all where there is none, stay in id order at the end.
+      const at = order.indexOf(first)
+      ranks.set(entry, at < 0 ? order.length : at)
+    }
+  }
+  const unknownHost = teaParties.needs.characters?.find(key => !characters.has(key))
+  if (unknownHost) throw new Error(`tea parties need ${unknownHost}, not a character`)
+  const tea = worldEntries.filter(({ first }) => {
+    const shown = mainById.get(first)?.specialShowRewardId
+    return Array.isArray(shown) && shown.some(s => s?.id === teaParties.item)
+  })
+  if (tea.length < TEA_PARTY_MINIMUM)
+    throw new Error(`only ${tea.length} tea parties, expected ${TEA_PARTY_MINIMUM}`)
+  for (const { entry } of tea) {
+    if (entry.series) throw new Error(`tea party "${entry.title}" is in another series`)
+    entry.series = g.manual(teaParties.series)
+
+    chinese.delete(entry)
+  }
   nameSeries(entries, chinese, g.text === g.chs)
+  nameLinked(entries, mainById)
   entries.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
-  orderSeries(entries, acts)
+  orderSeries(entries, e => ranks.get(e) ?? actRank(acts.get(e) ?? ""))
 
   const single = new Map(entries.flatMap(e => (e.quests.length === 1 ? [[e.quests[0], e]] : [])))
   for (const id of DROPPED)
@@ -527,5 +608,34 @@ export async function buildQuests(g: Game, characters: Map<string, number>): Pro
       throw new Error(`only ${found} ${kind} quests, expected ${MINIMUM[kind]}`)
   }
   await addPrerequisites(g, entries, mainById, characters)
-  return { quests: entries, questRulesVersion: 3 }
+  // Keep IDs and original notes addressable, but not in the collectible total.
+  const nonStory = new Set([73246, 76083, 76084, 76085, 76086, 76678])
+  for (const e of entries) {
+    const first = e.quests[0]
+    if (!first) continue
+    if (nonStory.has(first) || mainById.get(first)?.[REPLAYED] === true) e.archived = true
+    if (e.quests.length > 1)
+      e.parts = e.quests.map(id => tidy(g.text(mainById.get(id)?.titleTextMapHash)))
+    const needs = questNeeds[first]
+    if (needs?.wait) e.wait = needs.wait
+    if (!e.character && needs?.characters)
+      e.character = {
+        keys: needs.characters,
+        all: !needs.any,
+        level: needs.level,
+        friendship: needs.friendship,
+      }
+  }
+  const given = achievements
+    .filter(listedAchievement)
+    .map(row => ({ id: num(row, "id"), quests: triggerQuests(row) }))
+  for (const e of entries) {
+    const ids = given.filter(a => a.quests.some(id => e.quests.includes(id))).map(a => a.id)
+    if (ids.length > 0) e.achievements = ids
+  }
+  const linked = entries.filter(e => e.achievements).length
+  if (linked < LINKED_MINIMUM)
+    throw new Error(`only ${linked} quests with achievements, expected ${LINKED_MINIMUM}`)
+
+  return { quests: entries, questRulesVersion: 4 }
 }

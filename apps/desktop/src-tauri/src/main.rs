@@ -12,9 +12,13 @@ mod capture;
 #[cfg(windows)]
 mod data_location;
 mod events;
+mod friendship;
+mod gear;
 #[cfg(windows)]
 mod hutao;
 mod icons;
+#[cfg(windows)]
+mod ingame;
 #[cfg(windows)]
 mod launcher;
 mod logging;
@@ -146,6 +150,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(mode)
+        .manage(ingame::Running::default())
         .manage(hutao::ImportState::default())
         .manage(hutao::cloud::RestoreState::default())
         .manage(update::Pending::default())
@@ -248,6 +253,14 @@ fn main() {
             snapshots::save_collection_note,
             planner::planner_data,
             planner::save_planner_data,
+            planner::read_plan_file,
+            planner::export_plan_file,
+            gear::gear_data,
+            gear::save_gear_data,
+            friendship::friendship_history,
+            wishes::mark_radiance,
+            wishes::waiting_wishes,
+            wishes::save_share_image,
             tasks::tasks_data,
             tasks::save_tasks_data,
             wishes::wish_records,
@@ -258,6 +271,11 @@ fn main() {
             wishes::export_wish_file,
             wishes::reveal_file,
             wishes::open_uigf,
+            ingame::ingame_elevated,
+            ingame::ingame_lock,
+            ingame::ingame_equip,
+            ingame::ingame_cancel,
+            wishes::cancel_wish_read,
             wishes::refresh_wishes,
             wishes::read_wish_link,
             wishes::wish_link,

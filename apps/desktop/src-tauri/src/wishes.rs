@@ -7,9 +7,12 @@
 
 use std::collections::HashMap;
 
+use base64::Engine as _;
+use base64::prelude::BASE64_STANDARD;
 use serde::Serialize;
 use serde_json::{Value, json};
-use storage::Wish;
+use std::path::Path;
+use storage::{Db, RadianceMark, Wish};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
@@ -87,17 +90,15 @@ pub fn read_at_key(uid: u64) -> String {
 /// The account's wishes, oldest first. Those stored without an item id get
 /// one first where the game data knows the name: records read before the
 /// reader filled them in, or from a file without them.
-fn stored_wishes(storage: &Storage, uid: u64) -> Result<Vec<Wish>, SnapshotError> {
-    storage.with_db(|db| {
-        #[cfg(windows)]
-        if let Some(ids) = ItemIds::built_in() {
-            let filled = db.fill_item_ids(uid, |item_type, name| ids.id(item_type, name))?;
-            if filled > 0 {
-                tracing::info!(filled, "wish item ids filled in");
-            }
+fn stored_wishes(db: &mut Db, uid: u64) -> anyhow::Result<Vec<Wish>> {
+    #[cfg(windows)]
+    if let Some(ids) = ItemIds::built_in() {
+        let filled = db.fill_item_ids(uid, |item_type, name| ids.id(item_type, name))?;
+        if filled > 0 {
+            tracing::info!(filled, "wish item ids filled in");
         }
-        db.wishes(uid)
-    })
+    }
+    db.wishes(uid)
 }
 
 /// The account's wishes, oldest first, each `[id, gacha_type, item_id,
@@ -106,15 +107,67 @@ fn stored_wishes(storage: &Storage, uid: u64) -> Result<Vec<Wish>, SnapshotError
 /// and when the history was last read from the game (Unix ms).
 #[tauri::command]
 pub async fn wish_records(storage: State<'_, Storage>, uid: u64) -> Result<String, SnapshotError> {
-    let wishes = stored_wishes(&storage, uid)?;
-    let read_at = storage
-        .read_setting(&read_at_key(uid))?
-        .and_then(|at| at.parse::<i64>().ok());
+    // Keep both sets and their marks together. A page of official records
+    // arriving between reads can otherwise leave a whole draw out of view.
+    let (wishes, live, radiance, read_at) = storage.with_db(|db| {
+        Ok((
+            stored_wishes(db, uid)?,
+            db.live_wishes(uid)?,
+            db.radiance_marks(uid)?,
+            db.setting(&read_at_key(uid))?
+                .and_then(|at| at.parse::<i64>().ok()),
+        ))
+    })?;
     let rows: Vec<Value> = wishes
         .iter()
         .map(|w| json!([w.id.to_string(), w.gacha_type, w.item_id, w.time, w.name]))
         .collect();
-    Ok(json!({ "records": rows, "readAt": read_at }).to_string())
+    let live: Vec<Value> = live
+        .iter()
+        .map(|w| json!([w.gacha_type, w.item_id, w.time, w.place, w.radiance]))
+        .collect();
+    let ids = |of: RadianceMark| -> Vec<String> {
+        radiance
+            .iter()
+            .filter(|(_, mark)| *mark == of)
+            .map(|(id, _)| id.to_string())
+            .collect()
+    };
+    Ok(json!({
+        "records": rows,
+        "live": live,
+        "radiance": ids(RadianceMark::Game),
+        "marked": ids(RadianceMark::Marked),
+        "unmarked": ids(RadianceMark::Unmarked),
+        "readAt": read_at
+    })
+    .to_string())
+}
+
+/// The accounts' wishes without an official record yet made from `since` on
+/// (Unix ms), each `[uid, how many, when the oldest was made]`.
+#[tauri::command]
+pub async fn waiting_wishes(
+    storage: State<'_, Storage>,
+    since: i64,
+) -> Result<Vec<(u64, usize, i64)>, SnapshotError> {
+    storage.with_db(|db| db.waiting_wishes(since))
+}
+
+/// Sets the user's word on the account's record `id` (as text): won by
+/// Capturing Radiance, not, or none (null: the counter decides). A record the
+/// game marked stays. Whether the record took it.
+#[tauri::command]
+pub async fn mark_radiance(
+    storage: State<'_, Storage>,
+    uid: u64,
+    id: String,
+    radiant: Option<bool>,
+) -> Result<bool, SnapshotError> {
+    let Ok(id) = id.parse() else {
+        return Ok(false);
+    };
+    storage.with_db(|db| db.set_radiance_mark(uid, id, radiant))
 }
 
 /// Moves the account's wishes `ids` (as text) from the character event's
@@ -134,14 +187,23 @@ pub async fn refile_wishes(
     Ok(moved)
 }
 
-/// Reads the game's wish history with the key held, every page with `all`.
+/// Reads the account's wish history with its key, every page with `all`.
 #[cfg(windows)]
 #[tauri::command]
 pub async fn refresh_wishes(
     sync: State<'_, AutoSync>,
+    uid: u64,
     all: bool,
 ) -> Result<Refresh, SnapshotError> {
-    Ok(sync.refresh_wishes(all))
+    Ok(sync.refresh_wishes(uid, all))
+}
+
+/// Stops the read under way; its end comes as an event, as always.
+#[cfg(windows)]
+#[tauri::command]
+pub async fn cancel_wish_read(sync: State<'_, AutoSync>) -> Result<(), SnapshotError> {
+    sync.cancel_wish_read();
+    Ok(())
 }
 
 /// Reads the wish history with the key of a link from elsewhere; false when
@@ -152,11 +214,14 @@ pub async fn read_wish_link(sync: State<'_, AutoSync>, url: String) -> Result<bo
     Ok(sync.read_wish_link(url))
 }
 
-/// The wish history link of the key held, to copy; `None` without one.
+/// The account's wish history link, to copy; `None` without one.
 #[cfg(windows)]
 #[tauri::command]
-pub async fn wish_link(sync: State<'_, AutoSync>) -> Result<Option<String>, SnapshotError> {
-    Ok(sync.wish_link())
+pub async fn wish_link(
+    sync: State<'_, AutoSync>,
+    uid: u64,
+) -> Result<Option<String>, SnapshotError> {
+    Ok(sync.wish_link(uid))
 }
 
 #[tauri::command]
@@ -224,6 +289,7 @@ pub async fn import_wish_file(
     text: String,
     uids: Vec<u64>,
 ) -> Result<Vec<Imported>, WishFileError> {
+    let _import = storage.begin_wish_import().await;
     let mut results = Vec::new();
     #[allow(unused_mut, reason = "only Windows fills in item ids")]
     for mut account in parse(&text)? {
@@ -283,7 +349,7 @@ pub async fn export_wish_file(
     lang: String,
     file_name: String,
 ) -> Result<Option<Exported>, WishFileError> {
-    let wishes = stored_wishes(&storage, uid)?;
+    let wishes = storage.with_db(|db| stored_wishes(db, uid))?;
     let version = app.package_info().version.to_string();
     let json = to_uigf(uid, &wishes, &items, &lang, now_ms() / 1000, &version);
     let dialog = wish_dialog(&app).set_file_name(&file_name);
@@ -299,6 +365,56 @@ pub async fn export_wish_file(
         path: path.display().to_string(),
         count: wishes.len(),
     }))
+}
+
+#[tauri::command]
+pub async fn save_share_image(
+    app: AppHandle,
+    png: String,
+    file_name: String,
+) -> Result<Option<String>, WishFileError> {
+    let bytes = image_bytes(&png)?;
+    let path = save_as(&app, &file_name, ("PNG", "png"), &bytes)?;
+    if path.is_some() {
+        tracing::info!(bytes = bytes.len(), "share image saved");
+    }
+    Ok(path)
+}
+
+fn image_bytes(png: &str) -> Result<Vec<u8>, WishFileError> {
+    BASE64_STANDARD
+        .decode(png)
+        .map_err(|err| WishFileError::Save(err.to_string()))
+}
+
+/// Asks where to save and writes the file there; its path, `None` when the
+/// user cancels. `kind` is the filter's name and extension.
+fn save_as(
+    app: &AppHandle,
+    file_name: &str,
+    kind: (&str, &str),
+    bytes: &[u8],
+) -> Result<Option<String>, WishFileError> {
+    let mut dialog = app
+        .dialog()
+        .file()
+        .set_file_name(file_name)
+        .add_filter(kind.0, &[kind.1]);
+    if let Some(window) = app.get_webview_window("main") {
+        dialog = dialog.set_parent(&window);
+    }
+    let Some(picked) = dialog.blocking_save_file() else {
+        return Ok(None);
+    };
+    let path = picked
+        .into_path()
+        .map_err(|err| WishFileError::Save(err.to_string()))?;
+    write_file(&path, bytes)?;
+    Ok(Some(path.display().to_string()))
+}
+
+fn write_file(path: &Path, bytes: &[u8]) -> Result<(), WishFileError> {
+    std::fs::write(path, bytes).map_err(|err| WishFileError::Save(err.to_string()))
 }
 
 /// Shows a file in its folder.

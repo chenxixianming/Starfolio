@@ -14,6 +14,7 @@ export const PAGES: { key: PageKey; label: string; divider?: true }[] = [
   { key: "materials", label: text.nav.materials },
   { key: "collection", label: text.nav.collection },
   { key: "wishes", label: text.wishes.nav },
+  { key: "gear", label: text.nav.gear },
   { key: "planner", label: text.nav.planner },
   { key: "video", label: videoText.nav },
   { key: "settings", label: text.nav.settings, divider: true },

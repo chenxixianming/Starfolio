@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { revealFrom } from "./motion"
+import { revealFrom, timingOf } from "./motion"
 
 const button = { left: 20, top: 30, width: 40, height: 20 }
 
@@ -52,5 +52,18 @@ describe("revealFrom", () => {
     })
     expect(start).toHaveBeenCalledWith({ update, types: ["reveal"] })
     expect(update).not.toHaveBeenCalled()
+  })
+})
+
+describe("timingOf", () => {
+  it("reads a spring both as written and after CSS minification", () => {
+    stubPage({ transitions: false, reducedMotion: false })
+    const easing = "linear(0, .5 20%, 1)"
+    for (const value of ["500ms", ".5s", "0.5s"]) {
+      vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => ` ${value} ${easing}` }))
+      expect(timingOf("--mg-spring")).toEqual({ duration: 500, easing })
+    }
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => easing }))
+    expect(timingOf("--mg-ease", 180)).toEqual({ duration: 180, easing })
   })
 })

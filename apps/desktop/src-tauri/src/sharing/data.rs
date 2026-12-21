@@ -31,7 +31,7 @@ use sha2::{Digest, Sha256};
 use crate::snapshots::Storage;
 
 /// Bump when the files or their meaning change.
-pub const SCHEMA: u32 = 1;
+pub const SCHEMA: u32 = 2;
 const PACK: &str = "game-data.json.gz";
 const HASH: &str = "game-data.hash";
 /// A gzip bomb must not exhaust the receiver's memory.

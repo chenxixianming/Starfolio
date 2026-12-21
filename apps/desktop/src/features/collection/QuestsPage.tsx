@@ -27,18 +27,21 @@ import {
   type QuestRow,
   type QuestStatus,
   type QuestView,
+  questCatalog,
   questItems,
   questView,
 } from "@/domain/quests"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatDateTime, formatNumber } from "@/lib/format"
+import { navigate } from "@/lib/route"
 import { type SortValues, sortRows } from "@/lib/sortRows"
 import { useCurrentAccount } from "@/stores/accountStore"
+import { useAchievementListStore } from "@/stores/achievementListStore"
 import { type QuestSortKey, useQuestListStore } from "@/stores/questListStore"
 import { CollectionNotes, NoteButton, NotePreview, useCollectionNotes } from "./CollectionNotes"
 import { GuideSearchButton } from "./GuideSearchButton"
-import { AccountNotices, BackLink } from "./parts"
+import { AccountNotices, BackLink, PARTS } from "./parts"
 
 const t = text.questPage
 const PENDING = ["eligible", "missing", "insufficient", "unknown"] as const
@@ -92,7 +95,7 @@ export function QuestsPage() {
         {snapshot && view && (
           <span className="text-[12px] text-muted tabular">
             {[
-              t.summary(view.rows.length),
+              t.summary(view.catalog.length),
               text.characters.snapshotAt(formatDateTime(snapshot.takenAt)),
             ].join(" · ")}
           </span>
@@ -156,10 +159,11 @@ function Toolbar({ view }: { view: QuestView }) {
   const onlyNoted = useQuestListStore(s => s.onlyNoted)
   const notes = useCollectionNotes()
   const { setKind, setPendingGroup, setQuery, setOnlyNoted } = useQuestListStore.getState()
-  const characterCount = view.rows.filter(r => r.character).length
+  const catalog = questCatalog(view, { onlyNoted, notes })
+  const characterCount = catalog.filter(r => r.character).length
   const filters = { kind, city, status, query, notes, onlyNoted }
   const pending =
-    kind === "character" && (status === "all" || status === "todo")
+    kind === "character" && (status.length === 0 || status.includes("todo"))
       ? listedQuests(view, { ...filters, status: "todo" })
       : undefined
   return (
@@ -191,7 +195,7 @@ function Toolbar({ view }: { view: QuestView }) {
         />
         <ShownCount
           shown={listedQuests(view, { ...filters, pendingGroup }).length}
-          total={kind === "character" ? characterCount : view.rows.length}
+          total={kind === "character" ? characterCount : catalog.length}
           format={t.shown}
         />
       </div>
@@ -243,14 +247,10 @@ function Table({ view }: { view: QuestView }) {
   const store = useQuestListStore.getState()
   const sortBy = (key: QuestSortKey) => ({ key, sort, onSort: store.setSort })
   const cities = [
-    { value: "all", label: t.all },
     ...CITIES.map(c => ({ value: String(c.id), label: c.name })),
     { value: "other", label: t.other },
   ]
-  const statuses = [
-    { value: "all", label: t.all },
-    ...STATUSES.map(value => ({ value, label: t.status[value] ?? value })),
-  ]
+  const statuses = [...STATUSES.map(value => ({ value, label: t.status[value] ?? value }))]
   const searching = query.trim() !== ""
   return (
     <Panel className="gap-0 p-2 text-[13px]">
@@ -266,7 +266,7 @@ function Table({ view }: { view: QuestView }) {
           label={t.columns.city}
           className="px-0"
           sortBy={sortBy("city")}
-          filterBy={{ value: city, options: cities, onPick: store.setCity }}
+          filterBy={{ picks: city, all: t.all, options: cities, onPick: store.setCity }}
         />
         <ColumnHeader
           asDiv
@@ -282,16 +282,17 @@ function Table({ view }: { view: QuestView }) {
           className="px-0"
           sortBy={sortBy("status")}
           filterBy={{
-            value: status,
+            picks: status,
+            all: t.all,
             options: statuses,
-            onPick: value => store.setStatus(STATUSES.find(s => s === value) ?? "all"),
+            onPick: store.setStatus,
           }}
         />
       </div>
       {kind === "character" ? (
         <CharacterSections
           items={items}
-          expand={searching || onlyNoted || status !== "all" || city !== "all"}
+          expand={searching || onlyNoted || status.length > 0 || city.length > 0}
           statusSort={sort?.key === "status"}
         />
       ) : (
@@ -514,6 +515,30 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
             </span>
             <GuideSearchButton title={info.title} />
             <NoteButton {...note} />
+            {info.wait && (
+              <Tip content={t.waitTip[info.wait]} tabIndex={0}>
+                <Tag>{t.wait[info.wait]}</Tag>
+              </Tip>
+            )}
+            {row.achievements && (
+              <Tip content={t.openAchievements}>
+                <button
+                  type="button"
+                  className="cursor-pointer text-(--accent-text) text-[12px] hover:underline"
+                  onClick={() => {
+                    useAchievementListStore.getState().find(info.title)
+                    navigate("collection", PARTS.achievements)
+                  }}
+                >
+                  {row.achievements[0]?.done === undefined
+                    ? t.achievementCount(row.achievements.length)
+                    : t.achievements(
+                        row.achievements.filter(a => a.done).length,
+                        row.achievements.length,
+                      )}
+                </button>
+              </Tip>
+            )}
             {needs && needs.length > 0 && (
               <button
                 type="button"
@@ -532,6 +557,27 @@ export function QuestLine({ row, tagged = false, nested = false, choice = false 
             )}
           </span>
           {row.character && <CharacterConditions row={row} />}
+          {row.parts && row.parts.length > 1 && (
+            <details className="mt-0.5 text-[12px]">
+              <summary className="cursor-pointer text-(--accent-text)">
+                {t.parts(info.title)} · {t.progress(row.done, row.total)}
+              </summary>
+              <ol className="mt-1 space-y-1 border-l border-border pl-3">
+                {row.parts.map(part => (
+                  <li
+                    key={part.id}
+                    className={cn(
+                      "flex items-baseline gap-2",
+                      part.status === "done" ? "text-muted" : "text-foreground",
+                    )}
+                  >
+                    <span className="shrink-0 tabular">{t.status[part.status]}</span>
+                    <span>{part.name || String(part.id)}</span>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
           {info.desc && (
             <Tip content={info.desc} className="block truncate text-[12px] text-muted">
               {info.desc}

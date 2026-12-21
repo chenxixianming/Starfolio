@@ -26,11 +26,11 @@ describe("clearing a list's filters", () => {
       view: "list",
     })
     const weapons = useWeaponListStore
-    weapons.setState({ type: "bow", onlyFree: true, query: "x", sort: "level", view: "table" })
+    weapons.setState({ type: "bow", equip: "free", query: "x", sort: "level", view: "table" })
     weapons.getState().reset()
     expect(weapons.getState()).toMatchObject({
       type: null,
-      onlyFree: false,
+      equip: "all",
       query: "",
       sort: "level",
       view: "table",
@@ -38,12 +38,12 @@ describe("clearing a list's filters", () => {
   })
 
   it("puts the artifacts', materials' and achievements' filters back", () => {
-    useArtifactListStore.setState({ slot: "flower", set: "x", onlyFree: true })
+    useArtifactListStore.setState({ slot: "flower", set: "x", equip: "free" })
     useArtifactListStore.getState().reset()
     expect(useArtifactListStore.getState()).toMatchObject({
       slot: null,
       set: null,
-      onlyFree: false,
+      equip: "all",
     })
     useMaterialListStore.setState({ onlyChanged: true, query: "x", tab: "food" })
     useMaterialListStore.getState().reset()
@@ -85,9 +85,9 @@ describe("clearing a list's filters", () => {
     })
     const cooking = useCookingListStore
     const shown = { ended: false, otherServer: true }
-    cooking.setState({ type: "attack", filter: "mastered", query: "x", shown })
+    cooking.setState({ type: ["attack"], status: ["mastered"], query: "x", shown })
     cooking.getState().reset()
-    expect(cooking.getState()).toMatchObject({ type: null, filter: "all", query: "", shown })
+    expect(cooking.getState()).toMatchObject({ type: [], status: [], query: "", shown })
   })
 
   it("clears the furnishing sets and the spincrystals apart", () => {
@@ -98,8 +98,8 @@ describe("clearing a list's filters", () => {
       query: "a",
       onlyShort: false,
       open: 3,
-      area: 2,
-      filter: "bag",
+      areas: [2],
+      filter: ["bag"],
       crystalQuery: "b",
     })
     realm.getState().resetSets()
@@ -109,11 +109,11 @@ describe("clearing a list's filters", () => {
       query: "",
       onlyShort: true,
       open: 3,
-      area: 2,
+      areas: [2],
       crystalQuery: "b",
     })
     realm.getState().resetCrystals()
-    expect(realm.getState()).toMatchObject({ area: null, filter: "all", crystalQuery: "" })
+    expect(realm.getState()).toMatchObject({ areas: [], filter: [], crystalQuery: "" })
   })
 
   it("puts the quests' filters back and keeps the sort and the open series", () => {
@@ -121,16 +121,16 @@ describe("clearing a list's filters", () => {
     const sort = { key: "status", desc: true } as const
     quests.setState({
       kind: "character",
-      city: "3",
-      status: "todo",
+      city: ["3"],
+      status: ["todo"],
       query: "x",
       sort,
       onlyNoted: true,
     })
     quests.getState().setPendingGroup("eligible")
-    quests.getState().setStatus("done")
+    quests.getState().setStatus(["done"])
     expect(quests.getState().pendingGroup).toBeUndefined()
-    quests.getState().setStatus("all")
+    quests.getState().setStatus([])
     quests.getState().setPendingGroup("missing")
     quests.getState().setKind("world")
     expect(quests.getState().pendingGroup).toBeUndefined()
@@ -141,8 +141,8 @@ describe("clearing a list's filters", () => {
     expect(quests.getState()).toMatchObject({
       kind: "all",
       pendingGroup: undefined,
-      city: "all",
-      status: "all",
+      city: [],
+      status: [],
       onlyNoted: false,
       query: "",
       sort,

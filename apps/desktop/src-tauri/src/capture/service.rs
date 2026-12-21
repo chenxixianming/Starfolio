@@ -28,6 +28,7 @@ use teyvatme_protocol::KeyState;
 
 use super::carry::{self, Carry};
 use super::causes::Cause;
+pub use super::decoder::GameEvent;
 use super::decoder::{Account, Decoder, Exported};
 use super::ipc::{Command, Report};
 use super::link::{Link, LinkError};
@@ -35,6 +36,7 @@ use super::now_ms;
 use super::pack::Pack;
 use super::recording::Recorder;
 use super::settings::{self, Method};
+use super::wish_keys::CredentialStore;
 use super::wishes::{Reader, Refresh};
 use super::worker::{self, Clocks, Input, Output};
 use crate::snapshots;
@@ -193,20 +195,31 @@ enum Event {
     Start,
     Stop,
     SaveNow,
+    /// Stores what changed since the last snapshot, then answers.
+    #[cfg(windows)]
+    SaveChanges(Sender<()>),
     /// Stops sync before the app exits or updates; answers whether the
     /// capture mode exited.
     Shutdown(Sender<bool>),
     /// The update sync was stopped for did not install.
     UpdateFailed,
+    /// Where the gear changes the game confirms go from now on.
+    #[cfg(windows)]
+    WatchGame(Sender<GameEvent>),
     /// Reading the wish history was turned on or off.
     WishAutoRead(bool),
-    /// The user asked for the wish history to be read, every page with `true`.
-    WishRefresh(bool, Sender<Refresh>),
+    /// The user asked for an account's wish history to be read, every page
+    /// with `true`.
+    WishRefresh(u64, bool, Sender<Refresh>),
     /// The user gave a wish history link to read with; answers whether it had
     /// a key.
     WishLink(String, Sender<bool>),
-    /// The link of the key held, to copy.
-    WishCopyLink(Sender<Option<String>>),
+    /// The user asked for the read under way to stop.
+    WishCancel,
+    /// The link of an account's key, to copy.
+    WishCopyLink(u64, Sender<Option<String>>),
+    /// An account was deleted.
+    WishForget(u64),
     /// Another way of capturing was picked in the settings.
     Method(Method),
     /// Npcap was just installed: a failed capture retries now.
@@ -347,9 +360,31 @@ impl AutoSync {
         self.send(Event::VideoKeysActive(active));
     }
 
-    pub fn refresh_wishes(&self, all: bool) -> Refresh {
-        self.ask(|reply| Event::WishRefresh(all, reply))
+    /// The gear changes the game confirms from now on, while the receiver
+    /// lives; an earlier receiver gets no more.
+    #[cfg(windows)]
+    pub fn watch_game(&self) -> Receiver<GameEvent> {
+        let (tap, rx) = mpsc::channel();
+        let _ = self.events.send(Event::WatchGame(tap));
+        rx
+    }
+
+    /// Stores what the game changed since the last snapshot, waiting up to
+    /// `wait` for it.
+    #[cfg(windows)]
+    pub fn save_changes(&self, wait: Duration) {
+        let (done, stored) = mpsc::channel();
+        let _ = self.events.send(Event::SaveChanges(done));
+        let _ = stored.recv_timeout(wait);
+    }
+
+    pub fn refresh_wishes(&self, uid: u64, all: bool) -> Refresh {
+        self.ask(|reply| Event::WishRefresh(uid, all, reply))
             .unwrap_or(Refresh::NoKey)
+    }
+
+    pub fn cancel_wish_read(&self) {
+        self.send(Event::WishCancel);
     }
 
     pub fn read_wish_link(&self, url: String) -> bool {
@@ -357,8 +392,12 @@ impl AutoSync {
             .unwrap_or(false)
     }
 
-    pub fn wish_link(&self) -> Option<String> {
-        self.ask(Event::WishCopyLink).flatten()
+    pub fn wish_link(&self, uid: u64) -> Option<String> {
+        self.ask(|reply| Event::WishCopyLink(uid, reply)).flatten()
+    }
+
+    pub fn forget_wish_key(&self, uid: u64) {
+        self.send(Event::WishForget(uid));
     }
 
     /// Asks the sync thread, which answers at once.
@@ -542,6 +581,7 @@ struct Supervisor {
     connection_at: Option<Instant>,
     chinese_client: Option<bool>,
     chain: Option<Chain>,
+    game_tap: Option<Sender<GameEvent>>,
     wishes: Reader,
 }
 
@@ -564,7 +604,11 @@ impl Supervisor {
             video_keys: Bindings::default(),
             video_keys_enabled: true,
             video_keys_active: false,
-            wishes: Reader::new(settings::wish_auto_read(&app)),
+            game_tap: None,
+            wishes: Reader::new(
+                settings::wish_auto_read(&app),
+                Box::new(CredentialStore::new(&app.config().identifier)),
+            ),
             app,
             owner,
             events,
@@ -610,6 +654,13 @@ impl Supervisor {
                 self.stop();
             }
             Event::SaveNow => self.save_now(),
+            #[cfg(windows)]
+            Event::SaveChanges(done) => {
+                self.save(true);
+                let _ = done.send(());
+            }
+            #[cfg(windows)]
+            Event::WatchGame(tap) => self.game_tap = Some(tap),
             Event::Shutdown(reply) => {
                 let exited = self.stop();
                 let _ = reply.send(exited);
@@ -620,15 +671,17 @@ impl Supervisor {
                 }
             }
             Event::WishAutoRead(on) => self.wishes.set_on(on),
-            Event::WishRefresh(all, reply) => {
-                let _ = reply.send(self.wishes.refresh(all));
+            Event::WishRefresh(uid, all, reply) => {
+                let _ = reply.send(self.wishes.refresh(uid, all));
             }
             Event::WishLink(url, reply) => {
                 let _ = reply.send(self.wishes.read_link(&url));
             }
-            Event::WishCopyLink(reply) => {
-                let _ = reply.send(self.wishes.link());
+            Event::WishCancel => self.wishes.cancel(),
+            Event::WishCopyLink(uid, reply) => {
+                let _ = reply.send(self.wishes.link(uid));
             }
+            Event::WishForget(uid) => self.wishes.forget(uid),
             Event::Method(method) => {
                 if self.method != method {
                     tracing::info!(?method, "capture method picked");
@@ -984,6 +1037,15 @@ impl Supervisor {
             }
             Output::ExportFailed => tracing::error!("an export failed"),
             Output::Wish(events, uid) => self.wishes.forward(events, uid),
+            Output::LiveWishes(wishes, uid) => self.wishes.made(&self.app, &wishes, uid),
+            Output::Game(events) => {
+                if let Some(tap) = &self.game_tap {
+                    let gone = events.into_iter().any(|event| tap.send(event).is_err());
+                    if gone {
+                        self.game_tap = None;
+                    }
+                }
+            }
         }
     }
 

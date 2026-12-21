@@ -11,6 +11,7 @@ const counted = (value: number, one: string, many = `${one}s`) =>
   `${n(value)} ${value === 1 ? one : many}`
 const quoted = (name: string) => `"${name}"`
 
+type Need = { any?: boolean; level?: number; friendship?: number }
 export const collection: Text["collection"] = {
   title: "Collection",
   back: "‹ Collection",
@@ -46,6 +47,24 @@ export const collection: Text["collection"] = {
   arcanaLine: (copies: number, spare: number) => `${n(copies)} held · ${n(spare)} tradable`,
   cookingLine: (mastered: number, specials: string) =>
     `Proficiency complete: ${n(mastered)} · Special dishes: ${specials}`,
+
+  furnishing: {
+    title: "Furnishings",
+    tabLabel: "Furnishings",
+    tabs: { sets: "Sets", codex: "Archive" },
+    line: (learned: number, total: number, primogems: number) =>
+      `Sets ${n(learned)} / ${n(total)} · ${n(primogems)} Primogems left to claim from companions`,
+    setsNotRead: "Sets: not read",
+  },
+  fishingLine: (ready: number) => `${counted(ready, "item")} available to exchange`,
+  peek: "Show summary (spoilers)",
+  unpeek: "Hide",
+  searchGuide: {
+    bilibili: title => `Search Bilibili for guides to ${quoted(title)}`,
+    youtube: title => `Search YouTube for guides to ${quoted(title)}`,
+    miyoushe: title => `Search Miyoushe for guides to ${quoted(title)}`,
+    hoyolab: title => `Search HoYoLAB for guides to ${quoted(title)}`,
+  },
 }
 
 export const questPage: Text["questPage"] = {
@@ -142,6 +161,34 @@ export const questPage: Text["questPage"] = {
   choice: "Mutually exclusive: completing any one counts",
   noMatch: "No matching quests",
   search: "Quests, characters or notes",
+
+  notChosen: "Not chosen",
+  parts: (title: string) => `Quests in ${quoted(title)}`,
+  achievements: (done: number, total: number) => `Achievements ${n(done)} / ${n(total)}`,
+  achievementCount: (total: number) => counted(total, "achievement"),
+  openAchievements: "Click to see them",
+  needsTag: (names: string[], { any, level, friendship }: Need) =>
+    `Requires ${names.join(any ? " or " : " and ")}${level ? ` Lv. ${level}` : ""}${friendship ? ` (Friendship Lv. ${friendship})` : ""}`,
+  needsTip: (names: string[], { any, level, friendship }: Need, missing: boolean) =>
+    `Prerequisite: own ${names.join(any ? " or " : " and ")}${level ? ` at Lv. ${level} or higher` : ""}${friendship ? `${level ? " and" : ""} at Friendship Lv. ${friendship} or higher` : ""}${missing ? ", not met" : ""}`,
+  wait: {
+    sevenDays: "Unlocks weekly",
+    weekly: "Unlocks weekly",
+    daily: "Unlocks daily",
+  } as Record<string, string>,
+  waitTip: {
+    sevenDays: "Available 7 days after the previous quest",
+    weekly: "Available from the weekly reset after the previous quest",
+    daily: "Available the day after the previous quest",
+  } as Record<string, string>,
+  settingsLabel: "Quest list settings",
+  settingsLine: "Quests not listed still count toward the totals.",
+  onlyChosen: "Only the chosen quest of a choice",
+  onlyChosenHint: "Once one is done, the others are not listed",
+  onlyOwned: "Only quests whose characters you have",
+  onlyOwnedHint: "Unfinished quests needing a character you lack are not listed",
+  peekAll: "Show all summaries",
+  peekAllHint: "Unfinished quests show their summaries too, which may spoil them",
 }
 
 export const furnishingPage: Text["furnishingPage"] = {
@@ -236,6 +283,79 @@ export const furnishingPage: Text["furnishingPage"] = {
   noneCharacters: "No matching characters",
   allClaimed: "No companion Primogems to claim (all claimed, or the characters are not owned yet)",
   notRead: "Furnishing sets were not read in this snapshot.",
+
+  scope: "Only gift sets with companion Primogems",
+}
+
+export const furnishingCodexPage: Text["furnishingCodexPage"] = {
+  learned: "Blueprints learned",
+  learnedLine: "Counts only the furnishings crafted from a blueprint",
+  held: "In inventory",
+  heldLine: "Furnishings placed in the realm cannot be read and are not in the inventory counts",
+  kinds: "types",
+  noBlueprints: "Learned furnishing blueprints were not read in this snapshot.",
+  noBag:
+    "This snapshot has no furnishing counts from the inventory. Log in to the game with auto sync on to read them.",
+  notRead: "Furnishing blueprints and inventory furnishings were not read in this snapshot.",
+  categories: "Category",
+  allCategories: (learned, total) =>
+    learned === undefined ? "All categories" : `All categories · ${n(learned)} / ${n(total)}`,
+  noBlueprint: "No blueprint",
+  search: "Search furnishings",
+  rarity: "Rarity",
+  allRarities: "All rarities",
+  columns: {
+    item: "Furnishing",
+    origin: "Source",
+    have: "Inventory",
+    status: "Status",
+  },
+  placeLabel: "Placement",
+  places: { all: "All placements", indoor: "Indoor", outdoor: "Outdoor" },
+  kindLine: of => {
+    const types = of.types.join(", ")
+    const place = [...(of.indoor ? ["Indoor"] : []), ...(of.outdoor ? ["Outdoor"] : [])].join(", ")
+    return [of.category, types, ...(/Indoor|Outdoor/.test(types) ? [] : [place])].join(" · ")
+  },
+  origins: { all: "All", craft: "Craftable", tubby: "Sold by Tubby", other: "Other" },
+  blueprints: {
+    all: "All",
+    learned: "Blueprint learned",
+    notLearned: "Blueprint not learned",
+    none: "No blueprint",
+    notRead: "Blueprint not read",
+  },
+  bagNotRead: "Inventory count not read",
+  maybePlaced: "None in inventory, may be placed",
+  noMatch: "No matching furnishings",
+}
+
+export const fishingPage: Text["fishingPage"] = {
+  title: "Fishing Exchange",
+  done: "Exchanged",
+  readyCount: (count: number) => `${counted(count, "item")} available`,
+  readyLine: "Each item is counted alone, without setting aside the fish others need",
+  notRead: "Fishing exchanges were not read in this snapshot.",
+  someNotRead: (count: number) =>
+    `Whether ${counted(count, "item")} ${count === 1 ? "was" : "were"} exchanged was not read in this snapshot, so ${count === 1 ? "it is" : "they are"} not counted under ${quoted("Fish still needed")}.`,
+  fish: "Fish still needed",
+  fishNote: "For all items not exchanged",
+  allRegions: "All",
+  filters: { all: "All", todo: "Not exchanged", ready: "Available", done: "Exchanged" },
+  columns: {
+    item: "Item",
+    type: "Type",
+    region: "Region",
+    cost: "Fish needed",
+    status: "Status",
+  },
+  search: "Search items or fish",
+  anyRegion: "Any region",
+  progress: (done: number, total: number) => `Exchanged ${n(done)} / ${n(total)}`,
+  weapon: "Weapon",
+  status: { done: "Exchanged", ready: "Available", short: "Not enough", notRead: "Not read" },
+  allDone: "All items are exchanged.",
+  noMatch: "No matching items",
 }
 
 export const spincrystalPage: Text["spincrystalPage"] = {
@@ -262,6 +382,9 @@ export const spincrystalPage: Text["spincrystalPage"] = {
   status: { placed: "Owned", bag: "In inventory", none: "Not owned" } as Record<string, string>,
   noMatch: "No matching Spincrystals",
   search: "Search spincrystals",
+
+  openMap: (label: string) => `View ${label} on the Kongying Tavern map`,
+  location: (index: number) => `Location ${n(index)}`,
 }
 
 export const cookingPage: Text["cookingPage"] = {
@@ -375,6 +498,10 @@ export const achievementPage: Text["achievementPage"] = {
   searchKeyword: (title: string) => `Genshin Impact ${title}`,
   none: "No matching achievements",
   notRead: "Achievements were not read in this snapshot.",
+
+  guideKeyword: (title: string) => `${title} Achievement`,
+  byVersion: "Version",
+  allVersions: "All versions",
 }
 
 const GUIDE = "原神游逸旅闻"
@@ -537,6 +664,9 @@ export const anecdotePage: Text["anecdotePage"] = {
   none: "All completed",
   noMatch: "No matching anecdotes",
   notRead: "Travelers' Tales were not read in this snapshot.",
+
+  shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
+  guideKeyword: title => `Genshin Impact Travelers' Tales ${title}`,
 }
 
 export const arcanaPage: Text["arcanaPage"] = {
@@ -582,9 +712,9 @@ export const arcanaPage: Text["arcanaPage"] = {
     "In Co-Op Mode with friends (outside the Serenitea Pot), use the Lunar Arcana Case to exchange Lunar Arcana.",
   close: "Close",
   siteTitle: "Open the Lunar Arcana exchange site?",
-  siteBody: "las.bettergi.com opens in your browser.",
+  siteBody: "lunar.bettergi.com opens in your browser.",
   siteSends: (kinds: number, copies: number, uid: boolean) =>
-    `las.bettergi.com opens in your browser with your card counts (${counted(kinds, "kind")}, ${counted(copies, "card")})${uid ? " and UID" : ""}. Confirm on the site to import them.`,
+    `lunar.bettergi.com opens in your browser with your card counts (${counted(kinds, "kind")}, ${counted(copies, "card")})${uid ? " and UID" : ""}. Confirm on the site to import them.`,
   siteCapped: (kinds: number) => `${counted(kinds, "kind")} held more than 9 times: imported as 9.`,
   siteNote: "The exchange site is run by BetterGI.",
   cancel: "Cancel",

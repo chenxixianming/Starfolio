@@ -7,7 +7,14 @@ import {
   type PoolKey,
   type PoolSummary,
   type Pull,
+  pullsByPool,
+  type RadianceEdit,
+  type RadianceLock,
+  radianceEdit,
+  radianceLock,
+  summarizeAll,
   type Tag,
+  type WishRecord,
 } from "@/domain/wishes"
 import { text } from "@/i18n"
 import { presentRadiance, type Radiance } from "./archivePresentation"
@@ -31,6 +38,11 @@ export type CardPull = {
   tag?: Tag
   /** The version of the banner it came on; Genshin Impact's only. */
   version?: string
+  radiance?: WishRecord["radiance"]
+  /** What the user may change about its Capturing Radiance. */
+  edit?: RadianceEdit
+  /** Why its Capturing Radiance cannot be changed, for its tip. */
+  lock?: RadianceLock
 }
 
 /** What one pool's card shows: the pity, its state, the numbers and the pulls. */
@@ -97,6 +109,9 @@ function genshinPull(pull: Pull): CardPull {
     pity: pull.pity,
     tag: pull.tag,
     version: pull.rank >= 4 ? bannerOf(pull)?.version : undefined,
+    radiance: pull.radiance,
+    edit: radianceEdit(pull),
+    lock: radianceLock(pull),
   }
 }
 
@@ -127,4 +142,13 @@ export function poolCard(pool: PoolSummary, pulls: readonly Pull[]): PoolCardMod
     tops: pool.fives.map(genshinPull),
     seconds: pool.fours.map(genshinPull),
   }
+}
+
+/** The cards of every pool with records, hidden ones too, in the page's order. */
+export function recordedCards(records: readonly WishRecord[]): PoolCardModel[] {
+  const pulls = pullsByPool(records)
+  const genshin = summarizeAll(records)
+    .filter(pool => pool.total > 0)
+    .map(pool => poolCard(pool, pulls[pool.key]))
+  return genshin
 }

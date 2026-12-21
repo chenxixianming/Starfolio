@@ -10,11 +10,13 @@ import {
   arGate,
   challengeNotices,
   detailOf,
+  followedBy,
   LONGEST,
   noticeFor,
   regionOf,
   sameEvent,
   shownNotices,
+  startFits,
   tcgNotice,
   timelineRows,
 } from "./notices"
@@ -257,5 +259,34 @@ describe("timelineRows", () => {
       notice => (notice.id === 2 ? 1 : notice.id === 3 ? 2 : 0),
     )
     expect(rows.map(r => r.map(n => n.id))).toEqual([[4], [1], [2], [3]])
+  })
+})
+
+describe("the countdowns between two bars of a row", () => {
+  const HOUR = DAY / 24
+  /** The earlier bar from `from` to 1 day after now, the later one `gap` after its end. */
+  const pair = (from: number, gap: number) => {
+    const [prev, next] = shownNotices([notice(1, from, 1), notice(2, 1 + gap / DAY, 20)], now)
+    if (!prev || !next) throw new Error("both are shown")
+    expect(timelineRows([prev, next])).toHaveLength(1)
+    return { left: !followedBy(prev, next), start: startFits(next, prev, now) }
+  }
+
+  it("are both left out when the bars touch or overlap by an hour", () => {
+    expect(pair(-5, 0)).toEqual({ left: false, start: false })
+    expect(pair(-5, -HOUR)).toEqual({ left: false, start: false })
+    expect(pair(0.5, -HOUR).start).toBe(false)
+  })
+  it("are both written when the gap holds both", () => {
+    expect(pair(-5, 6 * DAY)).toEqual({ left: true, start: true })
+  })
+  it("leave only the time left when the gap holds one", () => {
+    expect(pair(-5, 3 * DAY)).toEqual({ left: true, start: false })
+    expect(pair(-5, 6 * DAY - HOUR)).toEqual({ left: true, start: false })
+  })
+  it("keep the time until the start when the bar before has not started, or there is none", () => {
+    expect(pair(0.5, 3 * DAY).start).toBe(true)
+    const [only] = shownNotices([notice(1, 2, 9)], now)
+    expect(only && startFits(only, undefined, now)).toBe(true)
   })
 })

@@ -1,0 +1,274 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Capybara_sea
+
+import { describe, expect, it } from "vitest"
+import { ANY, BY_WEIGHTS, CURRENT, EMPTY_GEAR, type GearData } from "./gear"
+import { gain, improves, lineUp, packTeam, swaps, unpackTeam } from "./gearTeam"
+import { teamGear } from "./gearTeamSearch"
+import { type Artifact, type Character, SLOTS, type Substat } from "./good"
+
+const hero = (key: string): Character => ({
+  key,
+  level: 90,
+  ascension: 6,
+  constellation: 0,
+  talent: { auto: 1, skill: 1, burst: 1 },
+})
+const MAINS = {
+  flower: "hp",
+  plume: "atk",
+  sands: "atk_",
+  goblet: "pyro_dmg_",
+  circlet: "critRate_",
+}
+/** Five pieces of a set with the same substats, worn by `location`. */
+const five = (setKey: string, substats: Substat[], location = ""): Artifact[] =>
+  SLOTS.map(slotKey => ({
+    setKey,
+    slotKey,
+    level: 20,
+    rarity: 5,
+    mainStatKey: MAINS[slotKey],
+    location,
+    lock: false,
+    substats,
+    unactivatedSubstats: [],
+    astralMark: false,
+    elixirCrafted: false,
+  }))
+const LOW = [{ key: "critRate_", value: 5 }]
+const CRIT = [
+  { key: "critRate_", value: 10 },
+  { key: "critDMG_", value: 20 },
+]
+const account = (artifacts: Artifact[]) => ({
+  characters: [hero("Arlecchino"), hero("HuTao"), hero("Furina")],
+  weapons: [],
+  artifacts,
+})
+/** Sets aside, so only the scores decide. */
+const gear = (more: Partial<GearData> = {}): GearData => ({
+  ...EMPTY_GEAR,
+  picked: { Arlecchino: ANY, HuTao: ANY, Furina: ANY },
+  ...more,
+})
+const OWN = { fromOthers: false, expected: false }
+const ALL = { fromOthers: true, expected: false }
+
+describe("teamGear", () => {
+  it("lets the characters ranked in a tier pick first", () => {
+    const spare = five("BloodstainedChivalry", CRIT)
+    const pieces = [
+      ...five("GladiatorsFinale", LOW, "Arlecchino"),
+      ...five("NoblesseOblige", LOW, "HuTao"),
+      ...spare,
+    ]
+    const team = teamGear(account(pieces), gear({ tiers: [["HuTao"]] }), OWN)
+    expect(team.members.map(member => member.character.key)).toEqual(["HuTao", "Arlecchino"])
+    expect(team.members.map(member => swaps(member).length)).toEqual([5, 0])
+    expect(gain(team.members[0] ?? { worn: [], picks: [] })).toBeGreaterThan(0)
+    expect(spare.map(piece => team.givenTo.get(piece))).toEqual(SLOTS.map(() => "HuTao"))
+    const other = teamGear(account(pieces), gear({ tiers: [["Arlecchino"]] }), OWN)
+    expect(other.members.map(member => swaps(member).length)).toEqual([5, 0])
+    expect(other.members[0]?.character.key).toBe("Arlecchino")
+  })
+
+  it("ranks the characters without a place by what they score now", () => {
+    const pieces = [
+      ...five("GladiatorsFinale", LOW, "Arlecchino"),
+      ...five("NoblesseOblige", CRIT, "HuTao"),
+    ]
+    const team = teamGear(account(pieces), gear(), OWN)
+    expect(team.members.map(member => member.character.key)).toEqual(["HuTao", "Arlecchino"])
+  })
+
+  it("takes pieces worn by others only when allowed", () => {
+    const hers = five("NoblesseOblige", CRIT, "HuTao")
+    const pieces = [...five("GladiatorsFinale", LOW, "Arlecchino"), ...hers]
+    const tiers = [["Arlecchino", "HuTao"]]
+    const own = teamGear(account(pieces), gear({ tiers }), OWN)
+    expect(own.members.map(member => swaps(member).length)).toEqual([0, 0])
+    const all = teamGear(account(pieces), gear({ tiers }), ALL)
+    // The first takes the better pieces, and the second what the first took off.
+    expect(all.members.map(member => swaps(member).length)).toEqual([5, 5])
+    expect(hers.map(piece => all.givenTo.get(piece))).toEqual(SLOTS.map(() => "Arlecchino"))
+  })
+
+  it("leaves a kept character's pieces alone", () => {
+    const hers = five("NoblesseOblige", CRIT, "HuTao")
+    const pieces = [...five("GladiatorsFinale", LOW, "Arlecchino"), ...hers]
+    const team = teamGear(
+      account(pieces),
+      gear({ tiers: [["Arlecchino", "HuTao"]], kept: ["HuTao"] }),
+      ALL,
+    )
+    const [first, second] = team.members
+    expect(first && swaps(first)).toEqual([])
+    expect(second?.kept).toBe(true)
+    expect(second?.picks?.map(pick => pick.artifact)).toEqual(hers)
+  })
+
+  it("never gives a piece to two characters", () => {
+    // Her sets are to stay, and the one before her takes every piece of them.
+    const hers = five("NoblesseOblige", CRIT, "HuTao")
+    const pieces = [...five("GladiatorsFinale", LOW, "Arlecchino"), ...hers]
+    const team = teamGear(
+      account(pieces),
+      gear({ tiers: [["Arlecchino", "HuTao"]], picked: { Arlecchino: ANY, HuTao: CURRENT } }),
+      ALL,
+    )
+    const [first, second] = team.members
+    expect(first?.picks?.map(pick => pick.artifact)).toEqual(hers)
+    expect(second?.short).toBe(true)
+    expect(second?.picks?.map(pick => pick.artifact.setKey)).toEqual(
+      SLOTS.map(() => "GladiatorsFinale"),
+    )
+    expect(hers.map(piece => team.givenTo.get(piece))).toEqual(SLOTS.map(() => "Arlecchino"))
+  })
+
+  it("does not leave a character what another took when only stat weights judge it", () => {
+    // The first may take from those after it; the second cannot make up its build.
+    const hers = five("NoblesseOblige", CRIT, "HuTao")
+    const pieces = [...five("GladiatorsFinale", LOW, "Arlecchino"), ...hers]
+    const build = {
+      id: "w",
+      name: "",
+      sets: ["ThunderingFury"],
+      mains: { sands: [], goblet: [], circlet: [] },
+      entry: BY_WEIGHTS,
+    }
+    const team = teamGear(
+      account(pieces),
+      gear({
+        tiers: [["Arlecchino", "HuTao"]],
+        picked: { Arlecchino: ANY },
+        builds: { HuTao: [build] },
+      }),
+      ALL,
+    )
+    const given = team.members.flatMap(member => member.picks?.map(pick => pick.artifact) ?? [])
+    expect(given).toHaveLength(10)
+    expect(new Set(given).size).toBe(10)
+  })
+
+  it("leaves a character what it wears when its pieces are not advised", () => {
+    // The first would lose by its default build's set, and is not to be changed with the rest.
+    const his = five("GladiatorsFinale", CRIT, "Arlecchino")
+    const spare = five("BloodstainedChivalry", LOW)
+    const hers = five("NoblesseOblige", LOW, "HuTao")
+    const build = {
+      id: "b",
+      name: "",
+      sets: ["BloodstainedChivalry"],
+      mains: { sands: [], goblet: [], circlet: [] },
+    }
+    const team = teamGear(
+      account([...his, ...spare, ...hers]),
+      gear({
+        tiers: [["Arlecchino", "HuTao"]],
+        picked: { HuTao: ANY },
+        builds: { Arlecchino: [build] },
+      }),
+      ALL,
+    )
+    const [first, second] = team.members
+    expect(first?.unadvised).toBe(true)
+    expect(first && swaps(first).length).toBeGreaterThan(0)
+    expect(first && improves(first)).toBe(false)
+    // The better pieces he keeps are not the next one's to take.
+    expect(second?.picks?.some(({ artifact }) => his.includes(artifact))).toBe(false)
+    expect(his.map(piece => team.givenTo.get(piece))).toEqual(SLOTS.map(() => "Arlecchino"))
+  })
+
+  it("leaves a character what it wears when no pieces are inside its ranges", () => {
+    const his = five("GladiatorsFinale", LOW, "Arlecchino")
+    const hers = five("NoblesseOblige", LOW, "HuTao")
+    const build = {
+      id: "b",
+      name: "",
+      sets: [],
+      mains: { sands: [], goblet: [], circlet: [] },
+      limits: { eleMas: { min: 900 } },
+    }
+    const team = teamGear(
+      account([...his, ...hers, ...five("BloodstainedChivalry", CRIT)]),
+      gear({
+        tiers: [["Arlecchino", "HuTao"]],
+        picked: { HuTao: ANY },
+        builds: { Arlecchino: [build] },
+      }),
+      ALL,
+    )
+    const [first, second] = team.members
+    expect(first && swaps(first)).toEqual([])
+    expect(first && improves(first)).toBe(false)
+    expect(first?.closest?.stats.eleMas).toBeLessThan(900)
+    expect(his.map(piece => team.givenTo.get(piece))).toEqual(SLOTS.map(() => "Arlecchino"))
+    expect(second && swaps(second)).toHaveLength(5)
+  })
+
+  it("counts a slot left empty as a change", () => {
+    const flower = five("NoblesseOblige", CRIT, "HuTao").slice(0, 1)
+    const rest = five("GladiatorsFinale", LOW, "Arlecchino").slice(1)
+    const team = teamGear(
+      account([...rest, ...flower]),
+      gear({ tiers: [["Arlecchino", "HuTao"]] }),
+      ALL,
+    )
+    const [first, second] = team.members
+    expect(first && swaps(first)).toEqual(["flower"])
+    expect(second && swaps(second)).toEqual(["flower"])
+    expect(second && gain(second)).toBeLessThan(0)
+  })
+
+  it("tells a gain worth a change from one that is not", () => {
+    const pieces = [...five("GladiatorsFinale", LOW, "HuTao"), ...five("NoblesseOblige", CRIT)]
+    const [member] = teamGear(account(pieces), gear(), OWN).members
+    if (!member?.next) throw new Error("no suggestion")
+    const { now, next } = member
+    const at = (value: number, short = 0) => ({ ...next, value: now.value * value, short })
+    // Coming inside a range the player set is worth anything; keeping out of it is no change.
+    const out = { ...now, outside: 3 }
+    expect(improves({ ...member, now: out, next: at(0.5, 5) })).toBe(true)
+    expect(improves({ ...member, now: out, next: out, closest: at(0.5) })).toBe(false)
+    expect(improves(member)).toBe(true)
+    expect(improves({ ...member, next: at(1.004) })).toBe(false)
+    expect(improves({ ...member, next: at(1.006) })).toBe(true)
+    // Reaching the Energy Recharge asked for is worth damage; only coming closer is not told as one.
+    expect(improves({ ...member, now: { ...now, short: 20 }, next: at(0.8) })).toBe(true)
+    expect(improves({ ...member, now: { ...now, short: 20 }, next: at(0.8, 5) })).toBe(false)
+    expect(improves({ ...member, next: at(1.2, 5) })).toBe(false)
+  })
+
+  it("lines the characters up as they will be geared, before they are", () => {
+    const pieces = [
+      ...five("GladiatorsFinale", LOW, "Arlecchino"),
+      ...five("NoblesseOblige", CRIT, "HuTao"),
+    ]
+    const data = gear({ tiers: [["Arlecchino"]], kept: ["HuTao"] })
+    const { members, bench } = lineUp(account(pieces), data, OWN)
+    const team = teamGear(account(pieces), data, OWN)
+    expect(bench).toEqual(team.bench)
+    expect(
+      members.map(({ character, kept, scored }) => ({ character, kept, worn: scored })),
+    ).toEqual(team.members.map(({ character, kept, worn }) => ({ character, kept, worn })))
+  })
+
+  it("comes back from the worker with the account's own pieces", () => {
+    const pieces = [...five("GladiatorsFinale", LOW, "Arlecchino"), ...five("NoblesseOblige", CRIT)]
+    const team = teamGear(account(pieces), gear(), OWN)
+    const back = unpackTeam(structuredClone(packTeam(team, pieces)), pieces)
+    expect(back).toEqual(team)
+    expect(back.members[0]?.picks?.every(({ artifact }) => pieces.includes(artifact))).toBe(true)
+  })
+
+  it("benches a character that wears nothing until it is ranked", () => {
+    const pieces = [...five("GladiatorsFinale", LOW, "Arlecchino"), ...five("NoblesseOblige", CRIT)]
+    const team = teamGear(account(pieces), gear({ tiers: [["Arlecchino"]] }), OWN)
+    expect(team.bench.map(character => character.key)).toEqual(["HuTao", "Furina"])
+    const placed = teamGear(account(pieces), gear({ tiers: [["Furina"]] }), OWN)
+    expect(placed.bench.map(character => character.key)).toEqual(["HuTao"])
+    expect(placed.members.map(member => member.character.key)).toEqual(["Furina", "Arlecchino"])
+    expect(placed.members.map(member => swaps(member).length)).toEqual([5, 0])
+  })
+})

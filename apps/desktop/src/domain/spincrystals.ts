@@ -7,6 +7,7 @@
  */
 
 import { collection as data } from "@/domain/gameData"
+import { fitsPicks } from "@/lib/picks"
 import type { Account } from "./account"
 
 export type SpincrystalInfo = {
@@ -60,13 +61,13 @@ export function spincrystalView(account: Account): SpincrystalView {
 }
 
 /**
- * The rows the table shows for an area (null for every area), a status, and a search in the
- * number, the song title and where it is found.
+ * The rows the table shows for an area (null for every area), the statuses (none for all), and
+ * a search in the number, the song title and where it is found.
  */
 export function listedSpincrystals(
   view: SpincrystalView,
-  area: number | null,
-  filter: "all" | SpincrystalStatus,
+  area: readonly number[] | number | null,
+  statuses: readonly SpincrystalStatus[],
   query = "",
 ) {
   const q = query.trim().toLowerCase()
@@ -74,8 +75,11 @@ export function listedSpincrystals(
     [info.label, info.song, info.hint].some(field => field?.toLowerCase().includes(q))
   return view.rows.filter(
     r =>
-      (area === null || r.info.area === area) &&
-      (filter === "all" || r.status === filter) &&
+      (area === null ||
+        (typeof area === "number"
+          ? r.info.area === area
+          : fitsPicks(area, id => id === r.info.area))) &&
+      fitsPicks(statuses, s => s === r.status) &&
       (q === "" || found(r.info)),
   )
 }

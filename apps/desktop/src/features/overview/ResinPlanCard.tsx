@@ -11,6 +11,7 @@ import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
 import { isUnknown } from "@/domain/customCharacter"
 import { currentBosses, projectResin, RESIN_CAP } from "@/domain/daily"
+import { CHINA } from "@/domain/gameTime"
 import { materialData } from "@/domain/names"
 import type { MaterialTotal } from "@/domain/plan"
 import { domainDay, tomorrowDay } from "@/domain/planner"
@@ -162,11 +163,11 @@ type PlanRowsProps = {
  * and what costs no resin; a row each that has anything, else that all is there.
  */
 function PlanRows({ short, totals, now }: PlanRowsProps) {
-  const day = domainDay(now)
+  const day = domainDay(now, CHINA)
   const open = farmToday(totals, day)
   // On a day every domain is open, nothing short among them is left for tomorrow either.
   const allOpen = day.allOpen !== undefined || day.weekday === SUNDAY
-  const tomorrow = open.length === 0 && !allOpen ? farmToday(totals, tomorrowDay(now)) : []
+  const tomorrow = open.length === 0 && !allOpen ? farmToday(totals, tomorrowDay(now, CHINA)) : []
   const blossoms = blossomText(short)
   const free = freeText(short)
   const rows: ReactNode[] = []

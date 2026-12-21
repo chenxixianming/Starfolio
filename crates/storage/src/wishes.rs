@@ -253,6 +253,7 @@ pub(super) fn insert_wishes(
             wish.time
         ])?;
     }
+    super::live_wishes::drop_recorded(tx, uid)?;
     Ok(added)
 }
 

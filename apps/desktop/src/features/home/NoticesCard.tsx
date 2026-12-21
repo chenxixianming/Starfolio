@@ -20,6 +20,7 @@ import {
   type NoticeRank,
   type ShownNotice,
   shownNotices,
+  startFits,
   timelineDays,
   timelineRows,
 } from "@/domain/notices"
@@ -33,6 +34,7 @@ import { cn } from "@/lib/cn"
 import { formatDateTime, formatTime } from "@/lib/format"
 import { useNoticeStore, useNotices } from "@/stores/noticeStore"
 import { DailyRows } from "./DailyRows"
+import { StygianSummary } from "./StygianSummary"
 
 const t = text.home.notices
 const DAY = 86_400_000
@@ -78,6 +80,7 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
         )}
       </CardHeader>
       {account && <DailyRows tasks={account.tasks} takenAt={takenAt} now={now} />}
+      {account && <StygianSummary account={account} now={now} />}
       {shown.length === 0 ? (
         <EmptyLine>{fetchedAt === null ? (failed ? t.failed : t.reading) : t.none}</EmptyLine>
       ) : account ? (
@@ -222,6 +225,7 @@ function Timeline({ notices, now, board, reset }: TimelineProps) {
               <TimelineBar
                 key={notice.id}
                 notice={notice}
+                prev={row[i - 1]}
                 next={row[i + 1]}
                 now={now}
                 left={x(notice.start, from)}
@@ -310,6 +314,7 @@ function months(from: number, days: number) {
 
 type BarProps = {
   notice: ShownNotice
+  prev: ShownNotice | undefined
   next: ShownNotice | undefined
   now: number
   left: number
@@ -328,7 +333,7 @@ type BarProps = {
  * starts leads it. An event with progress is marked done or not, a period
  * by the account's own record.
  */
-function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }: BarProps) {
+function TimelineBar({ notice, prev, next, now, left, width, top, done, half, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
   const rank = arGate(notice)
@@ -346,7 +351,9 @@ function TimelineBar({ notice, next, now, left, width, top, done, half, onOpen }
     ? followedBy(notice, next)
       ? null
       : t.endsIn(formatCountdown(notice.end - now))
-    : t.startsIn(formatCountdown(notice.start - now))
+    : startFits(notice, prev, now)
+      ? t.startsIn(formatCountdown(notice.start - now))
+      : null
   return (
     <>
       <Tip

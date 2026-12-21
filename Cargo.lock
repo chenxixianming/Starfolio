@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "account"
-version = "0.8.9-alpha3"
+version = "0.8.9-beta1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2292,7 +2292,7 @@ dependencies = [
 [[package]]
 name = "kcp"
 version = "0.6.0"
-source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.10#99f0687b3195a3bfcab012984ec82783d99ac085"
+source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.13#100e660baee8daf92af2cba993d131ea953299d5"
 dependencies = [
  "bytes",
  "log",
@@ -3260,7 +3260,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "pktmon"
 version = "0.6.2"
-source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.10#99f0687b3195a3bfcab012984ec82783d99ac085"
+source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.13#100e660baee8daf92af2cba993d131ea953299d5"
 dependencies = [
  "async-stream",
  "cidr",
@@ -4370,7 +4370,7 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
 name = "starfolio"
-version = "0.8.9-alpha3"
+version = "0.8.9-beta1"
 dependencies = [
  "account",
  "anyhow",
@@ -4421,7 +4421,7 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 
 [[package]]
 name = "storage"
-version = "0.8.9-alpha3"
+version = "0.8.9-beta1"
 dependencies = [
  "account",
  "anyhow",
@@ -5079,7 +5079,7 @@ dependencies = [
 [[package]]
 name = "teyvatme-core"
 version = "0.0.0"
-source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.10#99f0687b3195a3bfcab012984ec82783d99ac085"
+source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.13#100e660baee8daf92af2cba993d131ea953299d5"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -5100,7 +5100,7 @@ dependencies = [
 [[package]]
 name = "teyvatme-game-data"
 version = "0.1.0"
-source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.10#99f0687b3195a3bfcab012984ec82783d99ac085"
+source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.13#100e660baee8daf92af2cba993d131ea953299d5"
 dependencies = [
  "anyhow",
  "flate2",
@@ -5112,7 +5112,7 @@ dependencies = [
 [[package]]
 name = "teyvatme-protocol"
 version = "1.4.0"
-source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.10#99f0687b3195a3bfcab012984ec82783d99ac085"
+source = "git+https://github.com/tawan475/teyvat.me-capture?tag=v1.18.13#100e660baee8daf92af2cba993d131ea953299d5"
 dependencies = [
  "base64 0.22.1",
  "etherparse",
@@ -5231,7 +5231,19 @@ dependencies = [
  "mio",
  "pin-project-lite",
  "socket2",
+ "tokio-macros",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "tokio-macros"
+version = "2.7.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -6409,7 +6421,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.8.9-alpha3"
+version = "0.8.9-beta1"
 dependencies = [
  "anyhow",
  "flate2",

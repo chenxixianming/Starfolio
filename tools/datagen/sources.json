@@ -2,16 +2,27 @@
   "snapMetadata": {
     "repo": "SnapHutaoRemasteringProject/Snap.Metadata",
     "branch": "main",
-    "commit": "5acafba64ecff932bd4130bb9d546b9c5f434dac"
+    "commit": "2aec6530c1ea4975df06b0034af1f674aaa6d5c7"
   },
   "genshinOptimizer": {
     "repo": "frzyc/genshin-optimizer",
     "branch": "master",
-    "commit": "f52264cbbf7248ab4e055adc1e96af879ea93036"
+    "commit": "39eccbe92791c5ca4f43d52dbfc91c93378f6bd0"
   },
   "animeGameData": {
     "repo": "DimbreathBot/AnimeGameData",
     "branch": "main",
-    "commit": "663f2f3ea151be236d223b7fc3860df101edfac4"
+    "commit": "6e217d1791464f5ed4b1d821aa4ab61018dbb3ce",
+    "version": "7.3"
+  },
+  "miaoPlugin": {
+    "repo": "yoimiya-kokomi/miao-plugin",
+    "branch": "master",
+    "commit": "e7fa3fef6d102775e63d7824dfdaf0fef70ebe91"
+  },
+  "ggArtifact": {
+    "repo": "Anyrainel/GenshinTools",
+    "branch": "main",
+    "commit": "e2741b799c589b73887a2884c3f757dc1783fe90"
   }
 }

@@ -11,24 +11,28 @@
 use std::collections::{BTreeMap, HashMap};
 
 use anyhow::Result;
+use serde::Deserialize;
+use storage::LiveWish;
 use teyvatme_core::decode::{
     self, DataReplacement, DataVerdict, KeyReport, SnifferEvent, SnifferStats,
 };
 use teyvatme_core::delta::Keyed;
 use teyvatme_core::good::Good;
-use teyvatme_core::player_data::{ExportSettings, LoginParts, PlayerData};
+use teyvatme_core::player_data::{ExportSettings, LoginParts, LoneList, PlayerData};
 use teyvatme_core::wish::hub::{WishEvent, take_wish_events};
 use teyvatme_protocol::r#gen::protos::AvatarInfo;
 use teyvatme_protocol::{
-    CommandMatch, ConnectionPacket, GamePacket, GameSniffer, KeyState, PacketDirection,
+    CommandMatch, ConnectionPacket, GachaWish, GamePacket, GameSniffer, KeyState, PacketDirection,
 };
 use tokio::sync::mpsc;
 
 use super::anecdotes::Book;
 use super::causes::{self, Cause, Causes};
 use super::collections::Collections;
+use super::formulas::Formulas;
 use super::furnishings::Furnishings;
 use super::pack::Pack;
+use super::takeoff::{self, TakeOffs};
 use super::{commissions, events, expeditions};
 
 /// What the export names as its source, in place of upstream's own name.
@@ -92,7 +96,14 @@ pub struct Decoder {
     events: events::Events,
     /// The login's recipes and Pot music, kept up to date while playing.
     collections: Collections,
+    /// The login's crafting formulas, likewise.
+    formulas: Formulas,
     furnishings: Furnishings,
+    /// How the game says a slot was left empty.
+    takeoffs: TakeOffs,
+    /// The artifacts read as taken off, for the replay test.
+    #[cfg(test)]
+    pub taken_off: usize,
     causes: Causes,
     /// When a client's handshake last went by (unix milliseconds).
     handshake_ms: Option<u64>,
@@ -126,6 +137,47 @@ pub struct Fed {
     /// Wish history messages, for reading the wish history; the wish key
     /// among them is as good as a password, and is dropped unless that is on.
     pub wish: Vec<WishEvent>,
+    /// Wishes made, as the game's replies to them told.
+    pub live: Vec<LiveWish>,
+    /// Locks and gear moves of the account's items, as the game just said:
+    /// what the in-game actions check their clicks by.
+    pub game: Vec<GameEvent>,
+}
+
+/// A change to the account's gear the game's server just confirmed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum GameEvent {
+    /// A weapon's or an artifact's lock, now.
+    Locked { guid: u64, locked: bool },
+    /// Gear moved onto a character: the guids in the game's notify, the
+    /// item's and the character's among them.
+    Equipped { guids: Vec<u64> },
+}
+
+/// Guids are minted as `(uid << 32) + counter`.
+const MIN_GUID: u64 = 1 << 32;
+
+/// What `found` would say about the gear once applied.
+fn game_events(found: &CommandMatch) -> Vec<GameEvent> {
+    match found {
+        CommandMatch::ChangedItems(items) => items
+            .iter()
+            .filter(|item| item.has_equip())
+            .map(|item| GameEvent::Locked {
+                guid: item.guid,
+                locked: item.equip().is_locked,
+            })
+            .collect(),
+        CommandMatch::Flat(flat) => vec![GameEvent::Equipped {
+            guids: flat
+                .varints
+                .iter()
+                .map(|(_, value)| *value)
+                .filter(|value| *value >= MIN_GUID)
+                .collect(),
+        }],
+        _ => Vec::new(),
+    }
 }
 
 /// An export, with what the export left out and its keyed form (for telling
@@ -173,7 +225,11 @@ impl Decoder {
             traveler: None,
             events: events::Events::default(),
             collections,
+            formulas: Formulas::new(pack.formula_items),
             furnishings: Furnishings::default(),
+            takeoffs: TakeOffs::default(),
+            #[cfg(test)]
+            taken_off: 0,
             causes: Causes::default(),
             handshake_ms: None,
         }
@@ -269,10 +325,20 @@ impl Decoder {
         let mut classified = expeditions::classify(&commands);
         commissions::fill_in(&mut classified, &commands, &self.commission_cities);
         // Wish history messages are not account data. The client's version
-        // also says which server this is.
+        // also says which server this is, and which field of a wish's reply
+        // is Capturing Radiance.
+        decode::note_client_version(&mut self.player_data, &classified);
         for event in take_wish_events(&mut classified) {
             if let WishEvent::ClientVersion(version) = &event {
                 fed.chinese_client = Some(version.starts_with("CN"));
+            }
+            if let WishEvent::Wish(wish) = &event {
+                match live_wish(&self.player_data, wish) {
+                    Some(wish) => fed.live.push(wish),
+                    None => {
+                        tracing::info!("a wish was not read whole; left to the wish history");
+                    }
+                }
             }
             fed.wish.push(event);
         }
@@ -294,6 +360,7 @@ impl Decoder {
                     self.traveler = None;
                     self.events.new_login();
                     self.collections.new_login();
+                    self.formulas.new_login();
                     self.furnishings.new_login();
                     self.causes.keep(false);
                     fed.new_login = true;
@@ -316,6 +383,7 @@ impl Decoder {
                 }
             }
             self.furnishings.note(&classified);
+            let learned = self.formulas.note(&classified);
             self.events.merge(&mut classified);
             self.player_data.set_clock(at_ms / 1000);
             fed.applied = true;
@@ -325,7 +393,28 @@ impl Decoder {
             let mut applied = Vec::new();
             for (id, found) in classified {
                 let kind = found.kind();
+                if let CommandMatch::Flat(flat) = &found {
+                    self.takeoffs.learn(id, flat);
+                    if let Some((character, slot)) = self.takeoffs.read(id, flat)
+                        && takeoff::apply(&mut self.player_data, character, slot)
+                    {
+                        #[cfg(test)]
+                        {
+                            self.taken_off += 1;
+                        }
+                        fed.data = true;
+                        applied.push((id, kind));
+                        continue;
+                    }
+                }
                 let candidate = self.collections.candidate(&found);
+                let events = game_events(&found);
+                let lone = match &found {
+                    CommandMatch::Records(records) if records.lists.len() == 1 => {
+                        Some(records.clone())
+                    }
+                    _ => None,
+                };
                 let changed = match &found {
                     // Never train core on unverified lookalikes.
                     CommandMatch::CommissionProgress(progress) => {
@@ -337,7 +426,17 @@ impl Decoder {
                         if let CommandMatch::Commissions(list) = &found {
                             self.progress.list(list, at_ms);
                         }
-                        decode::apply_commands(&mut self.player_data, vec![(id, found)]).any()
+                        let result =
+                            decode::apply_commands(&mut self.player_data, vec![(id, found)]);
+                        if result.items {
+                            let uid = self.uid().map(u64::from);
+                            fed.game
+                                .extend(events.into_iter().filter(|event| match event {
+                                    GameEvent::Locked { guid, .. } => uid == Some(guid >> 32),
+                                    GameEvent::Equipped { .. } => true,
+                                }));
+                        }
+                        result.any()
                     }
                 };
                 if changed {
@@ -346,7 +445,24 @@ impl Decoder {
                     if let Some(candidate) = candidate {
                         self.collections.keep(candidate);
                     }
+                    // Taking a list again changes nothing, and tells which
+                    // one it is.
+                    if let Some(list) = lone {
+                        match self.player_data.apply_lone_list(&list) {
+                            Some(LoneList::Blueprints | LoneList::FurnishingSets) => {
+                                self.collections.keep_blueprints(id, list);
+                            }
+                            Some(LoneList::Crafting) => self.formulas.keep(list),
+                            _ => {}
+                        }
+                    }
                 }
+            }
+            if let Some((id, list)) = learned
+                && decode::apply_commands(&mut self.player_data, vec![(id, list)]).any()
+            {
+                fed.data = true;
+                applied.push((id, causes::COLLECTIONS));
             }
             if let Some(id) = self.progress.claim(&commands, at_ms, || {
                 self.player_data.gi_player().and_then(|player| player.ar)
@@ -540,6 +656,28 @@ fn expeditions_by_character(classified: &mut [(u16, CommandMatch)]) {
     }
 }
 
+/// A wish as upstream reads it whole, with the ids the wish history gives its
+/// items; `None` when its banner, its time or an item is not known.
+fn live_wish(player_data: &PlayerData, wish: &GachaWish) -> Option<LiveWish> {
+    /// Upstream's fields are private: this is what it serializes.
+    #[derive(Deserialize)]
+    struct Read {
+        /// Unix seconds.
+        time: i64,
+        gacha_type: u32,
+        items: Vec<u32>,
+        radiance: Option<bool>,
+    }
+    let read = serde_json::to_value(player_data.live_wish(wish)?).ok()?;
+    let read: Read = serde_json::from_value(read).ok()?;
+    Some(LiveWish {
+        time: read.time * 1000,
+        gacha_type: read.gacha_type,
+        items: read.items,
+        radiance: read.radiance == Some(true),
+    })
+}
+
 /// Which twin the account's Traveler is, by character id, if `avatars` has it.
 fn twin_of(avatars: &[AvatarInfo]) -> Option<u32> {
     avatars
@@ -562,8 +700,74 @@ mod tests {
             data_id: String::new(),
             commission_cities: HashMap::new(),
             commission_rewards: Vec::new(),
+            formula_items: HashMap::new(),
             item_names: Vec::new(),
         })
+    }
+
+    #[test]
+    fn a_wish_is_read_with_the_wish_historys_item_ids() {
+        let database = serde_json::json!({
+            "version": 0, "git_hash": "", "affix_map": {}, "artifact_map": {},
+            "character_map": {}, "material_map": {}, "property_map": {}, "set_map": {},
+            "skill_element_map": {}, "skill_type_map": {},
+            "tps_avatar_id_female": null, "tps_avatar_id_male": null,
+            "weapon_map": { "11301": { "name": "Test Sword", "rarity": 3 } },
+            "character_cards": { "1089": 10_000_089 },
+        });
+        let data = AnimeGameData::new_from_reader(database.to_string().as_bytes()).unwrap();
+        let mut player_data = PlayerData::new(data);
+        let wish = GachaWish {
+            gacha_type: Some(301),
+            pulls: 2,
+            items: vec![11_301, 1_089],
+            flags: vec![400],
+            sent_ms: Some(1_797_392_365_987),
+        };
+        let mut expected = LiveWish {
+            time: 1_797_392_365_000,
+            gacha_type: 301,
+            items: vec![11_301, 10_000_089],
+            radiance: false,
+        };
+        // Which field is Capturing Radiance depends on the client's version.
+        assert_eq!(live_wish(&player_data, &wish), Some(expected.clone()));
+        player_data.note_client_version("CNRELWin7.3.0_R1_S2_D3");
+        expected.radiance = true;
+        assert_eq!(live_wish(&player_data, &wish), Some(expected));
+        let unknown_banner = GachaWish {
+            gacha_type: None,
+            ..wish
+        };
+        assert_eq!(live_wish(&player_data, &unknown_banner), None);
+    }
+
+    #[test]
+    fn an_artifact_taken_off_is_read_in_its_place_among_the_messages() {
+        use takeoff::tests::{FLOWER, LUMINE, SWORD, emptied, message, player, put_on, wearer};
+        let mut decoder = decoder();
+        decoder.player_data = player();
+        let mut feed = |messages: &[teyvatme_protocol::FlatMessage]| {
+            let report = KeyReport {
+                state: KeyState::Session,
+                recovery_failed: false,
+                login_uid: None,
+            };
+            let commands = messages.iter().map(message).collect();
+            let mut fed = Fed::default();
+            let packet = SnifferEvent::Packet(GamePacket::Commands(commands), report);
+            decoder.handle(packet, 1_800_000_000_000, &mut fed);
+            (fed.data, wearer(&decoder.player_data, FLOWER))
+        };
+        let sword = put_on(LUMINE, 6, SWORD, 11_101);
+        let flower = put_on(LUMINE, 1, FLOWER, 81_544);
+        // Not before a whole notify told how it is laid out.
+        assert_eq!(feed(&[emptied(LUMINE, 1)]), (false, "Lumine".into()));
+        assert_eq!(feed(&[sword, emptied(LUMINE, 1)]), (true, String::new()));
+        assert_eq!(feed(&[emptied(LUMINE, 1)]), (false, String::new()));
+        // Off and on again in one packet.
+        assert_eq!(feed(std::slice::from_ref(&flower)), (true, "Lumine".into()));
+        assert_eq!(feed(&[emptied(LUMINE, 1), flower]), (true, "Lumine".into()));
     }
 
     #[test]

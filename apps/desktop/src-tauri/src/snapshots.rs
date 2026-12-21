@@ -24,6 +24,7 @@ pub struct Storage {
     dir: PathBuf,
     db: Mutex<Result<Db, String>>,
     live: Mutex<Option<Live>>,
+    wish_imports: tokio::sync::RwLock<()>,
     preview: Mutex<Option<(Snapshot, String, [u8; 32])>>,
     pub revision: std::sync::atomic::AtomicU64,
 }
@@ -46,6 +47,7 @@ impl Storage {
             dir,
             db: Mutex::new(db),
             live: Mutex::new(None),
+            wish_imports: Default::default(),
             preview: Mutex::default(),
             revision: Default::default(),
         };
@@ -256,13 +258,16 @@ pub async fn save_collection_note(
 /// of no account.
 #[tauri::command]
 pub async fn delete_account(
+    app: tauri::AppHandle,
     storage: State<'_, Storage>,
     uid: Option<u64>,
 ) -> Result<(), SnapshotError> {
+    let _exclusive = storage.wish_imports.write().await;
     let settings: Vec<String> = uid
         .map(|uid| {
             vec![
                 crate::planner::key(uid),
+                crate::gear::key(uid),
                 crate::tasks::key(uid),
                 // Reminder settings from before the overview's bells were removed.
                 format!("reminders:{uid}"),
@@ -277,12 +282,26 @@ pub async fn delete_account(
         .as_mut()
         .map_err(|err| SnapshotError::Storage(err.clone()))?;
     let snapshots = db.delete_account(uid, &settings).map_err(storage_error)?;
+    drop(guard);
+    #[cfg(windows)]
+    if let Some(uid) = uid {
+        use tauri::Manager as _;
+        app.state::<crate::capture::service::AutoSync>()
+            .forget_wish_key(uid);
+    }
+    #[cfg(not(windows))]
+    let _ = app;
     storage.changed();
     tracing::info!(snapshots, "account deleted");
     Ok(())
 }
 
 impl Storage {
+    /// A deletion waits for the current official read or file import to finish.
+    pub async fn begin_wish_import(&self) -> tokio::sync::RwLockReadGuard<'_, ()> {
+        self.wish_imports.read().await
+    }
+
     /// Runs `f` on the database.
     pub fn with_db<T>(
         &self,
@@ -625,7 +644,7 @@ pub fn open_travelers_tales() -> Result<(), SnapshotError> {
 }
 
 /// The Lunar Arcana exchange site (BetterGI's); fixed here like the homepage.
-const ARCANA_EXCHANGE: &str = "https://las.bettergi.com/";
+const ARCANA_EXCHANGE: &str = "https://lunar.bettergi.com/";
 
 /// Opens the exchange site with the Box code and UID after `#`, which the
 /// browser keeps from the site's server; the site fills its import with them.
@@ -713,11 +732,11 @@ mod tests {
         assert_eq!(arcana_exchange_url(None, Some(1)).unwrap(), ARCANA_EXCHANGE);
         assert_eq!(
             arcana_exchange_url(Some("J7BG8AK4AALH4"), Some(112_345_678)).unwrap(),
-            "https://las.bettergi.com/#import=J7BG8AK4AALH4&uid=112345678&from=starfolio"
+            "https://lunar.bettergi.com/#import=J7BG8AK4AALH4&uid=112345678&from=starfolio"
         );
         assert_eq!(
             arcana_exchange_url(Some("J7BG"), None).unwrap(),
-            "https://las.bettergi.com/#import=J7BG&from=starfolio"
+            "https://lunar.bettergi.com/#import=J7BG&from=starfolio"
         );
         for bad in ["", "J7BG&uid=1", "j7bg", "J7B0", &"2".repeat(65)] {
             assert_eq!(arcana_exchange_url(Some(bad), None), None, "{bad}");

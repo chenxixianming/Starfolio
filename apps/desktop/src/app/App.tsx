@@ -8,6 +8,9 @@ import { WhatsNewDialog } from "@/features/about/WhatsNewDialog"
 import { ArtifactsPage } from "@/features/artifacts/ArtifactsPage"
 import { CharactersPage } from "@/features/characters/CharactersPage"
 import { CollectionPage } from "@/features/collection/CollectionPage"
+import { GearPage } from "@/features/gear/GearPage"
+import { EquipDialog } from "@/features/ingame/EquipDialog"
+import { IngameDialog } from "@/features/ingame/IngameDialog"
 import { LauncherEvents } from "@/features/launcher/LauncherEvents"
 import { MaterialsPage } from "@/features/materials/MaterialsPage"
 import { ConfirmImport } from "@/features/overview/ConfirmImport"
@@ -24,7 +27,7 @@ import { WeaponsPage } from "@/features/weapons/WeaponsPage"
 import { WelcomeGuide } from "@/features/welcome/WelcomeGuide"
 import { WishEvents } from "@/features/wishes/WishEvents"
 import { WishesPage } from "@/features/wishes/WishesPage"
-import { receiver } from "@/lib/platform"
+import { receiver, WINDOWS } from "@/lib/platform"
 import { useAppearanceStore } from "@/stores/appearanceStore"
 import { useMiniStore } from "@/stores/miniStore"
 import { AppShell } from "./AppShell"
@@ -43,6 +46,7 @@ export function App() {
     materials: <MaterialsPage key={numbers} />,
     collection: <CollectionPage key={numbers} />,
     wishes: <WishesPage key={numbers} />,
+    gear: <GearPage key={numbers} />,
     planner: <PlannerPage key={numbers} />,
     video: <VideoPage />,
     settings: <SettingsPage />,
@@ -55,6 +59,8 @@ export function App() {
       <ToastProvider placement="bottom end" width={360} gap={8} maxVisibleToasts={3} isExpanded />
       <RestartDialog />
       <ConfirmImport />
+      {WINDOWS && <IngameDialog />}
+      {WINDOWS && <EquipDialog />}
       {!receiver && <AutoStartDialog />}
       {!receiver && <WhatsNewDialog />}
       {!receiver && <WelcomeGuide />}

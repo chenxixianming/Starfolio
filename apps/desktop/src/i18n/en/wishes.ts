@@ -14,14 +14,20 @@ const counted = (value: number, one: string, many = `${one}s`) =>
 export const wishes: Text["wishes"] = {
   nav: "Wishes",
   list: (items: readonly string[]) => items.join(", "),
-  subtitle: (name: string, count: number, from: string, to: string) =>
-    `${name} · ${counted(count, "record")} · ${from} to ${to}`,
+  count: (count: number) => counted(count, "record"),
   views: {
-    records: "Wish records",
-    summary: "Wish summary",
-    predict: "Wish forecast",
-    banners: "Past banners",
-    history: "Banner history",
+    records: "Records",
+    summary: "Summary",
+    predict: "Forecast",
+    banners: "Banners",
+    history: "Reruns",
+  },
+  /** The character page's card. */
+  character: {
+    title: "Wish records",
+    lastUp: (version: string, second: boolean) =>
+      `Last featured: ${version}, ${second ? "second half" : "first half"}`,
+    none: "The wish records do not hold this character.",
   },
   viewLabel: "Wishes",
   summary: {
@@ -31,11 +37,11 @@ export const wishes: Text["wishes"] = {
       weapons: (count: number) => `Weapons ${n(count)}`,
     },
     group: (kind: "characters" | "weapons", kinds: number, total: number) =>
-      `${n(kinds)} ${kind === "characters" ? "characters" : "weapons"} · ${n(total)} in all`,
+      `${counted(kinds, kind === "characters" ? "character" : "weapon")} · ${n(total)} in all`,
     empty: "The wish records hold no items of this type.",
-    pity: (pity: number) => `Pull ${n(pity)}`,
+    pity: (pity: number) => `Wish ${n(pity)}`,
     more: (count: number) => `${n(count)} more before these; click to see all`,
-    total: (count: number) => (count === 1 ? "Pulled once" : `Pulled ${n(count)} times`),
+    total: (count: number) => (count === 1 ? "Wished once" : `Wished ${n(count)} times`),
   },
   noAccount:
     "Import or sync account data first. Wish history is kept per account, so Starfolio needs to know the account.",
@@ -54,8 +60,35 @@ export const wishes: Text["wishes"] = {
   exportFile: "Export UIGF file…",
   exportLine: (name: string, count: number) =>
     `${name} · every banner · ${counted(count, "record")}`,
+  exportUpdate: "Update records first",
+  exportMissing: (count: number) =>
+    `${counted(count, "wish", "wishes")} without an official record left out`,
   aboutUigf: "About the UIGF format",
   exportName: (name: string, date: string) => `UIGF_${name}_${date}.json`,
+  share: {
+    button: "Share",
+    title: "Share screenshot",
+    preview: "Screenshot preview",
+    loading: "Preparing the image…",
+    none: "Select at least one banner",
+    pools: "Banners",
+    nickname: "Show nickname",
+    uid: "Show UID",
+    logo: "Show Starfolio logo",
+    recent: (count: number) => `Latest ${count} only`,
+    recentOf: (count: number, of: number) => `Latest ${n(count)} of ${n(of)}`,
+    tooLong: (count: number, of: number) =>
+      `Too long to show in full: latest ${n(count)} of ${n(of)}`,
+    theme: "Image color",
+    dark: "Dark",
+    light: "Light",
+    save: "Save image",
+    cancel: "Cancel",
+    fileName: (date: string) => `Wish_records_${date}.png`,
+    saved: "Screenshot saved",
+    failed: "Save failed",
+    notDrawn: "the image could not be made",
+  },
   itemTypes: { characters: "Character", weapons: "Weapon" },
   uigfLang: "en-us",
   read: {
@@ -73,12 +106,12 @@ export const wishes: Text["wishes"] = {
     noKey: "No wish history link",
     off: "Reading the wish history is off",
     noKeyDetail:
-      'With auto sync on, open "Wish → History" in the game once, or enter a link from another tool in the menu.',
+      'With auto sync on, open "Wish → History" in the game once with this account, or enter a link from another tool in the menu.',
     offDetail:
       'Turn on "Read the wish history" in Settings, or enter a link from another tool in the menu.',
     linkDialog: {
       title: "Enter a wish history link",
-      hint: "Paste a wish history link with an authkey (such as one another wish export tool gets). It stays in memory only and works for about 24 hours.",
+      hint: "Paste a wish history link with an authkey (such as one another wish export tool gets). It is kept in Windows Credential Manager and works for about 24 hours.",
       placeholder: "https://…authkey…",
       invalid: "No authkey or server found in the link. Check that it was copied whole.",
       cancel: "Cancel",
@@ -86,22 +119,48 @@ export const wishes: Text["wishes"] = {
     },
   },
   autoRead: {
-    on: "Reading on",
-    off: "Reading the wish history is off",
+    off: "Reading off",
+    turnOn: "Turn on",
+    never: "Not read yet",
     hint: 'While auto sync runs, open "Wish → History" in the game once, then click Update records to read',
     last: (when: string) => `Last read ${when}`,
-    settings: "Settings ›",
+    live: (count: number) => `${n(count)} live`,
+    liveHint:
+      'Wishes made while auto sync runs show at once. Open "Wish → History" in the game once and the official records replace them; until then they are not exported. Wishes made without auto sync are missing, so the pity counts are certain only after an update.',
     reading: "Reading the wish history",
-    waiting: "Waiting",
-    pending: "Reading…",
-    bannerAdded: (count: number) => `${n(count)} new`,
+    waiting: "Waiting to read the wish history",
+    start: (seconds: number) => `Reading starts in ${n(seconds)} s`,
+    slow: "The wish history service is slow to respond. Please wait.",
+    retry: (seconds: number, retry: number, of: number) =>
+      `The wish history service is busy or not responding. Retrying in ${n(seconds)} s (${n(retry)} of ${n(of)}).`,
+    cancel: "Cancel",
+    cancelLabel: "Cancel reading the wish history",
+    short: {
+      reading: (at: number, of: number) => `Reading ${n(at)}/${n(of)}`,
+      start: (seconds: number) => `Starts in ${n(seconds)} s`,
+      slow: "Slow response",
+      retry: (seconds: number) => `Retry in ${n(seconds)} s`,
+    },
+  },
+  stale: {
+    title: (count: number, days: number) =>
+      `${counted(count, "wish", "wishes")} without an official record, the oldest for ${counted(days, "day")}`,
+    detail:
+      'While auto sync runs, open "Wish → History" in the game once to update them. The game keeps only about 6 months of records; older ones cannot be recovered.',
+    detailOff:
+      'Turn on "Read the wish history" in Settings, then open "Wish → History" in the game once while auto sync runs. The game keeps only about 6 months of records; older ones cannot be recovered.',
+    nav: "wish records to update",
   },
   notice: {
-    close: "Close",
+    /** The lines after a notice's first, as one. */
+    rest: (lines: readonly string[]) => lines.join("; "),
     readDone: (added: number, parts: string) =>
       added > 0 ? `Read: ${counted(added, "new record")} (${parts})` : "Read: no new records",
+    readDelay:
+      "Recent wishes usually take a while to appear in the official history. Update again later.",
     readSaved: (added: number, parts: string) => `Saved ${counted(added, "new record")} (${parts})`,
     readPart: (pool: string, count: number) => `${pool} ${n(count)}`,
+    readingPage: (pool: string, page: number) => `${pool} · page ${n(page)}`,
     readErrors: {
       expired:
         "The wish history link has expired. Open the history in the game again, or enter the link again.",
@@ -115,9 +174,8 @@ export const wishes: Text["wishes"] = {
       `Imported: ${counted(added, "new record")}, ${n(known)} already kept`,
     importedOther: (uid: string, added: number) => `UID ${uid}: ${counted(added, "new record")}`,
     unknownItems: (count: number) =>
-      `${counted(count, "record")} name an item the bundled data lacks; shown by the name in the file`,
-    otherBanners: (count: number) =>
-      `Skipped ${counted(count, "record")} of other banners (such as Miliastra Wonderland)`,
+      `${counted(count, "record")} ${count === 1 ? "has an item" : "have items"} not in Starfolio's data; shown under their original names`,
+    otherBanners: (count: number) => `Skipped ${counted(count, "record")} of other banners`,
     unreadable: (count: number) =>
       `Skipped ${counted(count, "record")} that could not be read (no banner, record ID or time, or not in the expected format)`,
     gap: "The imported records do not overlap the ones kept; some in between may be missing",
@@ -146,7 +204,7 @@ export const wishes: Text["wishes"] = {
   display: {
     button: "Banner display settings",
     title: "Banners shown",
-    hideEmpty: "Hide banners without records",
+    hideEmpty: "Show only banners with records",
     hideEmptyNote: (names: string) =>
       names ? `Without records now: ${names}` : "Every banner has records",
     hideNovice: "Hide the Beginners' Wish",
@@ -154,8 +212,8 @@ export const wishes: Text["wishes"] = {
     note: 'Remembered; also in Settings under "Wishes"',
   },
   row: {
-    pulls: "wishes",
-    made: "Made",
+    pulls: (count: number | string) => (String(count) === "1" ? "wish" : "wishes"),
+    made: "Wished",
     guaranteed: "Guaranteed",
     guaranteedTip: "The next 5-star is the featured one",
     guaranteedWeaponTip: "The next 5-star is a featured weapon",
@@ -164,9 +222,9 @@ export const wishes: Text["wishes"] = {
     smallWeaponTip: "The next 5-star is a featured weapon with a 75% chance",
     radiance: (count: number) => `Radiance ${count} / 3`,
     radianceTip: (_count: number) =>
-      `Counter worked out from the records (1 at 5.0, +1 for a lost 50/50, −1 for a won one). At 3, the next 50/50 is won by Capturing Radiance`,
+      `Counter calculated from the records (1 at 5.0, +1 for a lost 50/50, −1 for a won one). At 3, the next 50/50 is won by Capturing Radiance`,
     noFive: "No 5-star yet",
-    noviceDone: "All made",
+    noviceDone: "Completed",
     rate: pct,
     range: (from: string, to: string) => (from === to ? from : `${from} – ${to}`),
     rarityLabel: (pool: string) => `${pool} rarity`,
@@ -199,12 +257,12 @@ export const wishes: Text["wishes"] = {
     pity5: "5-star pity",
     pity4: "4-star pity",
     fiveAverage: "5-star average",
-    upAverage: "Featured average",
+    upAverage: "UP average",
     best: "Best",
     worst: "Worst",
     unknown: "Unknown",
     nextFive: "Next 5★ UP",
-    nextMeaning: "Chance the next five-star is the featured character",
+    nextMeaning: "Chance the next 5-star is the featured character",
     counter: "Counter",
     guarantee: "Guarantee",
     guaranteeYes: "Yes",
@@ -230,7 +288,7 @@ export const wishes: Text["wishes"] = {
     ratio: "Ratio",
     statLabel: (pool: string) => `${pool} numbers`,
     average: (rank: string) => `${rank} average`,
-    averageUp: "Featured average",
+    averageUp: "UP average",
     worst: "Worst",
     best: "Best",
     tick: (at: number, gap: number) => `Wish ${at} · ${gap} since the last 4-star`,
@@ -239,9 +297,10 @@ export const wishes: Text["wishes"] = {
     full: "All records",
   },
   deck: {
+    hidden: "All banners are hidden. You can show them in display settings.",
     label: "Banners",
     carousel: "carousel",
-    hidden: "All banners are hidden. You can show them in display settings.",
+    genshin: "Genshin Impact",
     prev: "Previous banner",
     next: "Next banner",
     count: (from: number, to: number, of: number) =>
@@ -252,12 +311,18 @@ export const wishes: Text["wishes"] = {
     guaranteed: "Guaranteed",
     lost: "Lost",
     radiance: "Radiance",
+    radianceShort: "Radiance",
+    up: "UP",
   },
   tagNotes: {
-    won: "won the 50/50",
-    guaranteed: "the featured one after a lost 50/50",
-    lost: "a standard 5-star",
-    radiance: "won with the counter at 3 (worked out)",
+    radiance: "Calculated",
+    radianceGame: "Marked by Starfolio, cannot be changed",
+    manual: "Changed manually",
+    locks: {
+      early: "Capturing Radiance began with 5.0",
+      guaranteed: "Guaranteed, so it cannot be Radiance",
+      live: "No official record yet; it can be changed once read",
+    },
   },
   full: {
     title: "All records",
@@ -271,6 +336,22 @@ export const wishes: Text["wishes"] = {
     foot: (count: number) => `${counted(count, "record")} · 50 a page`,
     none: "No matching records",
     close: "Close",
+    markRadiance: "Mark as Radiance",
+    markWon: "Mark as UP",
+    restoreRadiance: "Restore the calculated tag",
+    markFailed: "Change failed",
+    markGone: "Starfolio has marked this record, or it no longer exists.",
+  },
+  radianceAsk: {
+    mark: (name: string, date: string) =>
+      `Mark ${name}, wished ${date}, as won by Capturing Radiance?`,
+    unmark: (name: string, date: string) =>
+      `Mark ${name}, wished ${date}, as UP without Capturing Radiance?`,
+    restore: (name: string, date: string) =>
+      `Undo the manual change to ${name}, wished ${date}, and restore the calculated tag?`,
+    note: "The Capturing Radiance counter from this wish on is calculated again.",
+    cancel: "Cancel",
+    confirm: "Confirm",
   },
   empty: {
     autoTitle: "Read from the game (recommended)",
@@ -281,7 +362,7 @@ export const wishes: Text["wishes"] = {
       "Back in Starfolio, click Update records",
     ],
     autoNote:
-      "Reading uses the temporary key the game sends to reach the official wish history service online. The key stays in memory only, is never written to files or logs, and expires after about a day.",
+      "Reading uses the temporary key the game sends to reach the official wish history service online. The key is kept in Windows Credential Manager, is never written to logs, and expires after about a day.",
     importTitle: "Import a file",
     importBody:
       'UIGF v2 to v4 files are supported, such as those saved with "Save records…" in Teyvat.me Capture. They can add records older than the game still shows.',
@@ -291,20 +372,21 @@ export const wishes: Text["wishes"] = {
   autoReadSwitch: "Read the wish history",
   calc: {
     title: "Wish forecast",
-    sub: (when: string) => `From the bag as of ${when} · shared by the three event banners`,
-    noBag: "No bag data; currencies are counted as 0",
+    bag: (when: string, old: boolean) => `${old ? "Old inventory" : "Inventory"} of ${when}`,
+    shared: "Event banners",
+    noBag: "No inventory data; currencies count as 0",
     total: "Event wishes available",
     unit: "wishes",
-    parts: { have: "have", refund: "given back", extra: "extra" },
+    parts: { have: "Have", refund: "returned", extra: "extra" },
     acquaint: (count: number) => `Plus ${counted(count, "Acquaint Fate")} for the Standard Wish`,
     pulls: (count: number) => counted(count, "wish", "wishes"),
     stardust: (count: number) => `${n(count)} more this month`,
     stardustGuess: "This month's purchases were not read; counted as none",
     genesisLabel: "Count Genesis Crystals",
-    refund: "Refunds",
+    refund: "Returns",
     refundNote: (starglitter: string, maxed: number, total: number) =>
-      `Starglitter from wishes turned into fates too: ${starglitter} back a wish on average (${maxed} of ${total} 4-star characters at C6)`,
-    refundLabel: "Count the Starglitter wishes give back",
+      `Starglitter from wishes is also exchanged for Fates: ${starglitter} returned per wish on average (${maxed} of ${total} 4-star characters at C6)`,
+    refundLabel: "Count Starglitter returned from wishes",
     extra: "Extra wishes",
     extraHint: "Such as what you still get before the banner ends",
     extraDec: "10 fewer wishes",
@@ -312,7 +394,7 @@ export const wishes: Text["wishes"] = {
     pityTitle: "Pity",
     pityHint: "From the records; you can change it",
     pityReset: "Back to the records",
-    fields: { pity: "Pity", guarantee: "Guarantee", radiance: "Radiance", fate: "Fate" },
+    fields: { pity: "Pity", guarantee: "Guarantee", radiance: "Radiance", fate: "Fate Points" },
     guaranteed: "Guaranteed",
     small: "50/50",
     modes: { simple: "Simple", multi: "Several targets" },
@@ -350,12 +432,12 @@ export const wishes: Text["wishes"] = {
     noTargets: "No targets yet; add one below",
     stepLabel: (label: string) => `Target ${label}`,
     model:
-      "Estimated with the public model of the rates: the 5-star chance rises with each wish from the 74th (characters) and 63rd (weapons), certain at 90 and 80; a character 50/50 is 50%, Capturing Radiance by the counter model (+1 lost, −1 won, the next is won at 3); weapons by the Epitomized Path; Starglitter given back is counted as an average.",
+      "Estimated with the public model of the rates: the 5-star chance rises with each wish from the 74th (characters) and 63rd (weapons), certain at 90 and 80; a character 50/50 is 50%, Capturing Radiance by the counter model (+1 lost, −1 won, the next is won at 3); weapons by the Epitomized Path; returned Starglitter is counted as an average.",
     percent: (share: number) =>
       share >= 0.9995 ? "100%" : share < 0.001 ? "< 0.1%" : `${(share * 100).toFixed(1)}%`,
   },
   banners: {
-    subtitle: "Each banner's featured items, and what you wished and got on it",
+    subtitle: "Featured items and wishes of each banner",
     filters: {
       all: "All",
       character: "Character Event",
@@ -364,6 +446,7 @@ export const wishes: Text["wishes"] = {
     },
     filterLabel: "Banner type",
     onlyPulled: "Only banners wished on",
+    shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
     sum: (pulls: number, fives: number, ups: number) =>
       `${counted(pulls, "wish", "wishes")} · ${fives} 5-star · ${ups} featured`,
     phase: (second: boolean, from: string, to: string) =>
@@ -385,16 +468,16 @@ export const wishes: Text["wishes"] = {
     version: (version: string) => `Version ${version}`,
   },
   history: {
-    subtitle: "When each character and weapon was featured, and how long since the last rerun",
+    subtitle: "Featured versions and time since rerun",
     kinds: { characters: "Characters", weapons: "Weapons" },
     kindLabel: "Kind",
     stars: { 5: "5-star", 4: "4-star" },
     starLabel: "Rarity",
     sortLabel: "Sort",
+    shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
     search: "Search items",
     none: "No matching characters or weapons",
     sorts: { gap: "Longest since featured", recent: "Recently featured", count: "Times featured" },
-    head: (kind: string, count: number) => `${kind} · ${count}`,
     count: "Times",
     gap: "Since",
     standard: "Standard",
@@ -434,13 +517,12 @@ export const wishes: Text["wishes"] = {
     title: "Wishes",
     autoRead: "Read the wish history",
     autoReadHint:
-      "While auto sync runs, open the wish history in the game once, then click Update records on the wishes page: Starfolio reads it online from the official service with the temporary key the game sends. The key stays in memory only and is never written to files or logs.",
+      "Wishes made during auto sync appear as temporary records. Open Wish History in the game to obtain a link and update them with official records. Starfolio stores each account’s link in Windows Credential Manager on this PC for up to 24 hours. Turning reading off clears saved links.",
     files: "Import / export",
-    filesNoAccount:
-      "An account is needed first: turn on auto sync and log in once, or import a Leyline file on the Overview",
+    filesNoAccount: "Sync or import an account first",
     filesHintOf: (name: string) => `Import UIGF v2 to v4 files; export ${name}'s wish history`,
-    hideEmptyHint: "Banners without records are not shown on the wishes page",
-    hideNoviceHint: "The Beginners' Wish is not shown on the wishes page",
+    hideEmptyHint: "Leaves banners without records off the wishes page",
+    hideNoviceHint: "Leaves the Beginners' Wish off the wishes page",
     saveFailed: "Could not save",
   },
 }

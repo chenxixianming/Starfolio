@@ -579,3 +579,33 @@ export function onUpdateProgress(handler: (progress: UpdateProgress) => void): P
     if (progress) handler(progress)
   })
 }
+
+/** The account's artifact builds as saved, parsed but not checked; null before the first save. */
+export async function getGearData(uid: number): Promise<unknown> {
+  const value = await call("gear_data", { uid })
+  if (value === null) return null
+  if (typeof value !== "string") throw protocolError("gear data")
+  try {
+    return JSON.parse(value) as unknown
+  } catch {
+    throw protocolError("gear data")
+  }
+}
+
+export async function saveGearData(uid: number, data: unknown) {
+  await call("save_gear_data", { uid, data: JSON.stringify(data) })
+}
+
+/** Asks for a plan file: its text, unchecked; null when the user cancels. */
+export async function readPlanFile(): Promise<string | null> {
+  const value = await call("read_plan_file")
+  if (isNullableString(value)) return value
+  throw protocolError("plan file")
+}
+
+/** Saves a plan file where the user picks: its path, or null when they cancel. */
+export async function exportPlanFile(data: string, fileName: string): Promise<string | null> {
+  const value = await call("export_plan_file", { data, fileName })
+  if (isNullableString(value)) return value
+  throw protocolError("plan export")
+}

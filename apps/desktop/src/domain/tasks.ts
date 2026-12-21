@@ -166,7 +166,13 @@ export function taskRows(
       // The Stygian Onslaught is done with every fight won at difficulty 3 or harder.
       const cleared =
         type === STYGIAN
-          ? stygianCleared(account.endgame?.stygian, STYGIAN_SEASONS, now, STYGIAN_CALENDAR_DONE)
+          ? stygianCleared(
+              account.endgame?.stygian,
+              STYGIAN_SEASONS,
+              now,
+              STYGIAN_CALENDAR_DONE,
+              account.events,
+            )
           : undefined
       return tick<Omit<EventRow, keyof Ticked>>({
         kind: "event",

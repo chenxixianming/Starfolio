@@ -16,7 +16,10 @@ import { formatDateTime, maskUid } from "@/lib/format"
 import { accountName, shownGroup, useAccountStore } from "@/stores/accountStore"
 import { useAppearanceStore } from "@/stores/appearanceStore"
 import { syncOn, useCaptureStore } from "@/stores/captureStore"
+import { useGearStore } from "@/stores/gearStore"
+import { usePlannerStore } from "@/stores/plannerStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
+import { useWishStore } from "@/stores/wishStore"
 
 const t = text.accounts
 
@@ -237,6 +240,11 @@ export function DeleteAccountDialog({
   const remove = async (target: AccountGroup) => {
     try {
       await useSnapshotStore.getState().removeAccount(target.uid)
+      if (target.uid !== null) {
+        useWishStore.getState().forget(target.uid)
+        useGearStore.getState().forget(target.uid)
+        usePlannerStore.getState().forget(target.uid)
+      }
       const store = useAccountStore.getState()
       if (store.account === target.token) store.selectAccount(null)
       close()

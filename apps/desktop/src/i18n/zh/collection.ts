@@ -5,6 +5,8 @@
 
 const n = (value: number) => value.toLocaleString("en-US")
 
+type Need = { any?: boolean; level?: number; friendship?: number }
+
 export const collection = {
   title: "收集",
   back: "‹ 收集",
@@ -39,6 +41,24 @@ export const collection = {
   arcanaLine: (copies: number, spare: number) => `共持有 ${n(copies)} 张 · 可交换 ${n(spare)} 张`,
   cookingLine: (mastered: number, specials: string) =>
     `熟练度已满 ${n(mastered)} · 特色料理 ${specials}`,
+
+  furnishing: {
+    title: "摆设",
+    tabLabel: "摆设",
+    tabs: { sets: "套装", codex: "图鉴" },
+    line: (learned: number, total: number, primogems: number) =>
+      `套装 ${n(learned)} / ${n(total)} · 伙伴原石尚可领取 ${n(primogems)}`,
+    setsNotRead: "套装 未读取到",
+  },
+  fishingLine: (ready: number) => `可兑换 ${n(ready)} 件`,
+  peek: "查看概要（可能剧透）",
+  unpeek: "收起",
+  searchGuide: {
+    bilibili: (title: string) => `在哔哩哔哩搜索「${title}」攻略`,
+    youtube: (title: string) => `在 YouTube 搜索「${title}」攻略`,
+    miyoushe: (title: string) => `在米游社搜索「${title}」攻略`,
+    hoyolab: (title: string) => `在 HoYoLAB 搜索「${title}」攻略`,
+  },
 }
 
 export const questPage = {
@@ -124,6 +144,30 @@ export const questPage = {
   choice: "互斥任务，完成其中一个即可",
   noMatch: "无符合条件的任务",
   search: "搜索任务、角色或笔记",
+
+  notChosen: "未选择",
+  parts: (title: string) => `「${title}」包含的任务`,
+  achievements: (done: number, total: number) => `成就 ${n(done)} / ${n(total)}`,
+  achievementCount: (total: number) => `${n(total)} 个成就`,
+  openAchievements: "点击查看成就",
+  needsTag: (names: string[], { any, level, friendship }: Need) =>
+    `需要${names.join(any ? "或" : "和")}${level ? ` ${level} 级` : ""}${friendship ? `（好感 ${friendship} 级）` : ""}`,
+  needsTip: (names: string[], { any, level, friendship }: Need, missing: boolean) =>
+    `前置：拥有${names.join(any ? "或" : "和")}${level ? `，且等级达到 ${level} 级` : ""}${friendship ? `，且好感等级达到 ${friendship} 级` : ""}${missing ? "，尚未满足" : ""}`,
+  wait: { sevenDays: "按周解锁", weekly: "按周解锁", daily: "按日解锁" } as Record<string, string>,
+  waitTip: {
+    sevenDays: "完成上一个任务 7 天后可接取",
+    weekly: "完成上一个任务后，下一次每周刷新后可接取",
+    daily: "完成上一个任务后，次日可接取",
+  } as Record<string, string>,
+  settingsLabel: "任务列表设置",
+  settingsLine: "未列出的任务仍计入统计。",
+  onlyChosen: "互斥任务仅显示已选的",
+  onlyChosenHint: "完成其中一个后，其余的不再列出",
+  onlyOwned: "仅显示已拥有所需角色的",
+  onlyOwnedHint: "缺少所需角色的未完成任务不再列出",
+  peekAll: "显示全部概要",
+  peekAllHint: "未完成的任务也显示概要，可能剧透",
 }
 
 export const furnishingPage = {
@@ -208,6 +252,74 @@ export const furnishingPage = {
   noneCharacters: "无符合条件的角色",
   allClaimed: "暂无可领取的伙伴原石（已领完，或尚未拥有对应角色）",
   notRead: "此快照未读取到摆设套装。",
+
+  scope: "仅统计有伙伴原石的赠礼套装",
+}
+
+export const furnishingCodexPage = {
+  learned: "已学习图纸",
+  learnedLine: "仅统计可以通过图纸制作的摆设",
+  held: "背包持有",
+  heldLine: "已摆放在洞天中的摆设无法读取，不计入背包数量",
+  kinds: "种",
+  noBlueprints: "此快照未读取到已学习的摆设图纸。",
+  noBag: "此快照未读取到背包中的摆设数量。使用星笺的自动同步登录游戏后即可读取。",
+  notRead: "此快照未读取到摆设图纸和背包中的摆设。",
+  categories: "分类",
+  allCategories: (learned: number | undefined, total: number) =>
+    learned === undefined ? "全部分类" : `全部分类 · 已学习图纸 ${n(learned)} / ${n(total)}`,
+  noBlueprint: "无图纸",
+  search: "搜索摆设",
+  rarity: "星级",
+  allRarities: "全部星级",
+  columns: { item: "摆设", origin: "获取", have: "背包", status: "状态" },
+  placeLabel: "摆放位置",
+  places: { all: "全部位置", indoor: "室内", outdoor: "室外" },
+  /** The category, the types, then the place, unless the types' names say it. */
+  kindLine: (of: { types: string[]; category: string; indoor: boolean; outdoor: boolean }) => {
+    const types = of.types.join("、")
+    const place = [...(of.indoor ? ["室内"] : []), ...(of.outdoor ? ["室外"] : [])].join("、")
+    return [of.category, types, ...(/室[内外]/.test(types) ? [] : [place])].join(" · ")
+  },
+  origins: { all: "全部", craft: "可制作", tubby: "壶灵出售", other: "其他" },
+  blueprints: {
+    all: "全部",
+    learned: "已学习图纸",
+    notLearned: "未学习图纸",
+    none: "无图纸",
+    notRead: "图纸未读取到",
+  },
+  bagNotRead: "背包数量未读取到",
+  maybePlaced: "背包中暂无，可能已摆放",
+  noMatch: "无符合条件的摆设",
+}
+
+export const fishingPage = {
+  title: "钓鱼兑换",
+  done: "已兑换",
+  readyCount: (count: number) => `可兑换 ${n(count)} 件`,
+  readyLine: "每件物品分别计算，未扣除其他物品所需的鱼",
+  notRead: "此快照未读取到钓鱼兑换。",
+  someNotRead: (count: number) =>
+    `此快照未读取到其中 ${n(count)} 件物品的兑换情况，不计入还需要的鱼。`,
+  fish: "还需要的鱼",
+  fishNote: "按全部未兑换的物品计算",
+  allRegions: "全部",
+  filters: { all: "全部", todo: "未兑换", ready: "可兑换", done: "已兑换" },
+  columns: {
+    item: "物品",
+    type: "类型",
+    region: "地区",
+    cost: "所需的鱼",
+    status: "状态",
+  },
+  search: "搜索物品或鱼",
+  anyRegion: "任一地区",
+  progress: (done: number, total: number) => `已兑换 ${n(done)} / ${n(total)}`,
+  weapon: "武器",
+  status: { done: "已兑换", ready: "可兑换", short: "鱼不足", notRead: "未读取到" },
+  allDone: "所有物品均已兑换。",
+  noMatch: "无符合条件的物品",
 }
 
 export const spincrystalPage = {
@@ -233,6 +345,9 @@ export const spincrystalPage = {
   status: { placed: "已拥有", bag: "在背包", none: "未拥有" } as Record<string, string>,
   noMatch: "无符合条件的旋曜玉帛",
   search: "搜索旋曜玉帛",
+
+  openMap: (label: string) => `在空荧酒馆地图中查看「${label}」`,
+  location: (index: number) => `点位 ${n(index)}`,
 }
 
 export const cookingPage = {
@@ -338,6 +453,10 @@ export const achievementPage = {
   searchKeyword: (title: string) => `原神 ${title}`,
   none: "无符合条件的成就",
   notRead: "此快照未读取到成就。",
+
+  guideKeyword: (title: string) => `${title} 成就`,
+  byVersion: "版本",
+  allVersions: "全部版本",
 }
 
 export const anecdotePage = {
@@ -483,6 +602,10 @@ export const anecdotePage = {
   none: "已全部完成",
   noMatch: "无符合条件的旅闻",
   notRead: "此快照未读取到游逸旅闻。",
+
+  shown: (shown: string, total: string) => `显示 ${shown} / ${total}`,
+  guideKeyword: (title: string, bilibili: boolean) =>
+    bilibili ? `栖霆杨 游逸旅闻 ${title}` : `原神 游逸旅闻 ${title}`,
 }
 
 export const arcanaPage = {
@@ -524,9 +647,9 @@ export const arcanaPage = {
   tradeBody: "与好友联机时（尘歌壶以外），可通过「月谕之匣」交换。",
   close: "关闭",
   siteTitle: "打开月谕圣牌交换站？",
-  siteBody: "将在浏览器中打开 las.bettergi.com。",
+  siteBody: "将在浏览器中打开 lunar.bettergi.com。",
   siteSends: (kinds: number, copies: number, uid: boolean) =>
-    `将在浏览器中打开 las.bettergi.com，并带上圣牌数量（${n(kinds)} 种 ${n(copies)} 张）${uid ? "和 UID" : ""}，在网站上确认后即可导入。`,
+    `将在浏览器中打开 lunar.bettergi.com，并带上圣牌数量（${n(kinds)} 种 ${n(copies)} 张）${uid ? "和 UID" : ""}，在网站上确认后即可导入。`,
   siteCapped: (kinds: number) => `其中 ${n(kinds)} 种超过 9 张，按 9 张导入。`,
   siteNote: "交换站由 BetterGI 提供。",
   cancel: "取消",

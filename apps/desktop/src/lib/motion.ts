@@ -46,7 +46,11 @@ export function revealFrom(
  */
 export function timingOf(name: string, duration = 0) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-  const spring = /^(\d+)ms\s+([\s\S]+)$/.exec(value)
-  if (spring?.[1] && spring[2]) return { duration: Number(spring[1]), easing: spring[2] }
+  // Production CSS can turn "500ms" into ".5s". Web Animations accepts
+  // only the curve as easing and takes the duration in milliseconds.
+  const spring = /^(\d*\.?\d+)(ms|s)\s+([\s\S]+)$/.exec(value)
+  if (spring?.[1] && spring[3]) {
+    return { duration: Number(spring[1]) * (spring[2] === "s" ? 1000 : 1), easing: spring[3] }
+  }
   return { duration, easing: value || "ease-out" }
 }

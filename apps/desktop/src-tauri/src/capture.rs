@@ -27,6 +27,7 @@ mod commissions;
 mod decoder;
 mod events;
 mod expeditions;
+mod formulas;
 mod furnishings;
 pub mod grant;
 pub mod helper;
@@ -40,6 +41,10 @@ mod replay;
 pub mod service;
 pub mod settings;
 mod settle;
+mod takeoff;
+mod wish_auto;
+mod wish_keys;
+mod wish_waits;
 mod wishes;
 mod worker;
 
