@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [0.8.9-beta2] - 2026-12-23
+
+### 新增
+
+- 「角色 → 角色详情」新增「词条加成」标签页，按属性列出当前穿戴圣遗物的主词条、副词条和合计。生命值、攻击力和防御力各自分为固定值与百分比两行，套装效果和待激活的副词条不计入合计。
+
 ## [0.8.9-beta1] - 2026-12-21
 
 ### 新增
@@ -871,7 +877,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...HEAD
+[0.8.9-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...v0.8.9-beta2
 [0.8.9-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha3...v0.8.9-beta1
 [0.8.9-alpha3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...v0.8.9-alpha3
 [0.8.9-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...v0.8.9-alpha2

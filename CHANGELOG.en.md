@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.9-beta2] - 2026-12-23
+
+### Added
+
+- The new Stat bonuses tab in character details shows each stat's total from equipped artifacts, split into main stats and substats. Flat and percentage HP, ATK and DEF appear on separate rows. Totals exclude set bonuses and inactive substats.
+
 ## [0.8.9-beta1] - 2026-12-21
 
 ### Added
@@ -1001,7 +1007,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...HEAD
+[0.8.9-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...v0.8.9-beta2
 [0.8.9-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha3...v0.8.9-beta1
 [0.8.9-alpha3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...v0.8.9-alpha3
 [0.8.9-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha1...v0.8.9-alpha2

@@ -5,12 +5,11 @@ import { CardHeader } from "@/components/CardHeader"
 import { Panel } from "@/components/Panel"
 import { type ArtifactMarks, weightedStats } from "@/domain/artifactMark"
 import type { Artifact } from "@/domain/good"
-import { statName } from "@/domain/names"
 import { rollHistory } from "@/domain/rolls"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { ArtifactsCard } from "./ArtifactsCard"
-import { bySlot } from "./artifacts"
+import { artifactStatName, bySlot } from "./artifacts"
 
 const t = text.characterDetail
 
@@ -30,11 +29,6 @@ export function ArtifactsView({ characterKey, artifacts, marks }: Props) {
       )}
     </div>
   )
-}
-
-/** HP, ATK and DEF as percentages are named as the flat ones; they get a % to tell them apart. */
-function rowName(key: string) {
-  return key === "hp_" || key === "atk_" || key === "def_" ? `${statName(key)}%` : statName(key)
 }
 
 /** `rolls` is undefined for a stat only a main stat can be. */
@@ -100,7 +94,7 @@ function RollsCard({ characterKey, marks, pieces }: CardProps) {
               key={key}
               className={cn("border-(--separator) border-t", weight === 0 && "opacity-60")}
             >
-              <td className="py-1.5">{rowName(key)}</td>
+              <td className="py-1.5">{artifactStatName(key)}</td>
               <td className="tabular py-1.5 text-right">{Math.round(weight)}</td>
               <RollCells rolls={rolls} />
             </tr>

@@ -21,6 +21,7 @@ import { DETAIL_VIEWS, useCharacterListStore } from "@/stores/characterListStore
 import { useGearViewStore } from "@/stores/gearViewStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { useGear } from "@/stores/useGear"
+import { ArtifactBonuses } from "./ArtifactBonuses"
 import { ArtifactsSummary } from "./ArtifactsSummary"
 import { ArtifactsView } from "./ArtifactsView"
 import { ChangesCard } from "./ChangesCard"
@@ -185,8 +186,10 @@ function Detail({ account, uid, character, previous }: Props) {
                     {changes !== undefined && <ChangesCard changes={changes} />}
                   </div>
                 </div>
-              ) : (
+              ) : of === "artifacts" ? (
                 <ArtifactsView characterKey={key} artifacts={artifacts} marks={marks} />
+              ) : (
+                <ArtifactBonuses artifacts={artifacts} />
               )
             }
           />
