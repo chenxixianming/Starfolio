@@ -47,9 +47,8 @@ export type MemberGear = Waiting & {
   limits?: Limits
   erFloor?: number
   /**
-   * Whether the character would do worse with the pieces suggested for the sake of a default, not of
-   * anything the player chose or a range they set: they are shown, but not put on along with
-   * everyone's.
+   * A loss for a default build or its recharge floor needs the player's choice.
+   * The suggestion is shown, but not put on along with everyone else's.
    */
   unadvised: boolean
   /** How the character does with what it wears. */
@@ -194,6 +193,28 @@ export function swaps({ worn, picks }: Pick<MemberGear, "worn" | "picks">) {
   const at = (list: readonly GearPick[], slot: SlotKey) =>
     list.find(pick => pick.artifact.slotKey === slot)?.artifact
   return SLOTS.filter(slot => at(worn, slot) !== at(picks, slot))
+}
+
+/** Only change the characters in this batch. Filtering one out can also
+ * invalidate someone who needs its pieces, and so on down a chain of swaps.
+ */
+export function batchChanges(members: readonly MemberGear[]) {
+  let jobs = members.flatMap(({ character, kept, unadvised, closest, picks }) => {
+    if (kept || unadvised || closest || !picks) return []
+    const wearer = wielderKey(character.key)
+    const pieces = picks.map(pick => pick.artifact)
+    if (pieces.every(piece => piece.location === wearer)) return []
+    return [{ characterKey: character.key, picks: pieces }]
+  })
+  const requested = jobs.length
+  while (true) {
+    const wearers = new Set(jobs.map(job => wielderKey(job.characterKey)))
+    const safe = jobs.filter(job =>
+      job.picks.every(piece => !piece.location || wearers.has(piece.location)),
+    )
+    if (safe.length === jobs.length) return { jobs, skipped: requested - jobs.length }
+    jobs = safe
+  }
 }
 
 /** A team as the worker sends it: pieces by their place among the account's artifacts. */

@@ -782,7 +782,7 @@ export const zh = {
   confirmDelete: {
     cancel: "取消",
     delete: "删除",
-    deleteIn: (seconds: number) => `删除（${seconds}）`,
+    countdown: (action: string, seconds: number) => `${action}（${seconds}）`,
   },
   sync: {
     title: "自动同步",
@@ -818,6 +818,7 @@ export const zh = {
       waitingLogin: ["游戏已启动", "等待进入提瓦特"],
       relogin: ["未读取到本次登录", "返回标题界面重新进入"],
       outdated: ["还没读到这次登录", "点这里查看原因"],
+      useNpcap: ["几乎未收到游戏数据", "点击查看原因"],
       look: "点击查看",
       entered: "已进入提瓦特",
       reading: "正在读取账号数据",
@@ -861,6 +862,8 @@ export const zh = {
       switchedToCompatible: "同步助手已切换读取方式，未读取到本次登录。请返回标题界面重新进入。",
       updateFailed: "更新安装失败，自动同步已停止，可重新开启。",
       npcapMissing: "读取方式为 Npcap，但尚未安装 Npcap。请在设置中安装，或换一种读取方式。",
+      useNpcap:
+        "此电脑无法使用默认的读取方式，备用方式几乎未收到游戏数据。如已进入提瓦特，请在设置中将读取方式改为 Npcap，再返回标题界面并重新进入。",
     },
     leftOut: {
       characters: (n: number) => `角色 ${n} 个`,
@@ -1257,6 +1260,7 @@ export const zh = {
     syncRelogin: "需要重新登录游戏",
     syncOutdated: "星笺需要更新",
     syncNoLogin: "还没读到这次登录",
+    syncUseNpcap: "几乎未收到游戏数据",
     syncReview: "有一份快照待确认",
     syncReviewBody: (when: string) =>
       `自动同步于 ${when} 保存的快照数量少于上一份，请在总览中选择保留或删除。`,
@@ -1348,6 +1352,8 @@ export const zh = {
       missesLine: (stat: string, number: string) =>
         `换上后${stat}仍未达到默认下限，且${number}会下降。`,
       skipped: "全部换上时将跳过该角色；如仍要更换，可在此单独换上。",
+      batchSkipped: (n: number) =>
+        `为保留本次换装名单外角色的圣遗物，批量换装将跳过 ${n} 名角色。可展开对应角色单独换上。`,
       noMatch: "无符合组合",
       noMatchLine: (closest: readonly string[]) =>
         `没有符合属性范围的组合，保持现有圣遗物。最接近的一套：${closest.join("；")}。`,
@@ -1381,6 +1387,12 @@ export const zh = {
       custom: "已自定义",
       add: "新建方案",
       restore: "恢复默认",
+      restoreTitle: (character: string) => `恢复${character}的默认方案？`,
+      restoreBody: "将删除为该角色新建的所有方案和对默认方案的修改。此操作无法撤销。",
+      deleteTitle: (character: string, build: string) => `删除${character}的方案「${build}」？`,
+      deleteBody: "自建方案删除后无法恢复。",
+      deleteRestorable:
+        "可通过「恢复默认」找回内置方案，但会同时清除该角色自建的方案和对默认方案的修改。",
       edit: (name: string) => `编辑 ${name}`,
       done: "完成",
       delete: (name: string) => `删除 ${name}`,

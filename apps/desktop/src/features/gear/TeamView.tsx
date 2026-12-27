@@ -11,11 +11,12 @@ import { ShowOption, ShowSettings } from "@/components/ShowSettings"
 import { StatTile } from "@/components/StatTile"
 import type { Account } from "@/domain/account"
 import type { GearData } from "@/domain/gear"
-import { improves, lineUp, type MemberGear, swaps, type Team } from "@/domain/gearTeam"
+import { batchChanges, improves, lineUp, swaps, type Team } from "@/domain/gearTeam"
 import { placeInTier, tierOf } from "@/domain/gearTiers"
 import { travelerGains } from "@/domain/travelerGains"
 import { text } from "@/i18n"
 import { formatNumber } from "@/lib/format"
+import { WINDOWS } from "@/lib/platform"
 import { useGearStore } from "@/stores/gearStore"
 import { useGearTeamStore } from "@/stores/gearTeamStore"
 import { useGearViewStore } from "@/stores/gearViewStore"
@@ -31,11 +32,6 @@ type Props = {
   gear: GearData
   /** Whose the account is; a snapshot's own when it does not say. */
   owner: string
-}
-
-/** Whether a piece is picked for the member that it does not wear yet. */
-function gains({ worn, picks }: Pick<MemberGear, "worn" | "picks">) {
-  return picks?.some(pick => !worn.some(each => each.artifact === pick.artifact)) === true
 }
 
 /**
@@ -82,7 +78,7 @@ function useTeam({ account, gear, owner }: Props) {
 /** The characters to change, those it improves, and how many pieces change; not those advised against. */
 function summary(team: Team) {
   const changed = team.members.filter(
-    member => !member.kept && !member.unadvised && swaps(member).length > 0,
+    member => !member.kept && !member.unadvised && !member.closest && swaps(member).length > 0,
   )
   return {
     changed,
@@ -116,6 +112,7 @@ export function TeamView(props: Props) {
   const [opened, setOpened] = useState<string | null>(null)
   const { team, waiting, stale } = useTeam(props)
   const { changed, up } = team ? summary(team) : { changed: [], up: [] }
+  const { jobs, skipped } = batchChanges(onlyUp ? up : changed)
   const members = team?.members ?? waiting?.members ?? []
   const bench = team?.bench ?? waiting?.bench ?? []
   // Before the first result no one can be told to improve, and the list would be empty.
@@ -141,16 +138,13 @@ export function TeamView(props: Props) {
         </fieldset>
         <div className="ml-auto flex flex-wrap items-center gap-3">
           <Options />
-          <EquipAllButton
-            isDisabled={stale}
-            wanted={(onlyUp ? up : changed).filter(gains).map(member => ({
-              characterKey: member.character.key,
-              picks: (member.picks ?? []).map(pick => pick.artifact),
-            }))}
-          />
+          <EquipAllButton isDisabled={stale} wanted={jobs} />
           <ShownCount shown={shown.length} total={members.length} format={t.shown} />
         </div>
       </div>
+      {WINDOWS && !stale && skipped > 0 && (
+        <p className="text-[12px] text-(--warn)">{t.batchSkipped(skipped)}</p>
+      )}
       {shown.length === 0 ? (
         <EmptyState>{members.length === 0 ? t.none : t.noneUp}</EmptyState>
       ) : (

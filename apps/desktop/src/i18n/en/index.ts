@@ -827,7 +827,7 @@ export const en: Text = {
   confirmDelete: {
     cancel: "Cancel",
     delete: "Delete",
-    deleteIn: (seconds: number) => `Delete (${seconds})`,
+    countdown: (action: string, seconds: number) => `${action} (${seconds})`,
   },
   sync: {
     title: "Auto sync",
@@ -865,6 +865,7 @@ export const en: Text = {
       waitingLogin: ["Game started", "Waiting to enter Teyvat"],
       relogin: ["This login was not read", "Return to the title screen and enter again"],
       outdated: ["This login has not been read yet", "Click here to see why"],
+      useNpcap: ["Almost no game data received", "Click to see why"],
       look: "Click to view",
       entered: "Entered Teyvat",
       reading: "Reading account data",
@@ -913,6 +914,8 @@ export const en: Text = {
       updateFailed: "The update failed to install and auto sync stopped. You can turn it on again.",
       npcapMissing:
         "The reading method is Npcap, but Npcap is not installed. Install it in Settings, or pick another method.",
+      useNpcap:
+        "The default reading method does not work on this PC, and the fallback received almost no game data. If you have already entered Teyvat, change the reading method to Npcap in Settings, then return to the title screen and enter again.",
     },
     leftOut: {
       characters: (n: number) => `${n} ${plural(n, "character", "characters")}`,
@@ -1335,6 +1338,7 @@ export const en: Text = {
     syncRelogin: "Log in to the game again",
     syncOutdated: "Starfolio needs an update",
     syncNoLogin: "This login has not been read yet",
+    syncUseNpcap: "Almost no game data received",
     syncReview: "A snapshot needs review",
     syncReviewBody: (when: string) =>
       `The snapshot auto sync saved at ${when} has fewer items than the previous one. Keep or delete it on Overview.`,
@@ -1433,6 +1437,8 @@ export const en: Text = {
         `Even with these, ${stat} would stay below the default minimum, and ${number} would drop.`,
       // Follows one of the lines above.
       skipped: " Equipping all skips this character; to change anyway, equip them here.",
+      batchSkipped: (n: number) =>
+        `To leave other characters' artifacts in place, this batch skips ${n} ${plural(n, "character", "characters")}. You can still equip them individually.`,
       noMatch: "No match",
       noMatchLine: (closest: readonly string[]) =>
         `No combination is within the stat ranges, so the equipped artifacts are kept. The closest has ${new Intl.ListFormat("en").format(closest)}.`,
@@ -1468,6 +1474,14 @@ export const en: Text = {
       custom: "Customized",
       add: "New build",
       restore: "Restore defaults",
+      restoreTitle: (character: string) => `Restore the default builds for ${character}?`,
+      restoreBody:
+        "This deletes every build you added for this character and all your changes to their default builds. This cannot be undone.",
+      deleteTitle: (character: string, build: string) =>
+        `Delete the build “${build}” for ${character}?`,
+      deleteBody: "A custom build cannot be recovered after deletion.",
+      deleteRestorable:
+        "Restoring defaults brings back this built-in build, but also removes all custom builds and edits for this character.",
       edit: (name: string) => `Edit ${name}`,
       done: "Done",
       delete: (name: string) => `Delete ${name}`,

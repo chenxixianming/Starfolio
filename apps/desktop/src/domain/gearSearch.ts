@@ -417,7 +417,7 @@ export type Geared = Suggestion &
   }
 
 /** Whether the pieces suggested show a lower number than those worn. */
-function lowers({ now, next }: Suggestion) {
+export function lowers({ now, next }: Suggestion) {
   if (!next) return false
   if (next.kind === BY_WEIGHTS) return next.score < now.score - 1e-6
   return next.value < now.value * (1 - 1e-9)

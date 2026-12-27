@@ -4,6 +4,8 @@
 import { AlertDialog, Button } from "@heroui/react"
 import { useEffect, useState } from "react"
 import { Notice } from "@/components/Notice"
+import type { Artifact } from "@/domain/good"
+import { starsLost } from "@/domain/ingame"
 import { lookup } from "@/domain/names"
 import { text } from "@/i18n"
 import { onIngameDone, onIngameFinished } from "@/lib/backend/ingame"
@@ -17,13 +19,17 @@ const tl = text.ingame.locate
 /** Written once the user has gone on past the risk, which then is not shown again. */
 export const TOLD_KEY = "starfolio:ingame:toldRisk"
 
-/** The set and slot of the piece `guid`, to name it to the user. */
+/** A piece's set and slot, to name it to the user. */
+function pieceName(piece: Artifact) {
+  return `${lookup("artifactSets", piece.setKey).name} · ${text.game.slots[piece.slotKey]}`
+}
+
+/** The name of the piece `guid`. */
 function usePieceName(guid: string | null) {
   const { account } = useCurrentAccount()
   if (guid === null) return null
   const piece = account?.artifacts.find(artifact => artifact.guid === guid)
-  if (!piece) return null
-  return `${lookup("artifactSets", piece.setKey).name} · ${text.game.slots[piece.slotKey]}`
+  return piece ? pieceName(piece) : null
 }
 
 /** Asks before a job, the first time with its risk; then shows its progress and how it ended. */
@@ -35,6 +41,7 @@ export function IngameDialog() {
   const startError = useIngameStore(s => s.startError)
   const elevated = useElevation()
   const changed = usePieceName(finished?.changed ?? null)
+  const { account } = useCurrentAccount()
   const located = usePieceName(asked?.locate ? (asked.targets[0]?.guid ?? null) : null)
   const [told, setTold] = useState(() => readStored(TOLD_KEY) !== null)
   useEffect(() => {
@@ -47,6 +54,7 @@ export function IngameDialog() {
   }, [])
   if (!asked) return null
   const total = asked.targets.length
+  const starred = starsLost(account?.artifacts ?? [], asked.targets)
   const locate = asked.locate === true
   const store = useIngameStore.getState()
   let outcome: { tone: "ok" | "err"; title: string; detail?: string } | null = null
@@ -91,7 +99,16 @@ export function IngameDialog() {
               ) : outcome ? (
                 <>
                   <Notice tone={outcome.tone} title={outcome.title} detail={outcome.detail} />
-                  {changed && <Notice tone="warn" detail={t.changed(changed)} />}
+                  {finished?.unsure && (
+                    <Notice
+                      tone="warn"
+                      detail={
+                        changed
+                          ? (finished.star ? t.changedStar : t.changed)(changed)
+                          : t.changedUnknown
+                      }
+                    />
+                  )}
                 </>
               ) : (
                 <div className="flex flex-col gap-2">
@@ -99,6 +116,11 @@ export function IngameDialog() {
                     <div className="mb-2">
                       <Notice tone="warn" detail={t.risk} />
                     </div>
+                  )}
+                  {starred.length > 0 && (
+                    <p className="max-h-32 overflow-y-auto text-(--warn)">
+                      {t.starsLost(starred.length, starred.map(pieceName).join(t.separator))}
+                    </p>
                   )}
                   <span>{t.before}</span>
                   <ol className="list-decimal space-y-1 pl-4 text-muted">

@@ -17,11 +17,9 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use super::layout::Wardrobe;
-use super::lock::{Game, Key, Stop};
+use super::lock::{self, Changed, Game, Key, REPLY_WAIT, Stop};
 use super::screen::Panels;
 
-/// How long the game gets to confirm a lock.
-const REPLY_WAIT: Duration = Duration::from_millis(1500);
 /// For a screen, a panel or the artifact list to open.
 const OPEN_WAIT: Duration = Duration::from_millis(1200);
 /// For Esc to close what it closes.
@@ -36,10 +34,6 @@ const SELECT_WAIT: Duration = Duration::from_millis(250);
 const SCROLL_WAIT: Duration = Duration::from_millis(400);
 /// For the dialog that asks whether to take the piece off another character.
 const DIALOG_WAIT: Duration = Duration::from_millis(600);
-/// How long the game gets to confirm a piece put on.
-const EQUIP_WAIT: Duration = Duration::from_millis(2500);
-/// How long a lock already sent may take to be read.
-const STALE_WAIT: Duration = Duration::from_millis(1);
 /// Rounds of getting to the character screen: from a menu in a menu, Esc,
 /// Esc, then its key.
 const ROUNDS: usize = 4;
@@ -98,7 +92,7 @@ pub enum Failure {
     NotCharacters,
     /// Its grid or the grid's filter did not open.
     NotGrid,
-    /// No reply came to a click on a lock.
+    /// No reply came to a click on a lock or a star.
     NoReply,
     /// A reply named something else than the click should have.
     Unexpected,
@@ -121,8 +115,7 @@ pub enum Failure {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failed {
     pub failure: Failure,
-    /// A weapon or piece whose lock was clicked and not clicked back.
-    pub changed: Option<u64>,
+    pub changed: Changed,
 }
 
 impl From<Stop> for Failed {
@@ -131,10 +124,24 @@ impl From<Stop> for Failed {
     }
 }
 
+/// From clicking a lock, which fails in no other ways.
+impl From<lock::Failed> for Failed {
+    fn from(from: lock::Failed) -> Self {
+        Self {
+            failure: match from.failure {
+                lock::Failure::Stopped(stop) => Failure::Stopped(stop),
+                lock::Failure::NoReply => Failure::NoReply,
+                _ => Failure::Unexpected,
+            },
+            changed: from.changed,
+        }
+    }
+}
+
 fn failed(failure: Failure) -> Failed {
     Failed {
         failure,
-        changed: None,
+        changed: Changed::Nothing,
     }
 }
 
@@ -145,6 +152,8 @@ pub fn run(
     outfit: &Outfit,
     mut done: impl FnMut(u64),
 ) -> Result<(), Failed> {
+    // One left open from before.
+    lock::close_hint(game)?;
     open_characters(game)?;
     find_character(game, wardrobe, outfit)?;
     game.click(wardrobe.artifact_page)?;
@@ -207,27 +216,13 @@ fn open_characters(game: &mut impl Fitting) -> Result<(), Failed> {
     }
 }
 
-/// Clicks the lock at `at` and back: the game names the weapon or piece.
-fn name_at(game: &mut impl Game, at: (f64, f64)) -> Result<u64, Failed> {
-    // A lock the game sent along with something else would pass for the
-    // reply.
-    while game.next_lock(STALE_WAIT)?.is_some() {}
-    game.click(at)?;
-    let (guid, locked) = game
-        .next_lock(REPLY_WAIT)?
-        .ok_or(failed(Failure::NoReply))?;
-    let changed = |failure| Failed {
-        failure,
-        changed: Some(guid),
-    };
-    game.click(at)
-        .map_err(|stop| changed(Failure::Stopped(stop)))?;
-    match game.next_lock(REPLY_WAIT) {
-        Ok(Some((again, back))) if again == guid && back != locked => Ok(guid),
-        Ok(Some(_)) => Err(changed(Failure::Unexpected)),
-        Ok(None) => Err(changed(Failure::NoReply)),
-        Err(stop) => Err(changed(Failure::Stopped(stop))),
-    }
+/// Clicks the lock at `at` and back: the game names the weapon or piece. A
+/// piece's star, which that takes, is put back by the button at `star`.
+fn name_at(game: &mut impl Game, at: (f64, f64), star: Option<(f64, f64)>) -> Result<u64, Failed> {
+    let reply = lock::click_lock(game, at, REPLY_WAIT)?;
+    let (guid, _) = lock::restore(game, at, star, reply)?;
+    lock::settle_hint(game)?;
+    Ok(guid)
 }
 
 /// Switches the character screen to the character: in its grid, filtered
@@ -276,7 +271,7 @@ fn find_character(
     for card in order {
         game.click(wardrobe.card(card))?;
         game.pause(CARD_WAIT)?;
-        let weapon = name_at(game, wardrobe.grid_lock)?;
+        let weapon = name_at(game, wardrobe.grid_lock, None)?;
         tracing::info!(
             card,
             guess,
@@ -425,7 +420,7 @@ fn put_on(game: &mut impl Fitting, wardrobe: &Wardrobe, piece: &Piece) -> Result
         let at = scroll.show(game, cell)?;
         game.click(at)?;
         game.pause(SELECT_WAIT)?;
-        let guid = name_at(game, wardrobe.piece_lock)?;
+        let guid = name_at(game, wardrobe.piece_lock, Some(wardrobe.piece_star))?;
         let found = place.get(&guid).copied();
         tracing::info!(
             slot = piece.slot,
@@ -468,7 +463,7 @@ fn replace(game: &mut impl Fitting, wardrobe: &Wardrobe, guid: u64) -> Result<()
         game.click(wardrobe.confirm)?;
     }
     for _ in 0..=OTHER_MOVES {
-        match game.next_equip(EQUIP_WAIT)? {
+        match game.next_equip(REPLY_WAIT)? {
             Some(guids) if guids.contains(&guid) => {
                 game.pause(EQUIP_SETTLE)?;
                 return Ok(());

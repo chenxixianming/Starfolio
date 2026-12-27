@@ -99,7 +99,12 @@ export function GearPage() {
               ) : of === "value" ? (
                 <ValueView account={account} gear={gear} uid={snapshot?.uid ?? null} />
               ) : (
-                <BuildsView account={account} gear={gear} />
+                <BuildsView
+                  key={snapshot?.uid ?? `snapshot ${snapshot?.id}`}
+                  uid={snapshot?.uid ?? null}
+                  account={account}
+                  gear={gear}
+                />
               )
             }
           />

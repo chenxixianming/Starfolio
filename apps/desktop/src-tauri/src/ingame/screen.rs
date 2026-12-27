@@ -7,6 +7,8 @@
 //! acquisition" switch; and where the scrollbar's thumb is. Whether the
 //! character screen is open, its artifact list or a dialog over it, is read
 //! off a few pixels, whose colours and places are the game's at 1920 × 1080.
+//! So is, by how two colours differ, whether the piece picked in the bag was
+//! made with a Sanctifying Elixir, which moves its lock and star.
 
 use super::layout::Bar;
 use super::shape::{MATCH, Shape, at, luminance};
@@ -309,6 +311,28 @@ const DIALOG: [Mark; 4] = [
     mark(1260.0, 757.0, 0x4A_5367),
 ];
 
+/// The same paper with one dark button in the middle: paper where the two
+/// buttons would be, and the button beside its word.
+const HINT: [Mark; 6] = [
+    mark(700.0, 330.0, 0xE5_E2DA),
+    mark(1250.0, 650.0, 0xE5_E1DC),
+    mark(640.0, 757.0, 0xE5_E2DA),
+    mark(1260.0, 757.0, 0xE5_E2DA),
+    mark(870.0, 757.0, 0x4A_5367),
+    mark(1080.0, 757.0, 0x4A_5367),
+];
+
+/// The box of "Don't show again", light inside until it is ticked: the points
+/// looked at from its middle outwards, and where its dark outline is left and
+/// right of them. Without the outline there is no box: the paper around is
+/// nearly as light as its inside.
+const BOX: (f64, f64) = (896.0, 629.0);
+const BOX_LIGHT: u32 = 0xEC_E5D7;
+const BOX_POINTS: [f64; 5] = [-12.0, -6.0, 0.0, 6.0, 12.0];
+const BOX_SIDES: [(i32, i32); 2] = [(-25, -16), (16, 25)];
+/// How much darker the outline is than the inside, by luminance.
+const BOX_CONTRAST: f64 = 30.0;
+
 /// The grid's sort bar and its order button, light.
 const GRID: [Mark; 3] = [
     mark(300.0, 1008.0, 0xED_E5D7),
@@ -363,16 +387,83 @@ const TABS: [f64; 5] = [91.0, 204.0, 312.0, 422.0, 532.0];
 const TAB_DISC: [f64; 2] = [24.0, 73.0];
 const DISC: u32 = 0xED_E5D7;
 
+/// The bag's details of a piece made with a Sanctifying Elixir have a lilac
+/// line above the row with the lock, where others have only paper. Heights in
+/// that line and in the paper under it, and places across the details with no
+/// words or buttons at either height.
+const CRAFTED_LINE: f64 = 412.0;
+const DETAILS_PAPER: f64 = 470.0;
+const DETAILS_BARE: [f64; 3] = [1560.0, 1724.0, 1788.0];
+/// How much bluer than the paper the line is, by blue over green: 1.4 times.
+const LILAC: f64 = 1.2;
+/// How far off 1 that may be on paper.
+const SAME: f64 = 0.08;
+/// Both are lighter than this, by luminance.
+const DETAILS_LIGHT: f64 = 110.0;
+
 /// Strokes are darker, the paper lighter, by luminance.
 const STROKE: f64 = 120.0;
 const PAPER: f64 = 180.0;
 
-pub fn read_panels(frame: &Frame) -> Panels {
-    let shows = |marks: &[Mark]| {
-        marks.iter().all(|mark| {
-            pixel(frame, mark.at).is_some_and(|color| near(color, mark.color, TOLERANCE))
-        })
+fn shows(frame: &Frame, marks: &[Mark]) -> bool {
+    marks
+        .iter()
+        .all(|mark| pixel(frame, mark.at).is_some_and(|color| near(color, mark.color, TOLERANCE)))
+}
+
+/// A dialog with only a "Confirm" button, which explains something.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Hint {
+    /// It has a box "Don't show again", not ticked.
+    pub unticked: bool,
+}
+
+/// The hint open over the bag or the artifact list, if one is.
+pub fn read_hint(frame: &Frame) -> Option<Hint> {
+    let lit = |dx: f64, dy: f64| {
+        pixel(frame, ((BOX.0 + dx) / 1920.0, (BOX.1 + dy) / 1080.0)).map_or(0.0, luminance)
     };
+    let light = BOX_POINTS.iter().all(|dy| {
+        BOX_POINTS
+            .iter()
+            .all(|dx| shows(frame, &[mark(BOX.0 + dx, BOX.1 + dy, BOX_LIGHT)]))
+    });
+    let outlined = BOX_SIDES.iter().all(|(from, to)| {
+        (*from..=*to).any(|dx| lit(f64::from(dx), 0.0) <= luminance(BOX_LIGHT) - BOX_CONTRAST)
+    });
+    shows(frame, &HINT).then_some(Hint {
+        unticked: light && outlined,
+    })
+}
+
+/// Whether the bag's details show a piece made with a Sanctifying Elixir;
+/// none when they show no piece. Only how the line's colour differs from the
+/// paper's counts, as a filter may tint both.
+pub fn read_crafted(frame: &Frame) -> Option<bool> {
+    let blue = |x: f64, y: f64| {
+        let color = pixel(frame, (x / 1920.0, y / 1080.0))?;
+        let channel = |shift: u32| f64::from((color >> shift) & 0xFF);
+        (luminance(color) >= DETAILS_LIGHT).then(|| channel(0) / channel(8))
+    };
+    let bluer = DETAILS_BARE.map(|x| Some(blue(x, CRAFTED_LINE)? / blue(x, DETAILS_PAPER)?));
+    let all = |is: fn(f64) -> bool| bluer.iter().all(|by| by.is_some_and(is));
+    if all(|by| (by - 1.0).abs() <= SAME) {
+        Some(false)
+    } else if all(|by| by >= LILAC) {
+        Some(true)
+    } else {
+        None
+    }
+}
+
+/// The colours [`read_crafted`] goes by, for the log.
+pub fn seen_details(frame: &Frame) -> String {
+    let at = |y: f64| DETAILS_BARE.map(|x| (x / 1920.0, y / 1080.0));
+    colors(frame, at(CRAFTED_LINE).into_iter().chain(at(DETAILS_PAPER)))
+}
+
+pub fn read_panels(frame: &Frame) -> Panels {
+    let shows = |marks: &[Mark]| shows(frame, marks);
     let lit = |(x, y): (f64, f64)| pixel(frame, (x / 1920.0, y / 1080.0)).map(luminance);
     let says = |word: &Word| {
         word.strokes
@@ -406,6 +497,7 @@ pub fn seen_panels(frame: &Frame) -> String {
         .iter()
         .chain(&LIST)
         .chain(&DIALOG)
+        .chain(&HINT)
         .chain(&GRID)
         .chain(&FILTER)
         .chain(&SORT);
@@ -683,6 +775,54 @@ mod tests {
         assert!((look(&small).thumb.unwrap().0 - Bag::SIXTEEN_NINE.bar.top).abs() < 0.002);
     }
 
+    /// The bag's details, with the line on a piece made with an elixir.
+    fn details(size: (i32, i32), crafted: bool) -> Frame {
+        let mut shown = frame(size.0, size.1);
+        for y in 0..size.1 {
+            for x in 0..size.0 {
+                let scale = f64::from(size.1) / 1080.0;
+                let (across, down) = (f64::from(x) / scale, f64::from(y) / scale);
+                if (1310.0..1800.0).contains(&across) && (405.0..900.0).contains(&down) {
+                    let line = crafted && down < 445.0;
+                    paint(&mut shown, x, y, if line { 0xDC_C0FE } else { 0xEC_E5D7 });
+                }
+            }
+        }
+        shown
+    }
+
+    #[test]
+    fn a_piece_made_with_an_elixir_is_told_by_its_line_at_any_size_and_tint() {
+        for size in SIZES {
+            for factors in [
+                [1.0, 1.0, 1.0],
+                [0.78, 0.78, 0.78],
+                [1.0, 0.8, 0.6],
+                [0.6, 0.8, 1.0],
+            ] {
+                for crafted in [false, true] {
+                    let mut shown = details(size, crafted);
+                    tint(&mut shown, factors);
+                    assert_eq!(read_crafted(&shown), Some(crafted), "{size:?} {factors:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn details_not_shown_or_half_drawn_are_of_no_piece() {
+        assert_eq!(read_crafted(&frame(1920, 1080)), None);
+        // The line fading in over the paper, and at one end only.
+        let mut shown = details((1920, 1080), false);
+        for x in 1310..1800 {
+            paint(&mut shown, x, 412, mix(0xEC_E5D7, 0xDC_C0FE, 0.4));
+        }
+        assert_eq!(read_crafted(&shown), None);
+        let mut shown = details((1920, 1080), false);
+        paint(&mut shown, 1560, 412, 0xDC_C0FE);
+        assert_eq!(read_crafted(&shown), None);
+    }
+
     fn paint_word(frame: &mut Frame, word: &Word) {
         #[expect(clippy::cast_possible_truncation, reason = "a test frame")]
         let at = |(x, y): (f64, f64)| (x.round() as i32, y.round() as i32);
@@ -717,6 +857,56 @@ mod tests {
         paint_marks(&mut dialog, &DIALOG);
         let panels = read_panels(&dialog);
         assert!(panels.dialog && !panels.list && !panels.take_off);
+        assert_eq!(read_hint(&dialog), None);
+    }
+
+    #[test]
+    fn a_dialog_with_one_button_is_told_from_one_with_two() {
+        for size in SIZES {
+            let mut hint = frame(size.0, size.1);
+            assert_eq!(read_hint(&hint), None);
+            paint_marks(&mut hint, &HINT);
+            assert!(read_hint(&hint).is_some(), "{size:?}");
+            assert!(!read_panels(&hint).dialog, "{size:?}");
+            // The paper alone, its button still fading in.
+            paint_marks(&mut hint, &[mark(870.0, 757.0, 0x98_9BA1)]);
+            assert_eq!(read_hint(&hint), None, "{size:?}");
+        }
+    }
+
+    #[test]
+    fn the_box_of_a_hint_is_read_and_a_hint_without_one() {
+        const PAPER: u32 = 0xE5_E2DA;
+        for size in SIZES {
+            let scale = f64::from(size.1) / 1080.0;
+            // The box as squares in each other: its outline, 44 wide, and its
+            // inside.
+            let draw_box = |colors: &[(f64, u32)]| {
+                let mut hint = frame(size.0, size.1);
+                hint.pixels.fill(PAPER);
+                paint_marks(&mut hint, &HINT);
+                for y in 0..size.1 {
+                    for x in 0..size.0 {
+                        let off =
+                            |at: i32, middle: f64| ((f64::from(at) + 0.5) / scale - middle).abs();
+                        let far = off(x, BOX.0).max(off(y, BOX.1));
+                        for (half, color) in colors {
+                            if far <= *half {
+                                paint(&mut hint, x, y, *color);
+                            }
+                        }
+                    }
+                }
+                read_hint(&hint)
+            };
+            let outline = (22.0, 0x97_999D);
+            let inside = (20.0, BOX_LIGHT);
+            let read = |unticked| Some(Hint { unticked });
+            assert_eq!(draw_box(&[outline, inside]), read(true), "{size:?}");
+            let tick = (5.0, 0x4A_5367);
+            assert_eq!(draw_box(&[outline, inside, tick]), read(false), "{size:?}");
+            assert_eq!(draw_box(&[]), read(false), "{size:?}");
+        }
     }
 
     /// The list with its set filter's bar, and the switch in it when there is

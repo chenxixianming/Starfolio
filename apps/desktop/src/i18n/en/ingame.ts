@@ -15,7 +15,7 @@ export const ingame: Text["ingame"] = {
     steps: [
       "The game's window is 16:9, with HDR off.",
       "Auto sync is on and you are in the game world.",
-      'Once started, Starfolio switches to the game, opens the Artifacts tab of the Inventory and turns on "Show 5-star artifacts in order of acquisition". Let go of the mouse and leave it alone. Right-click or press Esc to stop at any time.',
+      'Once started, Starfolio switches to the game, opens the Artifacts tab of the Inventory and turns on "Show 5-star artifacts in order of acquisition". If the game explains locks or stars in a dialog, it closes the dialog without changing your reminder preference. Let go of the mouse and leave it alone. Right-click or press Esc to stop at any time.',
     ],
     needElevation: "Quit Starfolio and choose “Run as administrator” before retrying.",
     restart: "Restart as administrator",
@@ -49,6 +49,12 @@ export const ingame: Text["ingame"] = {
     } as Record<string, string>,
     changed: (piece: string) =>
       `The lock of "${piece}" may have been changed along the way; check it in the game.`,
+    changedStar: (piece: string) => `"${piece}" was starred. Check its star and lock in the game.`,
+    changedUnknown:
+      "The lock or star of the artifact selected at that moment may have changed. Check it in the game.",
+    starsLost: (n: number, names: string) =>
+      `Unlocking will remove the star from ${n} ${n === 1 ? "artifact" : "artifacts"} (${names}).`,
+    separator: ", ",
     startErrors: {
       notReading: "Turn on auto sync and enter the game world first.",
       busy: "Another action is running.",
@@ -60,7 +66,7 @@ export const ingame: Text["ingame"] = {
     label: (piece: string) => `Find "${piece}" in the Inventory`,
     title: (piece: string) => `Find "${piece}" in the Inventory`,
     check:
-      "To make sure the right one is selected, Starfolio clicks its lock and clicks it back; the lock ends as it was.",
+      "Starfolio briefly toggles the lock to identify the artifact, then restores the lock and star. It asks you to check if it cannot confirm the result.",
     running: "Finding it in the game",
     done: "The artifact is selected in the Inventory.",
   },
@@ -81,7 +87,7 @@ export const ingame: Text["ingame"] = {
       "The game's window is 16:9, with HDR off.",
       "Auto sync is on and you are in the game world.",
       "In the game, stand in the open world with no menu open, and not in a dialogue, a fight or a cutscene.",
-      "Once started, Starfolio switches to the game, finds the character on the character screen by filtering for its element and weapon, turns off the artifact list's set filter and resets its sort to the default, then finds each artifact by its place and equips it. To tell which character or artifact it is looking at, it clicks the lock and clicks it back. Let go of the mouse and leave it alone. Right-click or press Esc to stop at any time.",
+      "Once started, Starfolio switches to the game, finds the character on the character screen by filtering for its element and weapon, turns off the artifact list's set filter and resets its sort to the default, then finds each artifact by its place and equips it. To tell which character or artifact it is looking at, it clicks the lock and clicks it back, then clicks the star back on if the artifact is starred. If the game explains locks or stars in a dialog, it closes the dialog without changing your reminder preference. Let go of the mouse and leave it alone. Right-click or press Esc to stop at any time.",
     ],
     running: (done: number, total: number) => `Equipped: ${done} / ${total}`,
     doneAll: (n: number) => `Equipped: ${n}.`,
@@ -97,7 +103,7 @@ export const ingame: Text["ingame"] = {
       notGrid: "Could not open the character screen's filter, so it stopped.",
       filtered: "Could not turn off the artifact list's set filter, so it stopped.",
       notSorted: "Could not reset the artifact list's sort, so it stopped.",
-      noReply: "The game did not answer a click on a lock, so it stopped.",
+      noReply: "The game did not answer a click, so it stopped.",
       unexpected: "The game's answer was not the one expected, so it stopped.",
       unknown:
         "The artifact list holds an artifact Starfolio has not read yet, so it stopped. Try again once auto sync has caught up.",
@@ -107,6 +113,8 @@ export const ingame: Text["ingame"] = {
         "An artifact to equip was not found in the artifact list, so it stopped. Try again once auto sync has caught up.",
       notPutOn: "The game did not confirm the artifact equipped, so it stopped.",
     } as Record<string, string>,
+    changedUnknown:
+      "The lock or star of the weapon or artifact selected at that moment may have changed. Check it in the game.",
     noData:
       "This snapshot lacks the IDs auto sync writes, so nothing can be equipped in the game. Turn on auto sync and try again.",
   },

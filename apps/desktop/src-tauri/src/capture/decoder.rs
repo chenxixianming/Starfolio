@@ -20,7 +20,7 @@ use teyvatme_core::delta::Keyed;
 use teyvatme_core::good::Good;
 use teyvatme_core::player_data::{ExportSettings, LoginParts, LoneList, PlayerData};
 use teyvatme_core::wish::hub::{WishEvent, take_wish_events};
-use teyvatme_protocol::r#gen::protos::AvatarInfo;
+use teyvatme_protocol::r#gen::protos::{AvatarInfo, Item};
 use teyvatme_protocol::{
     CommandMatch, ConnectionPacket, GachaWish, GamePacket, GameSniffer, KeyState, PacketDirection,
 };
@@ -101,6 +101,7 @@ pub struct Decoder {
     furnishings: Furnishings,
     /// How the game says a slot was left empty.
     takeoffs: TakeOffs,
+    locks: Locks,
     /// The artifacts read as taken off, for the replay test.
     #[cfg(test)]
     pub taken_off: usize,
@@ -147,8 +148,18 @@ pub struct Fed {
 /// A change to the account's gear the game's server just confirmed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GameEvent {
-    /// A weapon's or an artifact's lock, now.
-    Locked { guid: u64, locked: bool },
+    /// A weapon's or an artifact's lock, now. `repeat`: it was last read so
+    /// already, so either something else about the item changed or a change
+    /// of the lock in between was not read. `starred`: an artifact's star, now;
+    /// `star_lost`: it was last read with one and has none now, as unlocking
+    /// takes the star too.
+    Locked {
+        guid: u64,
+        locked: bool,
+        repeat: bool,
+        starred: bool,
+        star_lost: bool,
+    },
     /// Gear moved onto a character: the guids in the game's notify, the
     /// item's and the character's among them.
     Equipped { guids: Vec<u64> },
@@ -157,26 +168,55 @@ pub enum GameEvent {
 /// Guids are minted as `(uid << 32) + counter`.
 const MIN_GUID: u64 = 1 << 32;
 
-/// What `found` would say about the gear once applied.
-fn game_events(found: &CommandMatch) -> Vec<GameEvent> {
-    match found {
-        CommandMatch::ChangedItems(items) => items
-            .iter()
-            .filter(|item| item.has_equip())
-            .map(|item| GameEvent::Locked {
-                guid: item.guid,
-                locked: item.equip().is_locked,
-            })
-            .collect(),
-        CommandMatch::Flat(flat) => vec![GameEvent::Equipped {
-            guids: flat
-                .varints
+/// Each weapon's and artifact's lock and star as last read, by guid.
+#[derive(Default)]
+struct Locks(HashMap<u64, (bool, bool)>);
+
+impl Locks {
+    /// What `found` says about the gear of the account `uid` names.
+    fn read(&mut self, found: &CommandMatch, uid: impl FnOnce() -> Option<u32>) -> Vec<GameEvent> {
+        let gear = |items: &[Item]| -> Vec<(u64, (bool, bool))> {
+            items
                 .iter()
-                .map(|(_, value)| *value)
-                .filter(|value| *value >= MIN_GUID)
-                .collect(),
-        }],
-        _ => Vec::new(),
+                .filter(|item| item.has_equip())
+                .map(|item| {
+                    let equip = item.equip();
+                    (item.guid, (equip.is_locked, equip.reliquary().starred))
+                })
+                .collect()
+        };
+        match found {
+            CommandMatch::Items(items) => {
+                self.0.extend(gear(items));
+                Vec::new()
+            }
+            CommandMatch::ChangedItems(items) => {
+                let uid = uid().map(u64::from);
+                gear(items)
+                    .into_iter()
+                    .filter(|(guid, _)| uid == Some(guid >> 32))
+                    .map(|(guid, (locked, starred))| {
+                        let last = self.0.insert(guid, (locked, starred));
+                        GameEvent::Locked {
+                            guid,
+                            locked,
+                            repeat: last.is_some_and(|(last, _)| last == locked),
+                            starred,
+                            star_lost: !starred && last.is_some_and(|(_, last)| last),
+                        }
+                    })
+                    .collect()
+            }
+            CommandMatch::Flat(flat) => vec![GameEvent::Equipped {
+                guids: flat
+                    .varints
+                    .iter()
+                    .map(|(_, value)| *value)
+                    .filter(|value| *value >= MIN_GUID)
+                    .collect(),
+            }],
+            _ => Vec::new(),
+        }
     }
 }
 
@@ -228,6 +268,7 @@ impl Decoder {
             formulas: Formulas::new(pack.formula_items),
             furnishings: Furnishings::default(),
             takeoffs: TakeOffs::default(),
+            locks: Locks::default(),
             #[cfg(test)]
             taken_off: 0,
             causes: Causes::default(),
@@ -408,7 +449,10 @@ impl Decoder {
                     }
                 }
                 let candidate = self.collections.candidate(&found);
-                let events = game_events(&found);
+                let player = &self.player_data;
+                let events = self
+                    .locks
+                    .read(&found, || player.gi_player().and_then(|player| player.uid));
                 let lone = match &found {
                     CommandMatch::Records(records) if records.lists.len() == 1 => {
                         Some(records.clone())
@@ -429,12 +473,7 @@ impl Decoder {
                         let result =
                             decode::apply_commands(&mut self.player_data, vec![(id, found)]);
                         if result.items {
-                            let uid = self.uid().map(u64::from);
-                            fed.game
-                                .extend(events.into_iter().filter(|event| match event {
-                                    GameEvent::Locked { guid, .. } => uid == Some(guid >> 32),
-                                    GameEvent::Equipped { .. } => true,
-                                }));
+                            fed.game.extend(events);
                         }
                         result.any()
                     }
@@ -690,6 +729,7 @@ fn twin_of(avatars: &[AvatarInfo]) -> Option<u32> {
 mod tests {
     use teyvatme_game_data::AnimeGameData;
     use teyvatme_protocol::Expedition;
+    use teyvatme_protocol::r#gen::protos::{Equip, Reliquary};
 
     use super::*;
 
@@ -703,6 +743,72 @@ mod tests {
             formula_items: HashMap::new(),
             item_names: Vec::new(),
         })
+    }
+
+    #[test]
+    fn a_lock_read_as_it_was_already_is_told_from_one_changed() {
+        const UID: u32 = 7;
+        let gear = |guid: u64, locked: bool| {
+            let mut equip = Equip::new();
+            equip.is_locked = locked;
+            let mut item = Item::new();
+            item.guid = guid;
+            item.set_equip(equip);
+            item
+        };
+        let (listed, new) = ((u64::from(UID) << 32) + 1, (u64::from(UID) << 32) + 2);
+        let mut locks = Locks::default();
+        let login = CommandMatch::Items(vec![gear(listed, true)]);
+        assert!(locks.read(&login, || Some(UID)).is_empty());
+        let mut repeats = |guid, locked| {
+            let found = CommandMatch::ChangedItems(vec![gear(guid, locked)]);
+            match locks.read(&found, || Some(UID)).as_slice() {
+                [GameEvent::Locked { repeat, .. }] => Some(*repeat),
+                _ => None,
+            }
+        };
+        // As the login's list had it, then changed, then so already.
+        assert_eq!(repeats(listed, true), Some(true));
+        assert_eq!(repeats(listed, false), Some(false));
+        assert_eq!(repeats(listed, false), Some(true));
+        // Not in the list: nothing to go by the first time.
+        assert_eq!(repeats(new, false), Some(false));
+        assert_eq!(repeats(new, false), Some(true));
+        // Another account's.
+        assert_eq!(repeats((8 << 32) + 1, false), None);
+    }
+
+    #[test]
+    fn a_star_gone_since_last_read_is_told() {
+        const UID: u32 = 7;
+        let artifact = |locked: bool, starred: bool| {
+            let mut reliquary = Reliquary::new();
+            reliquary.starred = starred;
+            let mut equip = Equip::new();
+            equip.is_locked = locked;
+            equip.set_reliquary(reliquary);
+            let mut item = Item::new();
+            item.guid = (u64::from(UID) << 32) + 1;
+            item.set_equip(equip);
+            vec![item]
+        };
+        let mut locks = Locks::default();
+        locks.read(&CommandMatch::Items(artifact(true, true)), || Some(UID));
+        let mut stars = |locked, starred| {
+            let found = CommandMatch::ChangedItems(artifact(locked, starred));
+            match locks.read(&found, || Some(UID)).as_slice() {
+                [
+                    GameEvent::Locked {
+                        starred, star_lost, ..
+                    },
+                ] => Some((*starred, *star_lost)),
+                _ => None,
+            }
+        };
+        // Unlocked, which takes the star; locked again; starred again.
+        assert_eq!(stars(false, false), Some((false, true)));
+        assert_eq!(stars(true, false), Some((false, false)));
+        assert_eq!(stars(true, true), Some((true, false)));
     }
 
     #[test]

@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.9-beta3] - 2026-12-27
+
+### Fixed
+
+- **If you used Equip in game, check that your weapons are still locked.** If you equipped, located, locked or unlocked artifacts in the game through Starfolio, also check their locks and stars. This update cannot undo changes made by earlier versions.
+- On Windows, Starfolio checks that locks and stars were restored after identifying characters and equipment. If a late response or interruption leaves the result uncertain, it asks you to check. Before unlocking artifacts, it lists those that will lose their stars.
+- Equipping accounts for starred pieces within a level and set. Locating and locking recognize artifacts crafted with Sanctifying Elixir. Starfolio closes lock and star hints without changing your reminder preference.
+- Batch equipping protects characters whose builds involve a trade-off or have no match. With the improvement filter on, Starfolio skips changes that would take pieces from characters outside the batch and shows how many it skipped.
+- When the default auto sync method fails to start and its fallback receives almost no game data, Starfolio suggests switching to Npcap instead of repeatedly asking you to log in again.
+- Corrected the damage calculation for enemies with 75% or higher resistance and improved keyboard focus visibility on filter buttons.
+
+### Added
+
+- Copy a wish history image to the clipboard with the banners, style, nickname and UID settings in the preview. You can still save the PNG afterwards.
+- Deleting a build or restoring defaults requires confirmation after a three-second countdown. The confirmation applies only to the original account and character.
+
+### Changed
+
+- Builds now use a working Snap.Metadata mirror with the same game data.
+
 ## [0.8.9-beta2] - 2026-12-23
 
 ### Added
@@ -1007,7 +1027,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta3...HEAD
+[0.8.9-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...v0.8.9-beta3
 [0.8.9-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...v0.8.9-beta2
 [0.8.9-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha3...v0.8.9-beta1
 [0.8.9-alpha3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...v0.8.9-alpha3

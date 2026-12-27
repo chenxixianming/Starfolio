@@ -5,6 +5,7 @@ import { Button } from "@heroui/react"
 import { ChevronRight, Plus } from "lucide-react"
 import { useMemo, useState } from "react"
 import { CardHeader } from "@/components/CardHeader"
+import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { EmptyLine, EmptyState } from "@/components/EmptyState"
 import { Fold } from "@/components/Fold"
 import { Panel } from "@/components/Panel"
@@ -13,27 +14,45 @@ import { Tag } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
 import { wielderKey } from "@/domain/builds"
-import { buildsOf, type GearBuild, type GearData, goalOf, rangesOf, weightsOf } from "@/domain/gear"
+import {
+  buildsOf,
+  type GearBuild,
+  type GearData,
+  goalOf,
+  presetBuilds,
+  rangesOf,
+  weightsOf,
+} from "@/domain/gear"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { useGearStore } from "@/stores/gearStore"
 import { useGearViewStore } from "@/stores/gearViewStore"
 import { BuildCard } from "./BuildCard"
 import { Face } from "./Face"
+import { buildName } from "./names"
 import { useBuildGoals } from "./useBuildGoals"
 import { tableOf } from "./values"
 import { WeightsEditor } from "./WeightsEditor"
 
 const t = text.gear.builds
 
-type Props = { account: Account; gear: GearData }
+type Props = { account: Account; gear: GearData; uid: number | null }
+
+type Confirmation = {
+  uid: number | null
+  character: string
+  /** No single build when restoring all defaults for this character. */
+  build?: GearBuild
+  open: boolean
+}
 
 /**
  * The builds characters are geared by: the characters on one side, and the builds of the one
  * picked on the other, where they are added, changed and removed. Under them, out of the way,
  * the character's stat weights.
  */
-export function BuildsView({ account, gear }: Props) {
+export function BuildsView({ account, gear, uid }: Props) {
+  const [asking, setAsking] = useState<Confirmation | null>(null)
   const picked = useGearViewStore(s => s.character)
   const [query, setQuery] = useState("")
   const [editing, setEditing] = useState<string | null>(null)
@@ -48,6 +67,8 @@ export function BuildsView({ account, gear }: Props) {
   const goals = useBuildGoals(account, gear, shown?.character.key)
   if (!shown) return <EmptyState>{text.gear.noWearers}</EmptyState>
   const { key } = shown.character
+  const confirm = (build?: GearBuild) => setAsking({ uid, character: key, build, open: true })
+  const active = asking?.open === true && asking.uid === uid && asking.character === key
   const needle = query.trim().toLowerCase()
   const listed = wearers.filter(wearer => wearer.name.toLowerCase().includes(needle))
   const builds = buildsOf(gear, key)
@@ -94,6 +115,7 @@ export function BuildsView({ account, gear }: Props) {
                       onClick={() => {
                         useGearViewStore.getState().showBuilds(each)
                         setEditing(null)
+                        setAsking(null)
                       }}
                       className={cn(
                         "flex w-full cursor-pointer items-center gap-2 rounded-[8px] px-2 py-1.5 text-left transition-colors duration-150 hover:bg-default focus-visible:outline-2 focus-visible:outline-(--focus) motion-reduce:transition-none",
@@ -124,7 +146,7 @@ export function BuildsView({ account, gear }: Props) {
               lead={<Face characterKey={key} className="order-first size-8 text-[12px]" />}
             >
               {own && (
-                <Button variant="tertiary" onPress={restore} className="btn-s">
+                <Button variant="tertiary" onPress={() => confirm()} className="btn-s">
                   {t.restore}
                 </Button>
               )}
@@ -152,7 +174,7 @@ export function BuildsView({ account, gear }: Props) {
                       onChange={next =>
                         edit(list => list.map(each => (each.id === build.id ? next : each)))
                       }
-                      onDelete={() => edit(list => list.filter(each => each.id !== build.id))}
+                      onDelete={() => confirm(build)}
                     />
                   </li>
                 ))}
@@ -178,6 +200,36 @@ export function BuildsView({ account, gear }: Props) {
               <WeightsEditor account={account} gear={gear} character={shown.character} />
             </Fold>
           </Panel>
+          {asking && (
+            <ConfirmDelete
+              open={active}
+              title={
+                asking.build
+                  ? t.deleteTitle(shown.name, buildName(asking.build))
+                  : t.restoreTitle(shown.name)
+              }
+              action={asking.build ? undefined : t.restore}
+              onAnswer={yes => {
+                setAsking({ ...asking, open: false })
+                // The account can switch while the countdown is running.
+                if (!yes || !active || asking.uid !== useGearStore.getState().uid) return
+                const build = asking.build
+                if (build) {
+                  edit(list => list.filter(each => each.id !== build.id))
+                  if (editing === build.id) setEditing(null)
+                } else {
+                  restore()
+                  setEditing(null)
+                }
+              }}
+            >
+              {!asking.build
+                ? t.restoreBody
+                : presetBuilds(key).some(each => each.id === asking.build?.id)
+                  ? t.deleteRestorable
+                  : t.deleteBody}
+            </ConfirmDelete>
+          )}
         </div>
       </div>
     </>

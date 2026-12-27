@@ -2,9 +2,12 @@
 // Copyright (c) 2026 Capybara_sea
 
 use std::collections::HashMap;
+use std::time::Duration;
 
 use super::*;
-use crate::ingame::screen::{self, Screen};
+use crate::ingame::fake_locks::{Faults, Locks, take};
+use crate::ingame::lock::Reply;
+use crate::ingame::screen::{self, Hint, Screen};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Shown {
@@ -40,12 +43,15 @@ struct FakeGame {
     left: [Vec<u64>; 5],
     sorted: [bool; 5],
     worn: HashMap<u64, usize>,
-    locked: HashMap<u64, bool>,
+    locks: Locks,
     slot: usize,
     scroll: f64,
     selected: Option<u64>,
-    locks: Vec<(u64, bool)>,
-    equips: Vec<Vec<u64>>,
+    /// The gear moves the game confirms, each with the time it is read.
+    equips: Vec<(Duration, Vec<u64>)>,
+    /// Whether a piece put on also has its lock sent, read as long again
+    /// after.
+    sends_lock: bool,
     /// A piece the dialog asks about.
     asked: Option<u64>,
     keys: Vec<Key>,
@@ -89,12 +95,12 @@ impl FakeGame {
             by_level,
             sorted: [false; 5],
             worn: HashMap::new(),
-            locked: HashMap::new(),
+            locks: Locks::default(),
             slot: 0,
             scroll: 0.0,
             selected: None,
-            locks: Vec::new(),
             equips: Vec::new(),
+            sends_lock: false,
             asked: None,
             keys: Vec::new(),
             replaced: 0,
@@ -122,9 +128,7 @@ impl FakeGame {
         if !self.replies {
             return;
         }
-        let lock = self.locked.entry(guid).or_default();
-        *lock = !*lock;
-        self.locks.push((guid, *lock));
+        self.locks.click(guid);
     }
 
     /// The party, then the others that match the filter.
@@ -162,12 +166,17 @@ impl FakeGame {
             .find(|(worn, by)| **by == character && self.slot_of(**worn) == slot)
             .map(|(worn, _)| *worn);
         self.worn.insert(guid, character);
-        self.equips.push(vec![guid, AVATAR + character as u64]);
+        let at = self.locks.now + self.locks.delay;
+        self.equips
+            .push((at, vec![guid, AVATAR + character as u64]));
+        if self.sends_lock {
+            self.locks.send(guid, false, at + self.locks.delay);
+        }
         if let Some(old) = old {
             self.worn.remove(&old);
             if let Some(before) = before {
                 self.worn.insert(old, before);
-                self.equips.push(vec![old, AVATAR + before as u64]);
+                self.equips.push((at, vec![old, AVATAR + before as u64]));
             }
         }
         self.replaced += 1;
@@ -178,7 +187,7 @@ impl FakeGame {
     }
 
     fn all_unlocked(&self) -> bool {
-        self.locked.values().all(|locked| !locked)
+        self.locks.locked.values().all(|locked| !locked)
     }
 }
 
@@ -192,6 +201,10 @@ fn toggle_in(choices: &mut Vec<usize>, choice: usize) {
 
 impl Game for FakeGame {
     fn click(&mut self, at: (f64, f64)) -> Result<(), Stop> {
+        self.locks.check()?;
+        if self.locks.hint_takes(at) {
+            return Ok(());
+        }
         match self.shown {
             Shown::Characters if at == W.weapon_page => self.on_weapon_page = true,
             Shown::Characters if at == W.artifact_page => self.on_weapon_page = false,
@@ -232,6 +245,11 @@ impl Game for FakeGame {
                     self.toggle(guid);
                 }
             }
+            Shown::List if at == W.piece_star => {
+                if let Some(guid) = self.selected {
+                    self.locks.click_star(guid);
+                }
+            }
             Shown::List if at == W.sort => self.shown = Shown::Sort,
             Shown::List if at == W.set_filter => {
                 if self.switches {
@@ -266,6 +284,9 @@ impl Game for FakeGame {
     }
 
     fn wheel(&mut self, _: (f64, f64), notches: i32) -> Result<(), Stop> {
+        if self.locks.hint().is_some() {
+            return Ok(());
+        }
         let rows = self.list().len().div_ceil(W.columns as usize);
         #[expect(clippy::cast_precision_loss, reason = "a test list")]
         let max = ((rows as f64 - f64::from(W.rows)) * W.step.1).max(0.0);
@@ -273,12 +294,13 @@ impl Game for FakeGame {
         Ok(())
     }
 
-    fn next_lock(&mut self, _: Duration) -> Result<Option<(u64, bool)>, Stop> {
-        Ok((!self.locks.is_empty()).then(|| self.locks.remove(0)))
+    fn next_lock(&mut self, wait: Duration) -> Result<Option<Reply>, Stop> {
+        self.locks.next(wait)
     }
 
-    fn pause(&mut self, _: Duration) -> Result<(), Stop> {
-        Ok(())
+    fn pause(&mut self, wait: Duration) -> Result<(), Stop> {
+        self.locks.now += wait;
+        self.locks.check()
     }
 
     fn look(&mut self) -> Result<Screen, Stop> {
@@ -289,12 +311,24 @@ impl Game for FakeGame {
         })
     }
 
+    fn hint(&mut self) -> Result<Option<Hint>, Stop> {
+        self.locks.check()?;
+        Ok(self.locks.hint())
+    }
+
+    fn crafted(&mut self) -> Result<Option<bool>, Stop> {
+        Ok(None)
+    }
+
     fn drag(&mut self, _: (f64, f64), _: (f64, f64)) -> Result<(), Stop> {
         Ok(())
     }
 
     fn press(&mut self, key: Key) -> Result<(), Stop> {
         self.keys.push(key);
+        if self.locks.hint().is_some() {
+            return Ok(());
+        }
         match (self.shown, key) {
             (Shown::World, Key::Characters) if self.menus == 0 => {
                 self.shown = Shown::Characters;
@@ -331,11 +365,14 @@ impl Game for FakeGame {
 }
 
 impl Fitting for FakeGame {
-    fn next_equip(&mut self, _: Duration) -> Result<Option<Vec<u64>>, Stop> {
-        Ok((!self.equips.is_empty()).then(|| self.equips.remove(0)))
+    fn next_equip(&mut self, wait: Duration) -> Result<Option<Vec<u64>>, Stop> {
+        Ok(take(&mut self.equips, &mut self.locks.now, wait))
     }
 
     fn panels(&mut self) -> Result<Panels, Stop> {
+        if self.locks.hint().is_some() {
+            return Ok(Panels::default());
+        }
         let worn = self
             .selected
             .is_some_and(|guid| self.worn_by(guid) == Some(self.at));
@@ -407,7 +444,7 @@ fn the_pieces_go_on_the_character_from_the_world() {
     assert!(game.all_unlocked());
     assert_eq!(game.replaced, 3);
     // Straight there: the card, then each piece's cell.
-    assert_eq!(game.locked.len(), 1 + 3);
+    assert_eq!(game.locks.locked.len(), 1 + 3);
 }
 
 #[test]
@@ -430,7 +467,7 @@ fn a_set_filter_left_on_is_turned_off_first() {
     assert_eq!(game.worn_by(piece_guid(0, 17)), Some(6));
     assert_eq!(game.worn_by(piece_guid(3, 7)), Some(6));
     // Straight there: the card, then each piece's cell.
-    assert_eq!(game.locked.len(), 1 + 2);
+    assert_eq!(game.locks.locked.len(), 1 + 2);
 }
 
 #[test]
@@ -613,7 +650,41 @@ fn a_failed_outfit_stops_those_after_it() {
 }
 
 #[test]
-fn no_reply_stops_with_nothing_changed() {
+fn replies_read_seconds_late_still_count() {
+    let mut game = FakeGame::new(40, 12);
+    game.locks.delay = Duration::from_secs(3);
+    // Swapped with character 3: two gear moves for one piece.
+    game.worn.insert(piece_guid(0, 3), 3);
+    game.worn.insert(piece_guid(0, 6), 17);
+    let pieces = [piece(&game, 0, 3), piece(&game, 2, 7)];
+    dress(&mut game, 17, &pieces).unwrap();
+    assert!(
+        pieces
+            .iter()
+            .all(|piece| game.worn_by(piece.guid) == Some(17))
+    );
+    assert!(game.all_unlocked());
+}
+
+#[test]
+fn a_lock_sent_with_the_piece_before_is_not_taken_for_a_reply() {
+    let mut game = FakeGame::new(10, 12);
+    game.locks.delay = Duration::from_secs(3);
+    game.sends_lock = true;
+    let pieces = [piece(&game, 0, 3), piece(&game, 2, 7), piece(&game, 4, 1)];
+    dress(&mut game, 6, &pieces).unwrap();
+    assert!(
+        pieces
+            .iter()
+            .all(|piece| game.worn_by(piece.guid) == Some(6))
+    );
+    assert!(game.all_unlocked());
+    // Straight there: the card, then each piece's cell.
+    assert_eq!(game.locks.locked.len(), 1 + 3);
+}
+
+#[test]
+fn no_reply_stops_with_the_weapon_picked_to_check() {
     let mut game = FakeGame::new(5, 4);
     game.replies = false;
     let pieces = [piece(&game, 0, 1)];
@@ -622,8 +693,161 @@ fn no_reply_stops_with_nothing_changed() {
         failed,
         Failed {
             failure: Failure::NoReply,
-            changed: None
+            changed: Changed::Unknown
         }
     );
     assert_eq!(game.replaced, 0);
+}
+
+#[test]
+fn starred_pieces_put_on_or_hit_by_mistake_keep_their_stars() {
+    let mut game = FakeGame::new(10, 12);
+    let pieces = [piece(&game, 0, 3), piece(&game, 2, 7)];
+    // One gone since the data: the cell after the second piece's is hit first.
+    game.by_level[2].retain(|guid| *guid != piece_guid(2, 1));
+    let starred = [piece_guid(0, 3), piece_guid(2, 7), piece_guid(2, 8)];
+    for guid in starred {
+        game.locks.star(guid);
+    }
+    dress(&mut game, 6, &pieces).unwrap();
+    assert!(
+        pieces
+            .iter()
+            .all(|piece| game.worn_by(piece.guid) == Some(6))
+    );
+    assert_eq!(game.locks.starred, starred.into());
+    assert!(starred.iter().all(|guid| game.locks.locked[guid]));
+}
+
+#[test]
+fn a_star_not_confirmed_stops_before_the_piece_goes_on() {
+    let guid = piece_guid(0, 3);
+    // The weapon's two clicks, the piece's two, then its star's.
+    for (faults, failure) in [
+        (
+            Faults {
+                missed: vec![4],
+                ..Faults::default()
+            },
+            Failure::NoReply,
+        ),
+        (
+            Faults {
+                stop_after: Some(3),
+                ..Faults::default()
+            },
+            Failure::Stopped(Stop::User),
+        ),
+    ] {
+        let mut game = FakeGame::new(10, 12);
+        game.locks.star(guid);
+        game.locks.faults = faults;
+        let pieces = [piece(&game, 0, 3)];
+        let failed = dress(&mut game, 6, &pieces).unwrap_err();
+        let changed = Changed::Star(guid);
+        assert_eq!(failed, Failed { failure, changed });
+        assert_eq!(game.replaced, 0);
+    }
+}
+
+#[test]
+fn a_hint_a_lock_or_a_star_brings_up_is_closed_before_going_on() {
+    let first = piece_guid(0, 3);
+    let after = |ms| Duration::from_millis(ms);
+    // The weapon's two clicks, the piece's two and its star's, then the next
+    // piece's two; and a hint after every one of them.
+    let mut cases: Vec<Vec<usize>> = (0..7).map(|click| vec![click]).collect();
+    cases.push((0..7).collect());
+    for clicks in cases {
+        // With the click, and after its reply.
+        for late in [0, 100, 250] {
+            let mut game = FakeGame::new(10, 12);
+            game.locks.star(first);
+            game.locks.faults.hints = clicks.iter().map(|n| (*n, after(late))).collect();
+            let pieces = [piece(&game, 0, 3), piece(&game, 2, 7)];
+            dress(&mut game, 6, &pieces).unwrap();
+            let on = |piece: &Piece| game.worn_by(piece.guid) == Some(6);
+            assert!(pieces.iter().all(on), "{clicks:?} {late}");
+            assert_eq!(game.locks.starred, [first].into(), "{clicks:?} {late}");
+            let locked = |guid: &u64| game.locks.locked[guid];
+            assert!(locked(&first), "{clicks:?} {late}");
+            assert!(!locked(&(WEAPON + 6)) && !locked(&pieces[1].guid));
+            assert_eq!(game.locks.clicks, 7, "{clicks:?} {late}");
+            assert_eq!(game.locks.hinted(), (clicks.len(), 0, 0));
+        }
+    }
+}
+
+#[test]
+fn a_hint_left_open_is_closed_first() {
+    let mut game = FakeGame::new(10, 12);
+    game.shown = Shown::List;
+    game.locks.open_hint();
+    let pieces = [piece(&game, 0, 3)];
+    dress(&mut game, 6, &pieces).unwrap();
+    assert_eq!(game.locks.hinted(), (1, 0, 0));
+    assert_eq!(game.keys[0], Key::Back);
+}
+
+#[test]
+fn a_hint_long_after_the_reply_leaves_no_lock_changed_unsaid() {
+    let first = piece_guid(0, 3);
+    for click in 0..7 {
+        for tenths in 4..100 {
+            let mut game = FakeGame::new(10, 12);
+            game.locks.star(first);
+            game.locks.faults.hints = vec![(click, Duration::from_millis(tenths * 100))];
+            let pieces = [piece(&game, 0, 3), piece(&game, 2, 7)];
+            let ended = dress(&mut game, 6, &pieces);
+            let locked = |guid: u64| game.locks.locked.get(&guid) == Some(&true);
+            let as_was = game.locks.starred.contains(&first)
+                && locked(first)
+                && !locked(WEAPON + 6)
+                && !locked(pieces[1].guid);
+            let told = ended.is_err_and(|failed| failed.changed != Changed::Nothing);
+            assert!(as_was || told, "{click} {tenths}");
+        }
+    }
+}
+
+/// The character's card, then a piece's cell, each with a lock clicked to
+/// tell what is picked.
+#[test]
+fn a_lock_clicked_to_tell_what_is_picked_ends_as_it_was_or_with_a_hint() {
+    let weapon = Changed::Known(WEAPON + 6);
+    let artifact = Changed::Known(piece_guid(0, 3));
+    let of = Faults::default;
+    let no_reply = Failure::NoReply;
+    let user = Failure::Stopped(Stop::User);
+    #[rustfmt::skip]
+    let cases = [
+        (Faults { missed: vec![0], ..of() }, None),
+        (Faults { missed: vec![3], ..of() }, None),
+        (Faults { unread: vec![1], ..of() }, None),
+        (Faults { late: vec![(2, Duration::from_secs(8))], ..of() }, None),
+        (Faults { unread: vec![0], ..of() }, Some((no_reply.clone(), weapon))),
+        (Faults { missed: vec![0, 1], ..of() }, Some((no_reply.clone(), Changed::Unknown))),
+        (Faults { unread: vec![2, 3], ..of() }, Some((no_reply, Changed::Unknown))),
+        (Faults { stop_after: Some(0), ..of() }, Some((user.clone(), Changed::Unknown))),
+        (Faults { stop_after: Some(1), ..of() }, Some((user.clone(), weapon))),
+        (Faults { stop_after: Some(3), ..of() }, Some((user, artifact))),
+    ];
+    for (case, (faults, ends)) in cases.into_iter().enumerate() {
+        let mut game = FakeGame::new(10, 12);
+        game.locks.locked.insert(WEAPON + 6, true);
+        game.locks.faults = faults;
+        let pieces = [piece(&game, 0, 3)];
+        let ended = dress(&mut game, 6, &pieces).err();
+        let goes_on = ends.is_none();
+        assert_eq!(
+            ended.map(|failed| (failed.failure, failed.changed)),
+            ends,
+            "case {case}"
+        );
+        if goes_on {
+            assert!(game.locks.locked[&(WEAPON + 6)], "case {case}");
+            assert!(!game.locks.locked[&piece_guid(0, 3)], "case {case}");
+            assert_eq!(game.worn_by(piece_guid(0, 3)), Some(6), "case {case}");
+        }
+    }
 }

@@ -9,7 +9,7 @@
 
 import { battleOf } from "./damage"
 import { buildNeed, buildsOf, CURRENT, type GearData, goalOf } from "./gear"
-import { gearFor, suggestGear } from "./gearSearch"
+import { gearFor, lowers, suggestGear } from "./gearSearch"
 import {
   gearable,
   lineUp,
@@ -21,18 +21,39 @@ import {
 } from "./gearTeam"
 import type { Artifact } from "./good"
 
-/** The characters of `lineUp`, each with its best pieces of those still there. */
+/** A later character may need a choice only after someone else took a piece.
+ * Reserve its worn pieces and pick again. Each retry reserves another character.
+ */
 export function teamGear(account: Source, gear: GearData, options: TeamOptions): Team {
-  const { members: listed, bench } = lineUp(account, gear, options)
-  const taken = new Set<Artifact>()
+  const line = lineUp(account, gear, options)
+  const held = new Set<string>()
+  while (true) {
+    const team = pickInTurn(account, gear, options, line, held)
+    if (!options.fromOthers) return team
+    const before = held.size
+    for (const { character, kept, unadvised, closest, worn } of team.members) {
+      if (kept || (!unadvised && !closest)) continue
+      if (worn.some(({ artifact }) => team.givenTo.get(artifact) !== character.key)) {
+        held.add(character.key)
+      }
+    }
+    if (held.size === before) return team
+  }
+}
+
+function pickInTurn(
+  account: Source,
+  gear: GearData,
+  options: TeamOptions,
+  { members: listed, bench }: ReturnType<typeof lineUp>,
+  held: ReadonlySet<string>,
+): Team {
   const givenTo = new Map<Artifact, string>()
   const give = (pieces: readonly Artifact[], key: string) => {
-    for (const artifact of pieces) {
-      taken.add(artifact)
-      givenTo.set(artifact, key)
-    }
+    for (const artifact of pieces) if (!givenTo.has(artifact)) givenTo.set(artifact, key)
   }
   for (const { character, worn, kept } of listed) if (kept) give(worn, character.key)
+  const holding = new Set(listed.flatMap(each => (held.has(each.character.key) ? each.worn : [])))
   const members = listed.flatMap((each): MemberGear[] => {
     const { character, wielder, weapon, worn, weights, kept, scored } = each
     const { key } = character
@@ -41,19 +62,32 @@ export function teamGear(account: Source, gear: GearData, options: TeamOptions):
       : account.artifacts.filter(
           artifact =>
             artifact.location !== wielder &&
-            !taken.has(artifact) &&
+            !givenTo.has(artifact) &&
+            !holding.has(artifact) &&
             (options.fromOthers || artifact.location === ""),
         )
-    const pool = [...worn.filter(artifact => kept || !taken.has(artifact)), ...others]
+    const pool = [...worn.filter(artifact => kept || !givenTo.has(artifact)), ...others]
     const wanted = { ...bearerOf(account, each, options.expected), pool }
     const picked = Object.hasOwn(gear.picked, key) ? gear.picked[key] : undefined
     const geared = gearFor(wanted, buildsOf(gear, key), kept ? CURRENT : picked)
     if (!geared) return []
-    // Not to be put on with the rest, so what is worn stays with the character, for no one to take.
-    if (!kept) give(geared.unadvised ? worn : (geared.picks ?? []), key)
+    for (const piece of worn) holding.delete(piece)
+    // Meeting the default recharge floor at a loss is a choice, even for a picked build.
+    const { now, next } = geared
+    const tradeoff =
+      now.outside <= 0 &&
+      now.short > 1e-6 &&
+      next !== undefined &&
+      next.short <= 1e-6 &&
+      lowers(geared)
+    const unadvised = geared.unadvised || tradeoff
+    if (!kept) {
+      const stays = geared.unadvised || (options.fromOthers && (tradeoff || geared.closest))
+      give(stays ? worn : (geared.picks ?? []), key)
+    }
     const picks =
       geared.picks && scoredPieces(character, weapon, geared.picks, weights, options.expected)
-    return [{ ...geared, character, kept, worn: scored, picks }]
+    return [{ ...geared, unadvised, character, kept, worn: scored, picks }]
   })
   return { members, bench, givenTo }
 }

@@ -6,6 +6,26 @@
 
 ## [Unreleased]
 
+## [0.8.9-beta3] - 2026-12-27
+
+### 修复
+
+- **用过「在游戏中换上」的玩家，请检查武器是否仍然上锁。** 用过换装、定位或批量加解锁的玩家，也请检查圣遗物的锁和星标。更新无法自动恢复旧版本已经改变的状态。
+- Windows 版在游戏内识别角色和装备时会核对锁和星标的恢复结果。若操作中断或游戏回应过晚，无法确认恢复时会提示检查。解锁前会列出将失去星标的圣遗物。
+- 换装时考虑同等级、同套装内的星标排序。定位和加解锁时识别祝圣之霜制作的圣遗物。遇到锁定或星标说明时关闭弹窗，保留「不再提示」设置。
+- 批量换装为需要取舍或没有合适组合的角色保留原装备。筛选「可提升」后，跳过会取走名单外角色圣遗物的换装，并提示跳过人数。
+- 自动同步在默认读取方式启动失败、备用方式也几乎收不到游戏数据时提示改用 Npcap，避免反复要求重新登录。
+- 修正敌人抗性达到 75% 及以上时的伤害计算，增强筛选按钮在键盘操作时的焦点提示。
+
+### 新增
+
+- 祈愿分享支持「复制图片」，沿用预览中的卡池、样式、昵称和 UID 显示设置，复制后仍可保存 PNG。
+- 删除配装方案或恢复默认方案前增加 3 秒确认倒计时，切换账号或角色后不会误操作其他方案。
+
+### 变更
+
+- 构建时改用可用的 Snap.Metadata 镜像，保持本版游戏数据内容不变。
+
 ## [0.8.9-beta2] - 2026-12-23
 
 ### 新增
@@ -877,7 +897,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta3...HEAD
+[0.8.9-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...v0.8.9-beta3
 [0.8.9-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...v0.8.9-beta2
 [0.8.9-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha3...v0.8.9-beta1
 [0.8.9-alpha3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha2...v0.8.9-alpha3

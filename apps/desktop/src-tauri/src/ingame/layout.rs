@@ -13,6 +13,11 @@ pub struct Bag {
     /// From one cell's middle to the next one's, across and down.
     pub step: (f64, f64),
     pub lock: (f64, f64),
+    /// The star right of the lock.
+    pub star: (f64, f64),
+    /// How much lower both are for a piece made with a Sanctifying Elixir,
+    /// whose details have a line more above them.
+    pub crafted_down: f64,
     /// How far one wheel notch scrolls the list. The game takes every notch,
     /// however fast they come, and one at a time whatever the wheel's delta.
     pub notch: f64,
@@ -38,7 +43,23 @@ pub struct Bar {
     pub bottom: f64,
 }
 
+/// The buttons in the details of the piece picked.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Buttons {
+    pub lock: (f64, f64),
+    pub star: (f64, f64),
+}
+
 impl Bag {
+    /// The buttons of a piece, `crafted` with a Sanctifying Elixir or not.
+    pub fn buttons(&self, crafted: bool) -> Buttons {
+        let down = if crafted { self.crafted_down } else { 0.0 };
+        Buttons {
+            lock: (self.lock.0, self.lock.1 + down),
+            star: (self.star.0, self.star.1 + down),
+        }
+    }
+
     /// The middle of the cell at `row`, `column` of the list, with the list
     /// scrolled down by `scroll`.
     pub fn at(&self, row: i64, column: i64, scroll: f64) -> (f64, f64) {
@@ -68,6 +89,8 @@ impl Bag {
         first: (0.0932, 0.226),
         step: (0.0762, 175.2 / 1080.0),
         lock: (0.8833, 0.4093),
+        star: (0.9135, 0.4093),
+        crafted_down: 38.4 / 1080.0,
         notch: 18.0 / 1080.0,
         view: (0.2, 0.82),
         end: 0.7332,
@@ -86,6 +109,8 @@ impl Bag {
         first: (0.1, 0.2),
         step: (0.05, 0.12),
         lock: (0.9, 0.5),
+        star: (0.93, 0.5),
+        crafted_down: 0.04,
         notch: 0.017,
         view: (0.18, 0.6),
         end: 0.56,
@@ -98,6 +123,9 @@ impl Bag {
         in_order: (0.64, 0.13),
     };
 }
+
+/// "Confirm" in the dialog with that one button (see `Game::hint`).
+pub const HINT_CONFIRM: (f64, f64) = at(960.0, 757.0);
 
 /// The character screen, its grid of characters with its filter, and its
 /// artifact list for one slot with its sort.
@@ -136,6 +164,8 @@ pub struct Wardrobe {
     pub step: (f64, f64),
     /// The lock in the details beside the list.
     pub piece_lock: (f64, f64),
+    /// The star right of it.
+    pub piece_star: (f64, f64),
     /// How far one wheel notch scrolls the list.
     pub notch: f64,
     /// The switch that turns the list's set filter on and off.
@@ -204,6 +234,7 @@ impl Wardrobe {
         first: at(99.0, 199.0),
         step: at(141.7, 168.0),
         piece_lock: at(1805.0, 188.0),
+        piece_star: at(1853.0, 188.0),
         notch: 18.0 / 1080.0,
         set_filter: at(77.0, 1009.0),
         sort: at(569.0, 1009.0),
@@ -253,6 +284,7 @@ impl Wardrobe {
         first: (0.05, 0.2),
         step: (0.07, 0.15),
         piece_lock: (0.94, 0.17),
+        piece_star: (0.98, 0.17),
         notch: 0.03,
         set_filter: (0.05, 0.94),
         sort: (0.3, 0.94),
