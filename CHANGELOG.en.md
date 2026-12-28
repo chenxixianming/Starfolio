@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.9] - 2026-12-28
+
+### Changed
+
+- Upgrading from 0.8.8 or a 0.8.9 alpha automatically updates the local database and keeps existing records. If you may roll back, go to Settings → Data → Open folder before upgrading, quit Starfolio completely and copy the whole folder. Older versions cannot open the upgraded database. The 0.8.9 betas already use the new format.
+- If you used Equip in game in 0.8.9 beta1 or beta2, check that your weapons are still locked. If you equipped, located, locked or unlocked artifacts through those builds, also check their locks and stars. This update cannot reverse changes already made.
+- Windows stores wish links per account in Credential Manager. Links remain usable across restarts for up to 24 hours. Starfolio clears invalid links and removes saved links when you disable wish reading or delete the account. Device Link shares only official wish records. Links, temporary records and Radiance marks stay local.
+- Stygian Onslaught shows downtime and the current and next enemy lineups. A full clear takes precedence over difficulty when ranking results.
+- Updated the capture component to 1.18.13 and filled gaps in 7.3 weekly boss materials, enemy drops, the Imaginarium Theater schedule, Varka's anecdotes and the Lucky Latte recipe source. Lunar Arcana exchange now uses lunar.bettergi.com. Builds use a new Snap.Metadata mirror.
+
+### Added
+
+- In Collection → Quests, search character-specific quests by name and see which require a missing character, higher levels or friendship, or earlier quests. Expand a quest to check its steps, related achievements, prerequisites and weekly unlocks.
+- Filter achievements by version and select multiple values in collection column filters. Furnishings combines sets and individual pieces with prices, recipes and blueprints. Fishing Exchange lists rewards and the fish still needed at each association.
+- Add, reorder, disable and delete multiple planner goals, or import and export them as JSON. The planner now offers a compact view and lists completed goals separately.
+- Character details show wish records, friendship progress, estimated days to maximum friendship and a planner shortcut. Stat bonuses lists artifact main stats, substats and totals, keeping flat and percentage values separate and excluding set bonuses and inactive substats.
+- Sort characters by artifact score using miao-plugin weights or filter them by set. Weapons and artifacts have equipment filters and more sorting options.
+- The experimental Optimizer assigns artifacts in priority order, assesses which pieces are worth levelling and compares damage, healing or shield strength for custom sets and stat ranges. Results are estimates. Deleting a build or restoring defaults requires confirmation after a three-second countdown.
+- On Windows, Starfolio can simulate clicks and keystrokes after confirmation to locate artifacts, lock or unlock them in bulk or equip several characters. Run Starfolio as administrator manually, enable auto sync, use a 16:9 game window and turn off HDR. Press Esc or right-click to stop. Simulated input can put your game account at risk. Use it at your discretion.
+- Wishes made during Windows auto sync appear immediately as temporary records. Official records replace them once read, with a reminder after seven days if still pending. You can correct Capturing Radiance marks unless the game confirmed them. UIGF exports include official records only.
+- Wish reads show slow responses and retry countdowns and can be cancelled. Choose banners, layout and whether to include your nickname and UID, then copy the image or save a PNG.
+
+### Fixed
+
+- Reopening the game, switching accounts or stopping sync no longer adds offline time to play time. Overlapping sessions count once. Starfolio corrects identifiable late saves across daily resets and keeps original snapshots and change records. Days start at 04:00 UTC+8 and time spent idle in the game counts.
+- Distinguished the introductions to An Unwavering Culinary Dream and Woodland Encounter. Variations on Belyi and Chernyi follows the main theater quest. Chance Commission and Research Spillover count once. Corrected missed quest detection for The Empty Courtyard and event progress for Reunite, My Shroom Buddies!
+- Quest totals exclude repeat schedules, repeat tea invitations, weekly Selenic Chronicles quests and special guides. The notes filter still shows existing notes.
+- Corrected remaining weekly boss discounts, early version previews and overlapping calendar labels. Talent goals for level 95 and 100 characters are preserved. Newly obtained weapons match existing planner goals.
+- Character stats use artifact upgrade rolls and include applicable permanent and Traveler quest bonuses. Fixed damage calculations for enemies with at least 75% resistance.
+- Batch equipping protects characters who need a decision, have no matching build or are outside the batch. In-game actions account for star sorting, artifacts crafted with Sanctifying Elixir and hint dialogs. Starfolio warns when it cannot verify that a lock or star was restored and lists artifacts that will lose stars before unlocking.
+- When the default Windows capture method fails to start and its fallback receives almost no game data, Starfolio suggests Npcap instead of repeatedly asking you to log in.
+- Hover over truncated names to see them in full. Improved the Cryo icon, dropdown scrollbars, list transitions, hover performance and keyboard focus on filter buttons.
+
 ## [0.8.9-beta3] - 2026-12-27
 
 ### Fixed
@@ -1027,7 +1060,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta3...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9...HEAD
+[0.8.9]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9
 [0.8.9-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...v0.8.9-beta3
 [0.8.9-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...v0.8.9-beta2
 [0.8.9-beta1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-alpha3...v0.8.9-beta1

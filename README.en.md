@@ -29,7 +29,7 @@ Windows 10/11 (64-bit) · Debian (`.deb` LAN Receiver) · English / 简体中文
 </picture>
 
 - **Configurable Capture Cadence**: Selectable `1s`, `5s`, or `15s` live refresh intervals (change logs still batch every 15s), with `Auto`, `pktmon`, `Compatible`, and `Npcap` capture backends plus automatic multi-account detection.
-- **Redesigned Home Overview**: Combines daily/weekly/patch countdowns, today & all-time playtime, version event calendar bars, Original Resin / Commissions / Realm Currency, Spiral Abyss / Imaginarium Theater / Stygian Onslaught status, to-do board, Mora formatted to 3 significant digits, and Intertwined/Acquaint Fate tiles.
+- **Redesigned Home Overview**: Combines daily/weekly/patch countdowns, today & all-time playtime, version event calendar bars, Original Resin / Commissions / Realm Currency, Spiral Abyss / Imaginarium Theater / Stygian Onslaught status, Mora formatted to 3 significant digits, and Intertwined/Acquaint Fate tiles.
 - **Local Snapshot Retention**: Preserves full exports for the latest `100` snapshots per account; older snapshots compact to counts and currency totals, while diagnostic game packets are automatically pruned after `30 days`.
 
 ---
@@ -55,7 +55,7 @@ Windows 10/11 (64-bit) · Debian (`.deb` LAN Receiver) · English / 简体中文
 
 ---
 
-### 3. Wish Analytics × Progression Planner
+### 3. Wish Analytics, Progression Planner and Optimizer
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/showcase-wishes-planner-dark.webp">
@@ -64,11 +64,13 @@ Windows 10/11 (64-bit) · Debian (`.deb` LAN Receiver) · English / 简体中文
 </picture>
 
 - **Wish History & Forecast**: Banner-by-banner pity and Capturing Radiance counters, past banner history (including Chronicled Wish 5-stars), incremental or full record updates (plus wish URL import/export), `UIGF v2 / v3 / v4.2`, **Snap Hutao / Hutao Passport** imports, and pull probability simulation from your Primogems, Crystals, and Starglitter refund.
-- **Progression Planner & Mini Grid**: Calculates character ascension, weapon, and talent deficits against your synced inventory with EXP books in Ascension, Mora split by purpose, priority-ordered craftable stock allocation, ready-to-upgrade indicators, and Today's Domains. Mini Mode collapses the summary rail into a **2-column, 5-materials-per-row** compact layout.
+- With Windows auto sync on, wishes appear as temporary records until official history replaces them. UIGF exports and Device Link include official records only. Hide your nickname and UID before copying a share image or saving it as a PNG.
+- **Progression Planner & Mini Grid**: Calculates character ascension, weapon, and talent deficits against your synced inventory with EXP books in Ascension, Mora split by purpose, priority-ordered craftable stock allocation, ready-to-upgrade indicators, and Today's Domains. Mini Mode collapses the summary rail into a **2-column, 5-materials-per-row** compact layout. You can manage multiple goals at once and import or export plans as JSON.
+- **Character details** show friendship progress, wish records and stat bonuses from artifacts. The experimental **Optimizer** assigns artifacts by priority, estimates which ones are worth levelling and compares stats. Scores and recommendations are estimates.
 
 ---
 
-### 4. Five-Part Collection Archive
+### 4. Quests and Collections
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en/showcase-collection-dark.webp">
@@ -76,9 +78,10 @@ Windows 10/11 (64-bit) · Debian (`.deb` LAN Receiver) · English / 简体中文
   <img src="assets/screenshots/en/showcase-collection-light.webp" alt="Collection Hub covering Achievements, Travelers' Tales, Furnishing Sets, Spincrystals, and Cooking">
 </picture>
 
-- **Achievements**: Tracks `1,909` achievements, excludes unfinished hidden achievements by default, updates state filter totals live during search, and sorts by completion time.
+- **Quests** show steps, prerequisites and associated achievements. Search character-specific quests by character name and check level and friendship requirements. Quest and achievement notes are saved per account.
+- **Achievements** can be filtered by version and sorted by completion time. Counts update as you search. Unfinished hidden achievements are hidden by default.
 - **Travelers' Tales**: Includes refresh mechanics, Stamp counters, hidden prerequisites, and region/character filters.
-- **Serenitea Pot Furnishing Sets**: Filters claimable Primogem sets, lets you click furnishing names to copy in-game, and tracks missing craft materials.
+- **Furnishings and Fishing Exchange** show individual pieces, sets, blueprints and recipes. Filter for sets with Primogems to claim, copy furnishing names, check missing materials and see which fish you still need for each association.
 - **Spincrystals & Cooking**: Searchable across regions/categories with one-click filter reset, proficiency tracking, specialty dishes, and recipe source guides.
 
 ---
@@ -109,6 +112,8 @@ Windows performs packet capture and game data packaging; Debian runs the native 
 
 ## Download, Setup & Notes
 
+Upgrading from 0.8.8 or a 0.8.9 alpha automatically updates the database and preserves your records. **If you may need to roll back**, go to Settings → Data → Open folder before upgrading, quit Starfolio completely and copy the whole folder. Older versions cannot open the upgraded database.
+
 ### Choosing a Package
 
 Open the [Releases page](https://github.com/chenxixianming/Starfolio/releases/latest) and expand **Assets** (do not use the repository's green **Code** zip button; preview builds live under [`test-latest`](https://github.com/chenxixianming/Starfolio/releases/tag/test-latest)):
@@ -125,7 +130,8 @@ Open the [Releases page](https://github.com/chenxixianming/Starfolio/releases/la
 
 - **Environment**: 64-bit Windows 10/11 with **Microsoft Edge WebView2 Runtime 113+** (older systems get a startup installer prompt); auto sync has so far been tested primarily with the mainland China PC client (mobile, cloud, and console clients cannot be synced directly).
 - **Unsigned binary prompts**: Without a commercial signing certificate, browsers may prompt to **Keep anyway**, and Windows SmartScreen may ask for **More info → Run anyway** (after verifying the download came from this repository's Releases). Windows 11 with **Smart App Control** in enforcement mode blocks unsigned binaries.
-- **Privacy & permissions**: No HoYoLAB or miHoYo login required. Data is stored locally (or on your paired LAN Debian viewer). Auto sync and admin-game guide hotkeys use Starfolio's separate sync helper; approving UAC once installs a scheduled task and Program Files copy until disabled in **Settings → Auto sync**. Auto sync only reads network traffic without sending packets to or modifying game files, and is used at your own risk.
+- **Auto sync** reads game network traffic without requiring a HoYoLAB or miHoYo login. Auto sync and guide hotkeys for elevated games use a separate helper. Enabling automatic approval installs a copy under `Program Files` and creates a scheduled task. You can remove both under Settings → Auto sync. Wish links are stored per account in Windows Credential Manager and remain valid for up to 24 hours. Keep them private.
+- **In-game actions are Windows-only and require separate confirmation.** Locating, locking, unlocking and equipping artifacts simulate mouse clicks and keystrokes, which can put your game account at risk. Run Starfolio as administrator manually, enable auto sync, use a 16:9 game window and disable HDR. Press Esc or right-click to stop. If you used these actions in 0.8.9 beta1 or beta2, check your weapon locks and artifact locks and stars in the game.
 - **Tray & imports**: Closing the window minimizes to the tray by default (configurable to quit in Settings). Import Leyline `.json` files from [Teyvat.me Capture](https://github.com/tawan475/teyvat.me-capture), or wish/planner/challenge history from **Snap Hutao** and **Hutao Passport** under **Settings → Data**.
 
 ---
