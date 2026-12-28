@@ -151,7 +151,6 @@ export const zh = {
       arTip: (rank: number) => `需要冒险等阶 ≥ ${rank}`,
       period: (from: string, to: string) => `${from} 至 ${to}`,
       done: "已完成",
-      half: "完成一半",
       notDone: "未完成",
       open: "点击查看详情",
       upFive: "概率提升 5 星",

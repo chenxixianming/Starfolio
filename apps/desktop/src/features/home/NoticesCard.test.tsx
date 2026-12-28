@@ -24,16 +24,51 @@ const render = (tasks: Tasks, takenAt = now) =>
   )
 
 describe("daily rows in the event calendar", () => {
-  it("shows commissions once, before expeditions and outside the timeline", () => {
+  it("shows commissions, expeditions and weekly discounts once before the timeline", () => {
     const html = render({})
     const commissions = html.indexOf(text.daily.commissions)
     const expeditions = html.indexOf(text.daily.expeditions)
+    const bosses = html.indexOf(text.daily.bosses)
     expect(commissions).toBeGreaterThan(html.indexOf(text.home.notices.title))
     expect(expeditions).toBeGreaterThan(commissions)
+    expect(bosses).toBeGreaterThan(expeditions)
+    expect(html.indexOf(text.challenges.abyss)).toBeGreaterThan(bosses)
+    expect(html.lastIndexOf(text.daily.bosses)).toBe(bosses)
+    expect(html).not.toContain(text.challenges.stygian)
     expect(html.lastIndexOf(text.daily.commissions)).toBe(commissions)
     expect(html.lastIndexOf(text.daily.expeditions)).toBe(expeditions)
     expect(html.slice(commissions, expeditions)).toContain(text.snapshot.notRead)
-    expect(html.slice(expeditions)).toContain(text.snapshot.notRead)
+    expect(html.slice(expeditions, bosses)).toContain(text.snapshot.notRead)
+    expect(html.slice(bosses)).toContain(text.snapshot.notRead)
+  })
+
+  it("keeps the weekly discount count and check colors and resets a stale snapshot", () => {
+    const row = (left: number, takenAt = now) =>
+      render({ weeklyBosses: { left, limit: 3 } }, takenAt).split(text.challenges.abyss)[0]
+    expect(row(2)).toContain("1/3")
+    expect(row(2)).not.toContain("lucide-circle-check")
+    expect(row(1)).toContain("2/3")
+    expect(row(1)).toContain("text-(--warn)")
+    expect(row(0)).toContain("3/3")
+    expect(row(0)).toContain("text-(--ok)")
+    expect(row(0, now - 7 * 86_400_000)).toContain("0/3")
+  })
+
+  it("shows the outbreak in the former summary slot only while active, even without AR data", () => {
+    const at = (time: number) =>
+      renderToStaticMarkup(
+        <NoticesCard account={account({})} uid={null} takenAt={time} now={time} />,
+      )
+    const start = Date.UTC(2026, 11, 23, 2)
+    const end = Date.UTC(2027, 0, 1, 20)
+    const title = text.resinPlan.burst.title
+    expect(at(start - 1)).not.toContain(title)
+    const active = at(start)
+    expect(active.indexOf(title)).toBeGreaterThan(active.indexOf(text.daily.bosses))
+    expect(active.indexOf(title)).toBeLessThan(active.indexOf(text.challenges.abyss))
+    expect(at(end - 1)).toContain(text.resinPlan.burst.left(formatCountdown(1)))
+    expect(at(end)).not.toContain(title)
+    expect(at(end)).not.toContain(text.challenges.stygian)
   })
 
   it("does not infer a claimable reward from a full list on login or relogin", () => {

@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.8.10-alpha1] - 2026-12-28
+
+### 变更
+
+- 首页日历将「周本减半」移到「探索派遣」右侧，显示本周已用次数。使用 2 次显示棕色勾，用完 3 次显示绿色勾，悬停可查看剩余次数和每周刷新倒计时。
+- 移除常驻的「幽境危战」摘要。原位置仅在「紊乱爆发期」显示起止时间和倒计时，结束后自动隐藏。时间轴保留「幽境危战」的完整活动和公告。
+- 日历不再列出礼包和纪行公告，保留普通活动和祈愿卡池。
+
 ## [0.8.9] - 2026-12-28
 
 ### 变更
@@ -930,7 +938,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha1...HEAD
+[0.8.10-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9...v0.8.10-alpha1
 [0.8.9]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9
 [0.8.9-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...v0.8.9-beta3
 [0.8.9-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...v0.8.9-beta2

@@ -9,7 +9,7 @@
  */
 
 import type { Account } from "@/domain/account"
-import { gameDay, gameDayStart } from "@/domain/gameTime"
+import { CHINA, gameDay, gameDayStart, type Zone } from "@/domain/gameTime"
 import { STYGIAN_SEASONS, type StygianSeason } from "@/domain/overviewData"
 
 const BURST_DAYS = 10
@@ -27,11 +27,14 @@ export type BurstMode = (typeof BURST_MODES)[number]
 
 export type Burst = { season: number; start: number; end: number }
 
+/** The opening day counts even though the challenge opens after the daily reset. */
+export function burstEnd(start: number, zone: Zone = CHINA) {
+  return gameDayStart(gameDay(start, zone) + BURST_DAYS, zone)
+}
+
 /** A season's burst: its first ten game days; none when its start is not known. */
 export function burstOf({ season, begin }: StygianSeason): Burst | undefined {
-  return begin === undefined
-    ? undefined
-    : { season, start: begin, end: gameDayStart(gameDay(begin) + BURST_DAYS) }
+  return begin === undefined ? undefined : { season, start: begin, end: burstEnd(begin) }
 }
 
 const BURSTS = STYGIAN_SEASONS.flatMap(season => burstOf(season) ?? []).sort(

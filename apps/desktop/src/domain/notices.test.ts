@@ -75,6 +75,29 @@ describe("the notices shown", () => {
   it("keep one exactly as long as the longest", () => {
     expect(shownNotices([notice(1, -1, LONGEST / DAY - 1)], now)).toHaveLength(1)
   })
+
+  it("omits shop bundles and seasonal Battle Pass offers but keeps wishes and gift events", () => {
+    const bundle = "\u793c\u5305"
+    const pass = "\u7eaa\u884c"
+    const list = [
+      notice(1, -2, 4, { name: `${OPEN}\u5192\u9669\u52a9\u529b${bundle}${CLOSE}` }),
+      notice(2, 1, 4, { title: `${OPEN}\u7559\u9988${pass}${CLOSE}${EVENT}` }),
+      notice(3, -2, 4, { name: "Adventurer's Booster Bundles" }),
+      notice(4, -2, 4, { title: "New Battle Pass" }),
+      notice(5, -2, 4, {
+        name: "Bequeathed Bounty",
+        sections: [{ heading: "", lines: ["Unlock Gnostic Hymn or Gnostic Chorus"], images: [] }],
+      }),
+      notice(6, -2, 4, { name: "Limited-Time Gift Pack" }),
+      notice(7, -2, 4, { wish: true, title: "Gift Pack bonus" }),
+      notice(8, -2, 4, {
+        name: "Gift of Passage",
+        sections: [{ heading: "", lines: ["Event missions grant BP EXP."], images: [] }],
+      }),
+      notice(9, -2, 4, { name: "Stygian Onslaught" }),
+    ]
+    expect(shownNotices(list, now).map(n => n.id)).toEqual([7, 8, 9])
+  })
 })
 
 /** An account with only the given parts. Every value is made up. */
@@ -93,9 +116,9 @@ describe("the challenge periods", () => {
       challengeNotices(source, now).flatMap(n => (n.challenge ? [[n.challenge, n.done]] : [])),
     )
 
-  it("folds the Abyss, Theater, Paimon's Bargains and bosses into the timeline", () => {
+  it("keeps only the Abyss, Theater and Paimon's Bargains as additional timeline periods", () => {
     const challenges = challengeNotices(undefined, now)
-    expect(challenges.map(n => n.challenge)).toEqual(["abyss", "theater", "shop", "bosses"])
+    expect(challenges.map(n => n.challenge)).toEqual(["abyss", "theater", "shop"])
     expect(challenges.every(n => n.label.length > 0 && n.done === undefined)).toBe(true)
     const shop = challenges.find(n => n.challenge === "shop")
     expect(shop).toMatchObject({ label: text.tasks.standing.shop, done: undefined })
@@ -111,7 +134,6 @@ describe("the challenge periods", () => {
       abyss: true,
       theater: true,
       shop: undefined,
-      bosses: undefined,
     })
     const less = account({
       tasks: { abyss: { ...abyss, stars: 35 } },
@@ -121,25 +143,6 @@ describe("the challenge periods", () => {
       abyss: false,
       theater: false,
       shop: undefined,
-      bosses: undefined,
-    })
-  })
-
-  it("marks weekly bosses half at two of three", () => {
-    const source = account({
-      tasks: {
-        weeklyBosses: { left: 1, limit: 3 },
-      },
-    })
-    const challenges = challengeNotices(source, now, now)
-    expect(challenges.find(n => n.challenge === "bosses")).toMatchObject({
-      done: false,
-      half: true,
-    })
-    const full = account({ tasks: { weeklyBosses: { left: 0, limit: 3 } } })
-    expect(challengeNotices(full, now, now).find(n => n.challenge === "bosses")).toMatchObject({
-      done: true,
-      half: false,
     })
   })
 
@@ -248,7 +251,7 @@ describe("timelineRows", () => {
     expect(rows.map(r => r.map(n => n.id))).toEqual([[4, 5], [1, 3], [2]])
   })
 
-  it("keeps wishes on top, then unfinished, half-done and done events", () => {
+  it("keeps wishes on top, then unfinished and done events", () => {
     const rows = timelineRows(
       [
         shown(1, false, at(1), at(2)),
@@ -256,9 +259,9 @@ describe("timelineRows", () => {
         shown(3, false, at(5), at(6)),
         shown(4, true, at(1), at(10)),
       ],
-      notice => (notice.id === 2 ? 1 : notice.id === 3 ? 2 : 0),
+      notice => notice.id === 2,
     )
-    expect(rows.map(r => r.map(n => n.id))).toEqual([[4], [1], [2], [3]])
+    expect(rows.map(r => r.map(n => n.id))).toEqual([[4], [1, 3], [2]])
   })
 })
 

@@ -2,8 +2,9 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { describe, expect, it } from "vitest"
+import type { GameNotice } from "@/lib/backend/notices"
 import type { Account } from "./account"
-import { calendar, versionSpan } from "./calendar"
+import { calendar, calendarBurst, versionSpan } from "./calendar"
 import { STYGIAN_SEASONS } from "./overviewData"
 
 /** A moment given in China time (UTC+8). */
@@ -78,5 +79,48 @@ describe("the calendar's rows", () => {
       { key: "stygian", kind: "stygian", start: event.start, end: event.end },
     ])
     expect(items.some(item => item.kind === "event")).toBe(false)
+  })
+})
+
+describe("the calendar's Disturbance Outbreak", () => {
+  it("uses the outbreak dates from either board, not the announcement or full event dates", () => {
+    const start = cst(12, 23, 10)
+    const end = Date.UTC(2027, 0, 1, 20)
+    const seasonEnd = Date.UTC(2027, 0, 25, 20)
+    const notice = (line: string): GameNotice => ({
+      id: 1,
+      wish: false,
+      name: "Stygian Onslaught",
+      title: "Event Details",
+      start: cst(12, 21, 12),
+      end: seasonEnd,
+      image: null,
+      sections: [{ heading: "", lines: ["2026/12/23 10:00 ~ 2027/01/26 03:59", line], images: [] }],
+    })
+    for (const line of [
+      "\u7d0a\u4e71\u7206\u53d1\u671f\uff1a2026/12/23 10:00 ~ 2027/01/02 03:59",
+      "Disturbance Outbreak: 2026/12/23 10:00 - 2027/01/02 03:59",
+    ]) {
+      // An older snapshot gives the wrong opening day. The notice takes precedence.
+      const source = account({ events: [{ id: 5269, start: start - 86_400_000, end: seasonEnd }] })
+      const read = (at: number) => calendarBurst(source, [notice(line)], at, 8)
+      expect(read(start - 1)).toBeUndefined()
+      expect(read(start)).toEqual({ start, end })
+      expect(read(end - 1)).toEqual({ start, end })
+      expect(read(end)).toBeUndefined()
+      expect(calendarBurst(source, [notice(line)], start, -5)).toBeUndefined()
+      expect(calendarBurst(source, [notice(line)], end, -5)?.end).toBe(end + 13 * 3_600_000)
+    }
+  })
+
+  it("uses the server's 04:00 reset offline, including after the bundled seasons", () => {
+    const europe = Date.UTC(2027, 0, 2, 3)
+    expect(calendarBurst(account(), [], europe - 1, 1)?.end).toBe(europe)
+    expect(calendarBurst(account(), [], europe, 1)).toBeUndefined()
+    const start = Date.UTC(2030, 0, 2, 15)
+    const end = Date.UTC(2030, 0, 12, 9)
+    const source = account({ events: [{ id: 5269, start, end: Date.UTC(2030, 1, 5) }] })
+    expect(calendarBurst(source, [], start, -5)).toEqual({ start, end })
+    expect(calendarBurst(source, [], end, -5)).toBeUndefined()
   })
 })

@@ -10,9 +10,17 @@
 
 import type { Account } from "@/domain/account"
 import { activity } from "@/domain/activities"
-import { gameDayOf, gameDayStart, lastMonthlyReset, nextMonthlyReset } from "@/domain/gameTime"
+import {
+  gameDayOf,
+  gameDayStart,
+  lastMonthlyReset,
+  nextMonthlyReset,
+  onServer,
+  type Zone,
+} from "@/domain/gameTime"
 import { STYGIAN_SEASONS } from "@/domain/overviewData"
-import { burstOf } from "@/domain/resinPlan"
+import { burstEnd, burstOf, currentBurst } from "@/domain/resinPlan"
+import type { GameNotice } from "@/lib/backend/notices"
 
 const HOUR = 3_600_000
 const VERSION_DAYS = 42
@@ -25,6 +33,47 @@ const ABYSS_DAY = 16
 const STYGIAN = "LEY_LINE_CHALLENGE"
 
 export type Span = { start: number; end: number }
+
+// The board lists two ranges. Its first range covers the entire season and
+// the notice itself can already be visible days before the challenge starts.
+const OUTBREAK =
+  /(?:\u7d0a\u4e71\u7206\u53d1\u671f|Disturbance Outbreak)\s*[:\uff1a]\s*(\d{4}\/\d{2}\/\d{2} \d{2}:\d{2})\s*[~\uff5e–-]\s*(\d{4}\/\d{2}\/\d{2} \d{2}:\d{2})/i
+
+/** The calendar shows the timer independent of eligibility for resin rewards. */
+export function calendarBurst(
+  account: Account,
+  notices: readonly GameNotice[],
+  now: number,
+  zone: Zone,
+): Span | undefined {
+  const serverTime = (s: string) =>
+    Date.parse(`${s.replaceAll("/", "-").replace(" ", "T")}Z`) - zone * HOUR
+  for (const notice of notices) {
+    if (notice.wish || notice.end <= now) continue
+    for (const section of notice.sections) {
+      for (const line of section.lines) {
+        const [, from, to] = OUTBREAK.exec(line) ?? []
+        if (!from || !to) continue
+        const start = serverTime(from)
+        // The announcement includes the final minute, e.g. 03:59.
+        const end = serverTime(to) + 60_000
+        if (start < end) return start <= now && now < end ? { start, end } : undefined
+      }
+    }
+  }
+  // Offline or between board refreshes, use the game's event before falling
+  // back to the bundled season times, which are on China's server clock.
+  const event = account.events?.find(
+    e => e.start <= now && now < e.end && activity(e.id).type === STYGIAN,
+  )
+  if (event) {
+    const end = Math.min(event.end, burstEnd(event.start, zone))
+    return now < end ? { start: event.start, end } : undefined
+  }
+  const offset = onServer(0, zone)
+  const burst = currentBurst(now - offset)
+  return burst && { start: burst.start + offset, end: burst.end + offset }
+}
 
 /** The version running at `now`, from its update to the next, as estimated. */
 export function versionSpan(now: number): Span {

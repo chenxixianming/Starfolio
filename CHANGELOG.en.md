@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.10-alpha1] - 2026-12-28
+
+### Changed
+
+- Weekly boss discounts now appear to the right of Expeditions on the home calendar. An amber check marks two discounts used and a green check marks all three. Hover for the remaining count and time until the weekly reset.
+- The permanent Stygian Onslaught summary is gone. Its place shows the Disturbance Outbreak dates and countdown only while the outbreak is active. The full event and its announcement remain on the timeline.
+- The calendar hides bundle and Battle Pass announcements while keeping other events and wish banners.
+
 ## [0.8.9] - 2026-12-28
 
 ### Changed
@@ -1060,7 +1068,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha1...HEAD
+[0.8.10-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9...v0.8.10-alpha1
 [0.8.9]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9
 [0.8.9-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...v0.8.9-beta3
 [0.8.9-beta2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta1...v0.8.9-beta2

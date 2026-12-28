@@ -10,9 +10,7 @@
 import type { Account } from "@/domain/account"
 import { calendar } from "@/domain/calendar"
 import { allStars } from "@/domain/challenges"
-import { currentBosses } from "@/domain/daily"
 import { uidRegion } from "@/domain/gameClient"
-import { lastWeeklyReset, nextWeeklyReset } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import { standing } from "@/domain/standingTasks"
 import { BANNERS, type Banner } from "@/domain/wishes"
@@ -29,11 +27,9 @@ export type ShownNotice = GameNotice & {
   /** The bundled data's banner, for a wish it knows. */
   banner?: Banner
   /** A period folded into the timeline, rather than a game notice. */
-  challenge?: "abyss" | "theater" | "shop" | "bosses"
+  challenge?: "abyss" | "theater" | "shop"
   /** Whether the period is done, for a period without a to-do row. */
   done?: boolean
-  /** Half done, for the weekly boss discounts after two of three uses. */
-  half?: boolean
   /** The name without the brackets wrapping all of it. */
   label: string
   /** What the title says past the name; empty when nothing. */
@@ -111,28 +107,19 @@ export function noticeFor<T extends GameNotice>(name: string, notices: readonly 
 }
 
 /**
- * The periods the home page adds besides the game's notices: the Abyss, the
- * theater, Paimon's Bargains and the weekly bosses.
+ * The periods the home page adds besides the game's notices: the Abyss,
+ * the theater and Paimon's Bargains.
  */
-export function challengeNotices(
-  account: Account | undefined,
-  now: number,
-  takenAt = now,
-): ShownNotice[] {
+export function challengeNotices(account: Account | undefined, now: number): ShownNotice[] {
   const abyss = account?.tasks?.abyss
   const theater = account?.endgame?.theater
   const shop = standing("shop", account, now)
-  const bosses = account?.tasks?.weeklyBosses
-  const bossesNow = bosses ? currentBosses(bosses, takenAt, now) : undefined
   const fates = shop.detail?.task === "shop" ? shop.detail.fates : undefined
   const done = {
     abyss: abyss ? allStars(abyss.stars, abyss.maxStars) : undefined,
     theater: theater ? allStars(theater.stars, theater.maxStars) : undefined,
     shop: shop.auto === "done" ? true : shop.auto === "notDone" ? false : undefined,
-    bosses: bossesNow ? bossesNow.limit > 0 && bossesNow.used >= bossesNow.limit : undefined,
   }
-  const half =
-    bossesNow !== undefined && bossesNow.limit > 1 && bossesNow.used === bossesNow.limit - 1
   const periods: {
     kind: NonNullable<ShownNotice["challenge"]>
     start: number
@@ -142,30 +129,19 @@ export function challengeNotices(
       ? [{ kind: item.kind, start: item.start, end: item.end }]
       : [],
   )
-  periods.push(
-    { kind: "shop", start: shop.start, end: shop.endsAt ?? now },
-    { kind: "bosses", start: lastWeeklyReset(now), end: nextWeeklyReset(now) },
-  )
+  periods.push({ kind: "shop", start: shop.start, end: shop.endsAt ?? now })
   return periods.map(({ kind, start, end }) => {
-    const label =
-      kind === "shop"
-        ? text.tasks.standing.shop
-        : kind === "bosses"
-          ? text.daily.bosses
-          : text.challenges[kind]
+    const label = kind === "shop" ? text.tasks.standing.shop : text.challenges[kind]
     const lines =
       kind === "shop" && fates
         ? fates.map(fate =>
             text.tasks.detail.fate(lookup("materials", fate.item).name, fate.bought, fate.limit),
           )
-        : kind === "bosses" && bossesNow
-          ? [text.daily.bossesUsed(bossesNow.used)]
-          : []
-    const missing = kind === "bosses" && !bossesNow
+        : []
     return {
       id: -(
         1_000_000 +
-        ["abyss", "theater", "shop", "bosses"].indexOf(kind) * 1_000_000 +
+        ["abyss", "theater", "shop"].indexOf(kind) * 1_000_000 +
         Math.floor(start / 1000)
       ),
       wish: false,
@@ -176,10 +152,9 @@ export function challengeNotices(
       image: null,
       sections: lines.length > 0 ? [{ heading: "", lines, images: [] }] : [],
       label,
-      detail: kind === "shop" ? text.tasks.standingTips.shop : missing ? text.snapshot.notRead : "",
+      detail: kind === "shop" ? text.tasks.standingTips.shop : "",
       challenge: kind,
       done: done[kind],
-      half: kind === "bosses" ? half : undefined,
     }
   })
 }
@@ -191,6 +166,24 @@ const TCG =
 /** Whether a notice is one of the Genius Invokation TCG's. */
 export function tcgNotice(notice: Pick<GameNotice, "name" | "title">) {
   return TCG.test(`${notice.name} ${notice.title}`)
+}
+
+// The English Battle Pass often has only a seasonal title. Look for the paid
+// tiers and shop headings in its body, not incidental mentions of BP EXP.
+const OFFER =
+  /[\u793c\u79ae]\u5305|[\u7eaa\u7d00]\u884c|\bbattle\s*pass\b|\bbundles?\b|\b(?:gift|booster)\s*packs?\b/i
+const OFFER_DETAIL =
+  /\u73cd\u73e0(?:[\u7eaa\u7d00]\u884c|\u4e4b\u6b4c)|[\u793c\u79ae]\u5305(?:\u5185\u5bb9|\u4ef7\u683c|\u5167\u5bb9|\u50f9\u683c)|\bgnostic (?:hymn|chorus)\b|\bsojourner['’]s battle pass\b|\b(?:bundle|gift pack) (?:contents|price)\b/i
+
+function offerNotice({ name, title, sections }: GameNotice) {
+  return (
+    OFFER.test(name) ||
+    OFFER.test(title) ||
+    sections.some(
+      section =>
+        OFFER_DETAIL.test(section.heading) || section.lines.some(line => OFFER_DETAIL.test(line)),
+    )
+  )
 }
 
 /** The notices to show at `now`: running ones first, wishes before events, then by end. */
@@ -205,7 +198,7 @@ export function shownNotices(
   }
   return [
     ...notices
-      .filter(n => !tcgNotice(n))
+      .filter(n => !tcgNotice(n) && (n.wish || !offerNotice(n)))
       .map(n => ({ ...n, label: unwrap(n.name), detail: detailOf(n) })),
     ...challenges,
   ]
@@ -234,23 +227,20 @@ const FOLLOWS = 3 * 3_600_000
 /** Midnight on the server's clock at or before `ms`. */
 export const serverMidnight = (ms: number) => Math.floor((ms + UTC8) / DAY) * DAY - UTC8
 
-/** Where a row sorts: not done, half done (the weekly bosses at 2 of 3), done. */
-export type NoticeRank = 0 | 1 | 2
-
 /**
  * The timeline's rows: wishes first, then the other periods unfinished before
- * half done and done, each in the first row of its group that ends long enough
+ * finished, each in the first row of its group that ends long enough
  * before it starts, or that it follows on from.
  */
 export function timelineRows(
   notices: readonly ShownNotice[],
-  rank: (notice: ShownNotice) => NoticeRank = () => 0,
+  isDone: (notice: ShownNotice) => boolean = () => false,
 ): ShownNotice[][] {
   const rows: ShownNotice[][] = []
   for (const wish of [true, false]) {
-    for (const order of [0, 1, 2] as const) {
+    for (const done of [false, true]) {
       const ordered = notices
-        .filter(n => n.wish === wish && rank(n) === order)
+        .filter(n => n.wish === wish && isDone(n) === done)
         .toSorted((a, b) => a.start - b.start)
       const own: ShownNotice[][] = []
       for (const notice of ordered) {

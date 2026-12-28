@@ -11,13 +11,12 @@ import { Panel } from "@/components/Panel"
 import { iconTone } from "@/components/RarityChip"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
-import { serverDate, serverDay } from "@/domain/gameTime"
+import { serverDate, serverDay, serverZone } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import {
   arGate,
   challengeNotices,
   followedBy,
-  type NoticeRank,
   type ShownNotice,
   shownNotices,
   startFits,
@@ -34,7 +33,7 @@ import { cn } from "@/lib/cn"
 import { formatDateTime, formatTime } from "@/lib/format"
 import { useNoticeStore, useNotices } from "@/stores/noticeStore"
 import { DailyRows } from "./DailyRows"
-import { StygianSummary } from "./StygianSummary"
+import { StygianBurst } from "./StygianBurst"
 
 const t = text.home.notices
 const DAY = 86_400_000
@@ -58,7 +57,8 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
   const fetchedAt = useNoticeStore(s => s.fetchedAt)
   const failed = useNoticeStore(s => s.failed)
   const [reset, setReset] = useState(0)
-  const shown = shownNotices(notices, now, challengeNotices(account, now, takenAt))
+  const zone = serverZone(uid)
+  const shown = shownNotices(notices, now, challengeNotices(account, now))
   return (
     <Panel aria-label={t.title} className="min-w-0 gap-2">
       <CardHeader title={t.title}>
@@ -79,8 +79,8 @@ export function NoticesCard({ uid, now, takenAt, account }: CardProps) {
           </Tip>
         )}
       </CardHeader>
-      {account && <DailyRows tasks={account.tasks} takenAt={takenAt} now={now} />}
-      {account && <StygianSummary account={account} now={now} />}
+      {account && <DailyRows tasks={account.tasks} takenAt={takenAt} now={now} zone={zone} />}
+      {account && <StygianBurst account={account} now={now} zone={zone} notices={notices} />}
       {shown.length === 0 ? (
         <EmptyLine>{fetchedAt === null ? (failed ? t.failed : t.reading) : t.none}</EmptyLine>
       ) : account ? (
@@ -124,17 +124,11 @@ const doneOf = (board: TaskBoard | null, notice: ShownNotice) => {
   return rows.length > 0 ? rows.every(row => row.done) : notice.done
 }
 
-/** Where the notice's bar goes: unfinished, half done, then done. */
-const rankOf = (board: TaskBoard | null, notice: ShownNotice): NoticeRank => {
-  if (doneOf(board, notice) === true) return 2
-  return notice.half ? 1 : 0
-}
-
 function Timeline({ notices, now, board, reset }: TimelineProps) {
   const [opened, setOpened] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { from, days } = timelineDays(notices, now)
-  const rows = timelineRows(notices, notice => rankOf(board, notice))
+  const rows = timelineRows(notices, notice => doneOf(board, notice) === true)
   const nowX = x(now, from)
   const nowXRef = useRef(nowX)
   nowXRef.current = nowX
@@ -232,7 +226,6 @@ function Timeline({ notices, now, board, reset }: TimelineProps) {
                 width={x(notice.end, from) - x(notice.start, from)}
                 top={AXIS_HEIGHT + r * (BAR_HEIGHT + ROW_GAP)}
                 done={doneOf(board, notice)}
-                half={notice.half}
                 onOpen={() => dragged() || setOpened(notice.id)}
               />
             )),
@@ -322,8 +315,6 @@ type BarProps = {
   top: number
   /** Whether the period is done; none when nothing judges it. */
   done?: boolean
-  /** Whether the period is half done, as the weekly bosses at 2 of 3. */
-  half?: boolean
   onOpen: () => void
 }
 
@@ -333,7 +324,7 @@ type BarProps = {
  * starts leads it. An event with progress is marked done or not, a period
  * by the account's own record.
  */
-function TimelineBar({ notice, prev, next, now, left, width, top, done, half, onOpen }: BarProps) {
+function TimelineBar({ notice, prev, next, now, left, width, top, done, onOpen }: BarProps) {
   const started = notice.start <= now
   const pool = notice.banner ? poolOf(notice.banner.type) : undefined
   const rank = arGate(notice)
@@ -342,7 +333,7 @@ function TimelineBar({ notice, prev, next, now, left, width, top, done, half, on
     notice.wish || notice.challenge ? notice.detail : undefined,
     t.period(formatDateTime(notice.start), formatDateTime(notice.end)),
     rank === undefined ? undefined : t.arTip(rank),
-    done === true ? t.done : half ? t.half : done === false ? t.notDone : undefined,
+    done === true ? t.done : done === false ? t.notDone : undefined,
     t.open,
   ]
     .filter(Boolean)
@@ -381,11 +372,9 @@ function TimelineBar({ notice, prev, next, now, left, width, top, done, half, on
       >
         {notice.image && <Strip image={notice.image} wish={notice.wish} />}
         <span className="sticky left-0 flex min-w-0 items-center gap-1.5 px-2.5">
-          {(done !== undefined || half) &&
+          {done !== undefined &&
             (done ? (
               <CircleCheck aria-hidden size={14} className="flex-none text-(--ok)" />
-            ) : half ? (
-              <CircleCheck aria-hidden size={14} className="flex-none text-(--warn)" />
             ) : (
               <Circle aria-hidden size={14} className="flex-none text-muted" />
             ))}
