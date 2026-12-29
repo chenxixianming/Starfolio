@@ -36,6 +36,8 @@ const WISH_TAGS: [&str; 2] = ["\u{626d}\u{86cb}", "2"];
 /// Any UID gives the same list; the board leaves the event group empty without one.
 const PLACEHOLDER_UID: &str = "100000000";
 const DAY: i64 = 86_400_000;
+// Older caches dropped the schedule tables, so their periods cannot be repaired offline.
+const PERIOD_VERSION: u8 = 1;
 
 /// The server a list is for, as the board names it.
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -125,6 +127,8 @@ pub struct Section {
 #[derive(Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Cached {
+    #[serde(default)]
+    period_version: u8,
     fetched_at: i64,
     notices: Vec<Notice>,
     /// Each banner's file name and where it is downloaded from.
@@ -185,7 +189,8 @@ fn list_file(dir: &Path, region: Region, lang: Lang) -> PathBuf {
 }
 
 fn read_cached(path: &Path) -> Option<Cached> {
-    serde_json::from_slice(&fs::read(path).ok()?).ok()
+    let cached: Cached = serde_json::from_slice(&fs::read(path).ok()?).ok()?;
+    (cached.period_version == PERIOD_VERSION).then_some(cached)
 }
 
 /// The cached list, without reading the API.
@@ -372,7 +377,10 @@ fn parse(list: &Value, content: &Value) -> Result<Cached> {
                 list_time(str_of(item, "end_time"), offset)?,
             ))
         });
-    let mut cached = Cached::default();
+    let mut cached = Cached {
+        period_version: PERIOD_VERSION,
+        ..Cached::default()
+    };
     for group in groups {
         if group.get("type_id").and_then(Value::as_i64) != Some(EVENTS_GROUP) {
             continue;
@@ -388,7 +396,10 @@ fn parse(list: &Value, content: &Value) -> Result<Cached> {
                 continue;
             };
             let body = bodies.get(&id).copied().unwrap_or_default();
-            let period = period(&tokens(body), offset);
+            if body.is_empty() && item.get("has_content").and_then(Value::as_bool) == Some(true) {
+                // The two endpoints can briefly disagree when the board is updated.
+                continue;
+            }
             let fallback_start = match version {
                 // Listed during this version and kept past the next one's first day: the next
                 // version's, listed ahead of its update. This version's own are hidden an hour
@@ -397,9 +408,8 @@ fn parse(list: &Value, content: &Value) -> Result<Cached> {
                 Some((from, _)) if from < hidden => from.max(shown),
                 _ => shown,
             };
-            let (start, end) = match period {
-                Some((start, end)) => (start.unwrap_or(fallback_start), end),
-                None => (fallback_start, hidden),
+            let Some((start, end)) = period(body, offset, fallback_start, hidden) else {
+                continue;
             };
             let image = image_of(str_of(item, "banner"));
             if let Some((name, url)) = &image {
@@ -516,8 +526,72 @@ fn tokens(html: &str) -> Vec<Token> {
     out
 }
 
-/// The first "time ~ time" in the body, or "... ~ time" with the start left to the caller.
-fn period(tokens: &[Token], offset: FixedOffset) -> Option<(Option<i64>, i64)> {
+/// Prefer the event's own schedule over dates in the introduction, shop or reward rules.
+/// The list gives the notice's visibility window, which may begin days before play.
+fn period(body: &str, offset: FixedOffset, fallback_start: i64, hidden: i64) -> Option<(i64, i64)> {
+    let mut parts = body.split(HEADING).skip(1);
+    let mut duration = None;
+    while let (Some(heading), Some(section)) = (parts.next(), parts.next()) {
+        if matches!(
+            plain_text(heading).to_ascii_lowercase().as_str(),
+            "\u{6d3b}\u{52a8}\u{65f6}\u{95f4}" | "event duration" | "event period"
+        ) {
+            duration = Some(section);
+            break;
+        }
+    }
+
+    let schedule = duration.unwrap_or(body);
+    if let Some(period) = schedule.split("<table").skip(1).find_map(|part| {
+        let (table, _) = part.split_once("</table>")?;
+        phase_period(table, offset)
+    }) {
+        return Some(period);
+    }
+    let times = tokens(schedule);
+    let (start, end) = match inline_period(&times, offset) {
+        Some((from, to)) => (from.unwrap_or(fallback_start), to),
+        // An unrecognized timetable is not evidence that the event is live.
+        None if (duration.is_some() || schedule.contains("<table"))
+            && times.iter().any(|t| matches!(t, Token::Time(_))) =>
+        {
+            return None;
+        }
+        None => (fallback_start, hidden),
+    };
+    (start < end).then_some((start, end))
+}
+
+/// The board puts Start Time and End Time in separate columns. Read pairs by row:
+/// a shared end (rowspan) is beside phase I, followed by rows with only an opening.
+/// A leading phase label may span several columns or rows, so count from the right.
+fn phase_period(table: &str, offset: FixedOffset) -> Option<(i64, i64)> {
+    let table = table.replace("</th>", "</td>");
+    let mut rows = table.split("</tr>").filter_map(|row| {
+        let mut cells = row.rsplit("</td>").skip(1);
+        let end = strip_tags(&plain_text(cells.next()?));
+        let start = strip_tags(&plain_text(cells.next()?));
+        Some((start, end))
+    });
+    let (opening, closing) = rows.next()?;
+    if !matches!(
+        opening.to_ascii_lowercase().as_str(),
+        "\u{5f00}\u{542f}\u{65f6}\u{95f4}" | "\u{5f00}\u{59cb}\u{65f6}\u{95f4}" | "start time"
+    ) || !matches!(
+        closing.to_ascii_lowercase().as_str(),
+        "\u{7ed3}\u{675f}\u{65f6}\u{95f4}" | "end time"
+    ) {
+        return None;
+    }
+    rows.filter_map(|(a, b)| {
+        let (start, end) = (text_time(&a, offset)?, text_time(&b, offset)?);
+        (start < end).then_some((start, end))
+    })
+    .reduce(|(a, b), (start, end)| (a.min(start), b.max(end)))
+}
+
+/// A range on one line or in one wish-table cell. Update-relative starts have no date.
+fn inline_period(tokens: &[Token], offset: FixedOffset) -> Option<(Option<i64>, i64)> {
     for (i, token) in tokens.iter().enumerate() {
         let Token::Time(end) = token else {
             continue;
@@ -525,15 +599,25 @@ fn period(tokens: &[Token], offset: FixedOffset) -> Option<(Option<i64>, i64)> {
         let Some(Token::Text(between)) = i.checked_sub(1).map(|j| &tokens[j]) else {
             continue;
         };
-        if !between.trim_end().ends_with('~') {
+        let between = between.trim();
+        let Some(prefix) =
+            between.strip_suffix(['~', '\u{ff5e}', '-', '\u{2013}', '\u{2014}', '\u{81f3}'])
+        else {
             continue;
-        }
+        };
+        let prefix = prefix.trim_end();
         let Some(end) = text_time(end, offset) else {
             continue;
         };
         let start = match i.checked_sub(2).map(|j| &tokens[j]) {
-            Some(Token::Time(start)) if between.trim() == "~" => text_time(start, offset),
-            _ => None,
+            Some(Token::Time(start)) if prefix.is_empty() => Some(text_time(start, offset)?),
+            _ if prefix.is_empty()
+                || prefix.contains("\u{66f4}\u{65b0}\u{540e}")
+                || prefix.to_ascii_lowercase().ends_with("update") =>
+            {
+                None
+            }
+            _ => continue,
         };
         return Some((start, end));
     }
@@ -745,6 +829,116 @@ mod tests {
             "title": format!("<p>{subtitle}</p>  event"), "start_time": start, "end_time": end,
             "banner": format!("https://sdk-webstatic.mihoyo.com/upload/ann/{id}_a.png"),
         })
+    }
+
+    #[test]
+    fn phase_table_uses_the_first_opening_and_shared_end_across_years() {
+        let list = json!({ "data": { "timezone": 8, "list": [
+            { "type_id": 1, "list": [
+                item(10, "x", "Phases", "2026-12-29 12:00:00", "2027-01-18 03:59:59"),
+            ] },
+        ] } });
+        let body = format!(
+            "<p><span>\u{3013}\u{6d3b}\u{52a8}\u{65f6}\u{95f4}\u{3013}</span></p>\
+             <div class=\"table-wrapper\"><table><tbody>\
+             <tr><td colspan=\"2\">Event</td><td>\u{5f00}\u{542f}\u{65f6}\u{95f4}</td>\
+             <td>\u{7ed3}\u{675f}\u{65f6}\u{95f4}</td></tr>\
+             <tr><td rowspan=\"3\">Phases</td><td>I</td><td><p><span>{}</span></p></td>\
+             <td rowspan=\"3\"><p>{}</p></td></tr>\
+             <tr><td>II</td><td>{}</td></tr><tr><td>III</td><td>{}</td></tr>\
+             </tbody></table></div>",
+            t("2026/12/31 10:00"),
+            t("2027/01/18 03:59"),
+            t("2027/01/02 04:00"),
+            t("2027/01/04 04:00"),
+        );
+        let content = json!({ "data": { "list": [{ "ann_id": 10, "content": body }] } });
+        let result = parse(&list, &content).unwrap();
+        let event = &result.notices[0];
+        assert_eq!(
+            (event.start, event.end),
+            (at("2026/12/31 10:00"), at("2027/01/18 03:59"))
+        );
+    }
+
+    #[test]
+    fn event_duration_takes_precedence_over_other_windows_in_server_time() {
+        let offset = FixedOffset::west_opt(5 * 3600).unwrap();
+        let body = format!(
+            "<p>{} ~ {}</p><p>\u{3013}Event Duration\u{3013}</p>\
+             <table><tr><th>Phase</th><th>Start Time</th><th>End Time</th></tr>\
+             <tr><td>I</td><td>2026/12/31 10:00</td><td>2027/01/05 03:59</td></tr>\
+             <tr><td>II</td><td>2027/01/05 04:00</td><td>2027/01/18 03:59</td></tr></table>\
+             <p>\u{3013}Event Shop\u{3013}</p><p>{} - {}</p>",
+            t("2026/12/21 10:00"),
+            t("2026/12/30 03:59"),
+            t("2026/12/31 10:00"),
+            t("2027/01/25 03:59")
+        );
+        assert_eq!(
+            period(&body, offset, 0, 1),
+            Some((at("2026/12/31 23:00"), at("2027/01/18 16:59")))
+        );
+    }
+
+    #[test]
+    fn inline_ranges_keep_the_whole_event_and_accept_localized_separators() {
+        let offset = FixedOffset::east_opt(8 * 3600).unwrap();
+        for separator in ["-", "\u{2013}", "\u{2014}", "\u{ff5e}", "\u{81f3}", "~"] {
+            let body = format!(
+                "<p>\u{3013}Event Duration\u{3013}</p><p>Event Duration: {} {separator} {}</p>\
+                 <p>Disturbance Outbreak: {} ~ {}</p>",
+                t("2026/12/23 10:00"),
+                t("2027/01/26 03:59"),
+                t("2026/12/23 10:00"),
+                t("2027/01/02 03:59")
+            );
+            assert_eq!(
+                period(&body, offset, 0, 1),
+                Some((at("2026/12/23 10:00"), at("2027/01/26 03:59")))
+            );
+        }
+    }
+
+    #[test]
+    fn an_incomplete_schedule_does_not_use_publication_or_reward_dates() {
+        let offset = FixedOffset::east_opt(8 * 3600).unwrap();
+        let body = format!(
+            "<p>\u{3013}Event Duration\u{3013}</p><table><tr><td>Start Time</td><td>End Time</td></tr>\
+             <tr><td>{}</td><td></td></tr></table><p>\u{3013}Rewards\u{3013}</p>{} ~ {}",
+            t("2026/12/31 10:00"),
+            t("2026/12/20 10:00"),
+            t("2027/01/25 03:59")
+        );
+        assert_eq!(period(&body, offset, 1, 2), None);
+        let reversed = format!("{} ~ {}", t("2027/01/18 03:59"), t("2026/12/31 10:00"));
+        assert_eq!(period(&reversed, offset, 1, 2), None);
+    }
+
+    #[test]
+    fn a_missing_body_cannot_turn_a_preview_into_a_live_event() {
+        let mut preview = item(
+            10,
+            "x",
+            "Event",
+            "2026-12-29 12:00:00",
+            "2027-01-18 03:59:59",
+        );
+        preview["has_content"] = json!(true);
+        let list = json!({ "data": { "list": [{ "type_id": 1, "list": [preview] }] } });
+        let content = json!({ "data": { "list": [] } });
+        assert!(parse(&list, &content).unwrap().notices.is_empty());
+    }
+
+    #[test]
+    fn caches_without_the_current_period_parser_are_not_displayed() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = list_file(dir.path(), Region::CnGf01, Lang::Zh);
+        fs::write(&path, br#"{"fetchedAt":1,"notices":[],"images":{}}"#).unwrap();
+        assert!(read_cached(&path).is_none());
+        let current = parse(&json!({"data": {"list": []}}), &json!({})).unwrap();
+        store_list(&path, &current).unwrap();
+        assert!(read_cached(&path).is_some());
     }
 
     #[test]

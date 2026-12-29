@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.10-alpha2] - 2026-12-29
+
+### Fixed
+
+- Fixed the home calendar and task list showing events as live when their announcements were published. For phased events, the calendar now reads the first opening and final end from the schedule table. The Wind's Refrain, the Flower's Name starts on December 31 at 10:00 server time.
+- Recognize more date range separators in English and Chinese announcements. Starfolio refreshes notices on the first online launch after updating and skips incomplete schedules to avoid showing an incorrect countdown.
+
 ## [0.8.10-alpha1] - 2026-12-28
 
 ### Changed
@@ -1068,7 +1075,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About page with help and feedback, acknowledgments and third-party
   licenses.
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha2...HEAD
+[0.8.10-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha1...v0.8.10-alpha2
 [0.8.10-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9...v0.8.10-alpha1
 [0.8.9]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9
 [0.8.9-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...v0.8.9-beta3

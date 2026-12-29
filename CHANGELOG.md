@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.8.10-alpha2] - 2026-12-29
+
+### 修复
+
+- 修复首页日历和任务列表把公告发布时间当作活动开启时间的问题。分阶段活动按公告表格中的首个开放时间和最终结束时间显示。「风之歌与花之名」国服将于 12 月 31 日 10:00 开启。
+- 兼容中英文公告中的多种时间分隔符。升级后首次联网会重新读取公告，时间表不完整时暂不显示该活动，避免提前倒计时。
+
 ## [0.8.10-alpha1] - 2026-12-28
 
 ### 变更
@@ -938,7 +945,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha1...HEAD
+[unreleased]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha2...HEAD
+[0.8.10-alpha2]: https://github.com/chenxixianming/Starfolio/compare/v0.8.10-alpha1...v0.8.10-alpha2
 [0.8.10-alpha1]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9...v0.8.10-alpha1
 [0.8.9]: https://github.com/chenxixianming/Starfolio/compare/v0.8.8...v0.8.9
 [0.8.9-beta3]: https://github.com/chenxixianming/Starfolio/compare/v0.8.9-beta2...v0.8.9-beta3
